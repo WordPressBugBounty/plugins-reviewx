@@ -421,11 +421,11 @@ class Data_Tabs extends Widget_Base
                 return;
             }
             \setup_postdata($product->get_id());
-            wc_get_template('single-product/tabs/tabs.php');
+            \wc_get_template('single-product/tabs/tabs.php');
             // phpcs:enable
         }
         // On render widget from Editor - trigger the init manually.
-        if (wp_doing_ajax()) {
+        if (\wp_doing_ajax()) {
             ?>
             <script>
                 jQuery('.wc-tabs-wrapper, .woocommerce-tabs, #rating').trigger('init');

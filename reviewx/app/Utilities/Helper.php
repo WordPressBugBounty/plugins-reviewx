@@ -84,7 +84,7 @@ class Helper
     }
     public static function getWpCurrentUser()
     {
-        $user = wp_get_current_user();
+        $user = \wp_get_current_user();
         return $user->ID > 0 ? $user : null;
     }
     public static function arrayGet($data, $accessor, $default = null)
@@ -101,7 +101,7 @@ class Helper
     }
     public static function verifiedCustomer($customer_id) : bool
     {
-        $orders = wc_get_orders(["customer" => $customer_id, "status" => ["completed", "processing", "on-hold", "pending-payment"], "limit" => 1]);
+        $orders = \wc_get_orders(["customer" => $customer_id, "status" => ["completed", "processing", "on-hold", "pending-payment"], "limit" => 1]);
         if (!empty($orders)) {
             return \true;
         }
@@ -269,7 +269,7 @@ class Helper
     }
     public static function getWpClientInfo() : array
     {
-        $current_user = wp_get_current_user();
+        $current_user = \wp_get_current_user();
         $first_name = $current_user->first_name ?: $current_user->user_login;
         $last_name = $current_user->last_name ?: '';
         return ['domain' => \ReviewX\Utilities\Helper::getWpDomainNameOnly(), 'url' => \home_url(), 'site_locale' => \get_locale(), 'first_name' => \sanitize_text_field($first_name), 'last_name' => \sanitize_text_field($last_name)];

@@ -21,7 +21,7 @@ class Option
     }
     public static function all() : array
     {
-        return wp_load_alloptions();
+        return \wp_load_alloptions();
     }
     public static function has(string $key) : bool
     {

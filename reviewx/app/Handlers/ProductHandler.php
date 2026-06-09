@@ -32,7 +32,7 @@ class ProductHandler
     }
     public function prepareData($currentProduct)
     {
-        $images = wp_get_attachment_image_src($currentProduct->image_id, 'full');
+        $images = \wp_get_attachment_image_src($currentProduct->image_id, 'full');
         $title = $currentProduct->get_name();
         return [
             "wp_id" => $currentProduct->get_id(),

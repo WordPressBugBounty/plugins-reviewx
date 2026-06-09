@@ -13,7 +13,7 @@ class WoocommerceCommentStatusChangeHandler
         if ($screen instanceof \WP_Screen || $screen->id == "edit-comments") {
             $this->prepareData($comment_id, $status);
         }
-        if (wp_doing_ajax()) {
+        if (\wp_doing_ajax()) {
             $this->prepareData($comment_id, $status);
         }
     }

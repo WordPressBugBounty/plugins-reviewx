@@ -13,15 +13,15 @@ class ReviewxAdminNoticeHandler
             return;
         }
         // Generate nonce for AJAX
-        $nonce = wp_create_nonce('rvx_dismiss_notice_nonce');
+        $nonce = \wp_create_nonce('rvx_dismiss_notice_nonce');
         // Render the notice
         View::output('storeadmin/notice/notice', ['nonce' => $nonce]);
     }
     public function reviewx_admin_deal_notice_until()
     {
         // Verify nonce
-        if (!isset($_POST['nonce']) || !wp_verify_nonce(\sanitize_text_field(\wp_unslash($_POST['nonce'])), 'rvx_dismiss_notice_nonce')) {
-            wp_send_json_error(['message' => 'Invalid nonce.']);
+        if (!isset($_POST['nonce']) || !\wp_verify_nonce(\sanitize_text_field(\wp_unslash($_POST['nonce'])), 'rvx_dismiss_notice_nonce')) {
+            \wp_send_json_error(['message' => 'Invalid nonce.']);
         }
         // Get duration
         $duration = isset($_POST['duration']) ? \sanitize_text_field(\wp_unslash($_POST['duration'])) : '';
@@ -29,9 +29,9 @@ class ReviewxAdminNoticeHandler
             $timestamp = \strtotime("+{$duration} days");
             \update_option('rvx_admin_deal_notice_until', $timestamp);
         } else {
-            wp_send_json_error(['message' => 'Invalid duration.']);
+            \wp_send_json_error(['message' => 'Invalid duration.']);
         }
         // Return success
-        wp_send_json_success(['message' => 'Notice dismissed successfully.']);
+        \wp_send_json_success(['message' => 'Notice dismissed successfully.']);
     }
 }

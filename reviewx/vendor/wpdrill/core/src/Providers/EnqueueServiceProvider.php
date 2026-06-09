@@ -32,10 +32,10 @@ class EnqueueServiceProvider extends ServiceProvider
     {
         \add_action('admin_enqueue_scripts', function () use($scripts, $styles) {
             foreach ($scripts as $script) {
-                wp_enqueue_script($script['handle'], $this->plugin->getRelativePath($script['src']), $script['deps'], $script['ver'], $script['in_footer']);
+                \wp_enqueue_script($script['handle'], $this->plugin->getRelativePath($script['src']), $script['deps'], $script['ver'], $script['in_footer']);
             }
             foreach ($styles as $style) {
-                wp_enqueue_style($style['handle'], $this->plugin->getRelativePath($style['src']), $style['deps'], $style['ver'], $style['media']);
+                \wp_enqueue_style($style['handle'], $this->plugin->getRelativePath($style['src']), $style['deps'], $style['ver'], $style['media']);
             }
         });
     }
@@ -43,7 +43,7 @@ class EnqueueServiceProvider extends ServiceProvider
     {
         \add_action('admin_enqueue_scripts', function () use($adminLocalizeScripts) {
             foreach ($adminLocalizeScripts as $adminLocalizeScript) {
-                wp_localize_script($adminLocalizeScript['handle'], $adminLocalizeScript['objectName'], $adminLocalizeScript['data']);
+                \wp_localize_script($adminLocalizeScript['handle'], $adminLocalizeScript['objectName'], $adminLocalizeScript['data']);
             }
         });
     }
@@ -51,7 +51,7 @@ class EnqueueServiceProvider extends ServiceProvider
     {
         \add_action('wp_enqueue_scripts', function () use($frontendLocalizeScripts) {
             foreach ($frontendLocalizeScripts as $frontendLocalizeScript) {
-                wp_localize_script($frontendLocalizeScript['handle'], $frontendLocalizeScript['objectName'], $frontendLocalizeScript['data']);
+                \wp_localize_script($frontendLocalizeScript['handle'], $frontendLocalizeScript['objectName'], $frontendLocalizeScript['data']);
             }
         });
     }
@@ -59,17 +59,17 @@ class EnqueueServiceProvider extends ServiceProvider
     {
         \add_action('wp_enqueue_scripts', function () use($scripts, $styles) {
             foreach ($scripts as $script) {
-                wp_enqueue_script($script['handle'], $this->plugin->getRelativePath($script['src']), $script['deps'], $script['ver'], $script['in_footer']);
+                \wp_enqueue_script($script['handle'], $this->plugin->getRelativePath($script['src']), $script['deps'], $script['ver'], $script['in_footer']);
             }
             foreach ($styles as $style) {
-                wp_enqueue_style($style['handle'], $this->plugin->getRelativePath($style['src']), $style['deps'], $style['ver'], $style['media']);
+                \wp_enqueue_style($style['handle'], $this->plugin->getRelativePath($style['src']), $style['deps'], $style['ver'], $style['media']);
             }
         });
     }
     protected function registerMediaUploadScript() : void
     {
         \add_action('admin_enqueue_scripts', function () {
-            wp_enqueue_media();
+            \wp_enqueue_media();
         });
     }
     protected function addAttributeToScripts(array $scripts)

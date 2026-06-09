@@ -43,7 +43,7 @@ class ImportProductHandler
     }
     public function getProductCategories($product_id)
     {
-        $terms = wp_get_post_terms($product_id, 'product_cat');
+        $terms = \wp_get_post_terms($product_id, 'product_cat');
         $categories = [];
         if (!empty($terms) && !\is_wp_error($terms)) {
             foreach ($terms as $term) {

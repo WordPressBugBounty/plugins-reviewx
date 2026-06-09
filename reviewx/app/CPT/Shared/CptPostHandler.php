@@ -92,7 +92,7 @@ class CptPostHandler
         $image_id = $product->get_image_id();
         // Featured image ID
         if ($image_id) {
-            $product_images = wp_get_attachment_image_src($image_id, 'full');
+            $product_images = \wp_get_attachment_image_src($image_id, 'full');
             // Full-size image URL
         }
         if (empty($product_images)) {
@@ -121,7 +121,7 @@ class CptPostHandler
         $image_id = $product->get_image_id();
         // Featured image ID
         if ($image_id) {
-            $product_images = wp_get_attachment_image_src($image_id, 'full');
+            $product_images = \wp_get_attachment_image_src($image_id, 'full');
             // Full-size image URL
         }
         if (empty($product_images)) {
@@ -193,7 +193,7 @@ class CptPostHandler
         // Retrieve category IDs or assign default if none are found
         $category_ids = [];
         if ($taxonomy) {
-            $category_ids = wp_get_post_terms($post_id, $taxonomy, ['fields' => 'ids']);
+            $category_ids = \wp_get_post_terms($post_id, $taxonomy, ['fields' => 'ids']);
         }
         if (empty($category_ids)) {
             $category_ids = [0];

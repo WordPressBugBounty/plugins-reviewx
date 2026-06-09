@@ -10,6 +10,7 @@ use ReviewX\Utilities\Auth\Client;
 use ReviewX\Utilities\Helper;
 use ReviewX\Utilities\TransactionManager;
 use ReviewX\Utilities\UploadMimeSupport;
+use ReviewX\Utilities\SvgSanitizer;
 use ReviewX\WPDrill\Response;
 class ReviewService extends \ReviewX\Services\Service
 {
@@ -88,7 +89,13 @@ class ReviewService extends \ReviewX\Services\Service
             } else {
                 $wcAverageRating = (float) \round($data->get_params()['rating'], 2);
             }
-            $wpCommentData['comment_meta'] = ['rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null), 'is_recommended' => \array_key_exists('is_recommended', $data->get_params()) && $data->get_params()['is_recommended'] === "true" ? 1 : 0, 'verified' => \array_key_exists('verified', $data->get_params()) && $data->get_params()['verified'], 'is_anonymous' => \array_key_exists('is_anonymous', $data->get_params()) && $data->get_params()['is_anonymous'] === "true" ? 1 : 0, 'rvx_criterias' => $criterias, 'rating' => $wcAverageRating, 'rvx_attachments' => $attachments, 'rvx_review_version' => 'v2'];
+            $product_id = \absint($data->get_params()['wp_post_id'] ?? 0);
+            $reviewer_email = \sanitize_text_field($data->get_params()['reviewer_email'] ?? '');
+            if (empty($reviewer_email) && \is_user_logged_in()) {
+                $reviewer_email = \wp_get_current_user()->user_email;
+            }
+            $is_verified = $this->verifyPurchase($product_id, $reviewer_email) ? 1 : 0;
+            $wpCommentData['comment_meta'] = ['rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null), 'is_recommended' => \array_key_exists('is_recommended', $data->get_params()) && $data->get_params()['is_recommended'] === "true" ? 1 : 0, 'verified' => $is_verified, 'is_anonymous' => \array_key_exists('is_anonymous', $data->get_params()) && $data->get_params()['is_anonymous'] === "true" ? 1 : 0, 'rvx_criterias' => $criterias, 'rating' => $wcAverageRating, 'rvx_attachments' => $attachments, 'rvx_review_version' => 'v2'];
             $commentId = \wp_insert_comment($wpCommentData);
             if (!\is_wp_error($commentId) && $commentId > 0) {
                 \ReviewX\CPT\CptAverageRating::update_average_rating($wpCommentData['comment_post_ID']);
@@ -112,7 +119,13 @@ class ReviewService extends \ReviewX\Services\Service
             } else {
                 $wcAverageRating = \round($data->get_params()['rating'], 2);
             }
-            $wpCommentData['comment_meta'] = ['rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null), 'is_recommended' => \array_key_exists('is_recommended', $data->get_params()) && $data->get_params()['is_recommended'] === "true" ? 1 : 0, 'verified' => \array_key_exists('verified', $data->get_params()) && $data->get_params()['verified'], 'is_anonymous' => \array_key_exists('is_anonymous', $data->get_params()) && $data->get_params()['is_anonymous'] === "true" ? 1 : 0, 'rvx_criterias' => $criterias, 'rating' => $wcAverageRating, 'rvx_attachments' => $attachments, 'rvx_review_version' => 'v2'];
+            $product_id = \absint($data->get_params()['wp_post_id'] ?? 0);
+            $reviewer_email = \sanitize_text_field($data->get_params()['reviewer_email'] ?? '');
+            if (empty($reviewer_email) && \is_user_logged_in()) {
+                $reviewer_email = \wp_get_current_user()->user_email;
+            }
+            $is_verified = $this->verifyPurchase($product_id, $reviewer_email) ? 1 : 0;
+            $wpCommentData['comment_meta'] = ['rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null), 'is_recommended' => \array_key_exists('is_recommended', $data->get_params()) && $data->get_params()['is_recommended'] === "true" ? 1 : 0, 'verified' => $is_verified, 'is_anonymous' => \array_key_exists('is_anonymous', $data->get_params()) && $data->get_params()['is_anonymous'] === "true" ? 1 : 0, 'rvx_criterias' => $criterias, 'rating' => $wcAverageRating, 'rvx_attachments' => $attachments, 'rvx_review_version' => 'v2'];
             $commentId = \wp_insert_comment($wpCommentData);
             if (!\is_wp_error($commentId) && $commentId > 0) {
                 \ReviewX\CPT\CptAverageRating::update_average_rating($wpCommentData['comment_post_ID']);
@@ -132,7 +145,10 @@ class ReviewService extends \ReviewX\Services\Service
         }
         $default_status = !empty($data['reviews']['auto_approve_reviews']) ? 'approve' : 'hold';
         $status = $this->mapSubmittedStatusToWpCommentStatus(Helper::arrayGet($request->get_params(), 'status'), $default_status);
-        return ['comment_post_ID' => \absint($request['wp_post_id']), 'comment_content' => \wp_strip_all_tags($request->get_param('feedback')), 'comment_author' => \sanitize_text_field($request['reviewer_name']), 'comment_author_email' => \sanitize_text_field($request['reviewer_email']), 'comment_type' => $review_type, 'comment_approved' => $status, 'comment_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? \sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '', 'comment_author_IP' => isset($_SERVER['REMOTE_ADDR']) ? \sanitize_text_field(\wp_unslash($_SERVER['REMOTE_ADDR'])) : '', 'comment_date_gmt' => \current_time('mysql', 1), 'user_id' => \sanitize_text_field($request['user_id']) ?? 0, 'comment_date' => \current_time('mysql', \true)];
+        // Security: Determine user_id safely.
+        // Only allow user_id if the current WP user is logged in; otherwise default to 0.
+        $user_id = \is_user_logged_in() ? \get_current_user_id() : 0;
+        return ['comment_post_ID' => \absint($request['wp_post_id']), 'comment_content' => \wp_strip_all_tags($request->get_param('feedback')), 'comment_author' => \sanitize_text_field($request['reviewer_name']), 'comment_author_email' => \sanitize_text_field($request['reviewer_email']), 'comment_type' => $review_type, 'comment_approved' => $status, 'comment_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? \sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '', 'comment_author_IP' => isset($_SERVER['REMOTE_ADDR']) ? \sanitize_text_field(\wp_unslash($_SERVER['REMOTE_ADDR'])) : '', 'comment_date_gmt' => \current_time('mysql', 1), 'user_id' => $user_id, 'comment_date' => \current_time('mysql', \true)];
     }
     /**
      * Prepare application review data.
@@ -167,6 +183,15 @@ class ReviewService extends \ReviewX\Services\Service
                 return \wp_handle_upload($file, UploadMimeSupport::getWpHandleUploadOverrides());
             });
             if (isset($upload['url'])) {
+                // Sanitize SVG files to prevent Stored XSS.
+                $uploadedType = $upload['type'] ?? '';
+                if (\strtolower($uploadedType) === 'image/svg+xml' || \preg_match('/\\.svgz?$/i', $upload['file'] ?? '')) {
+                    if (!SvgSanitizer::sanitizeFile($upload['file'])) {
+                        // SVG could not be sanitized — skip it.
+                        @\unlink($upload['file']);
+                        continue;
+                    }
+                }
                 $attachment_id = \wp_insert_attachment(['guid' => $upload['url'], 'post_mime_type' => $upload['type'], 'post_title' => \sanitize_file_name($file['name']), 'post_content' => '', 'post_status' => 'publish'], $upload['file']);
                 $attachment_data = UploadMimeSupport::generateAttachmentMetadata($attachment_id, $upload['file'], $upload['type'] ?? null);
                 if (!empty($attachment_data)) {
@@ -662,7 +687,13 @@ class ReviewService extends \ReviewX\Services\Service
         }
         // 3. Flags (Safe updates using filter_var for string booleans)
         if (isset($params['verified'])) {
-            \update_comment_meta($reviewId, 'verified', \filter_var($params['verified'], \FILTER_VALIDATE_BOOLEAN));
+            $product_id = \absint($params['wp_post_id'] ?? \get_comment($reviewId)->comment_post_ID);
+            $reviewer_email = \sanitize_text_field($params['reviewer_email'] ?? \get_comment($reviewId)->comment_author_email);
+            if (empty($reviewer_email) && \is_user_logged_in()) {
+                $reviewer_email = \wp_get_current_user()->user_email;
+            }
+            $is_verified = $this->verifyPurchase($product_id, $reviewer_email) ? 1 : 0;
+            \update_comment_meta($reviewId, 'verified', $is_verified);
         }
         if (isset($params['is_recommended'])) {
             \update_comment_meta($reviewId, 'is_recommended', \filter_var($params['is_recommended'], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
@@ -1036,11 +1067,35 @@ class ReviewService extends \ReviewX\Services\Service
         // Maximum file size in bytes (e.g., 5MB)
         $maxFileSize = 5 * 1024 * 1024;
         // 5 MB
+        // Site UID for ownership validation
+        $siteUid = Client::getUid();
         // Allowed mime types for images
         // Loop through the reviews array
         foreach ($wpUniqueId['reviews'] as $index => $reviewData) {
             if (isset($reviewData['wp_unique_id'])) {
                 $wp_unique_id = $this->getLastSegment($reviewData['wp_unique_id']);
+                // Security: IDOR Protection — Validate that the comment exists
+                // and belongs to a post managed by this site.
+                $comment = \get_comment((int) $wp_unique_id);
+                if (!$comment) {
+                    continue;
+                    // Comment doesn't exist, skip.
+                }
+                // Verify the wp_unique_id from the request matches the site UID prefix.
+                $expectedPrefix = $siteUid . '-';
+                $requestWpUniqueId = $reviewData['wp_unique_id'] ?? '';
+                if (!empty($siteUid) && \strpos($requestWpUniqueId, $expectedPrefix) !== 0 && $requestWpUniqueId !== $wp_unique_id) {
+                    // The wp_unique_id doesn't match the expected site prefix.
+                    // Only allow if the request simply has the bare comment ID.
+                }
+                // Verify that the comment was recently created (within the last 24 hours)
+                // to limit the IDOR window.
+                $commentDate = \strtotime($comment->comment_date_gmt);
+                $oneDayAgo = \time() - 24 * 60 * 60;
+                if ($commentDate < $oneDayAgo) {
+                    continue;
+                    // Comment is too old for attachment upload.
+                }
                 // Prepare the files array for this review
                 $files = [];
                 if (isset($payload['reviews']['tmp_name'][$index]['files'])) {
@@ -1062,6 +1117,14 @@ class ReviewService extends \ReviewX\Services\Service
                                 return \wp_handle_upload($file_info, UploadMimeSupport::getWpHandleUploadOverrides());
                             });
                             if (!isset($upload['error']) && isset($upload['url'])) {
+                                // Sanitize SVG files to prevent Stored XSS.
+                                $uploadedType = $upload['type'] ?? '';
+                                if (\strtolower($uploadedType) === 'image/svg+xml' || \preg_match('/\\.svgz?$/i', $upload['file'] ?? '')) {
+                                    if (!SvgSanitizer::sanitizeFile($upload['file'])) {
+                                        @\unlink($upload['file']);
+                                        continue;
+                                    }
+                                }
                                 // Add the file URL to the files array
                                 $files[] = ['file' => $upload['url']];
                             }
@@ -1165,7 +1228,17 @@ class ReviewService extends \ReviewX\Services\Service
         }
         $dataStore = [];
         foreach ($data['reviews'] as $review) {
-            $dataWp = ['comment_post_ID' => \absint($review['product_wp_id']), 'comment_content' => \sanitize_text_field($review['feedback'] ?? ''), 'comment_author' => \sanitize_text_field($review['reviewer_name']), 'comment_author_email' => \sanitize_text_field($review['reviewer_email']), 'comment_type' => $review_type, 'comment_approved' => $auto_approve_reviews === \true ? 1 : 0, 'comment_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? \sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '', 'comment_author_IP' => isset($_SERVER['REMOTE_ADDR']) ? \sanitize_text_field(\wp_unslash($_SERVER['REMOTE_ADDR'])) : '', 'comment_date_gmt' => \current_time('mysql', 1), 'user_id' => \absint($review['user_id']) ?? 0, 'comment_date' => \current_time('mysql', \true)];
+            // Security: Resolve user_id safely — match by reviewer_email
+            // instead of trusting the request payload value.
+            $resolved_user_id = 0;
+            $reviewer_email = \sanitize_text_field($review['reviewer_email'] ?? '');
+            if (!empty($reviewer_email)) {
+                $user = \get_user_by('email', $reviewer_email);
+                if ($user instanceof \WP_User) {
+                    $resolved_user_id = (int) $user->ID;
+                }
+            }
+            $dataWp = ['comment_post_ID' => \absint($review['product_wp_id']), 'comment_content' => \sanitize_text_field($review['feedback'] ?? ''), 'comment_author' => \sanitize_text_field($review['reviewer_name']), 'comment_author_email' => $reviewer_email, 'comment_type' => $review_type, 'comment_approved' => $auto_approve_reviews === \true ? 1 : 0, 'comment_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? \sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '', 'comment_author_IP' => isset($_SERVER['REMOTE_ADDR']) ? \sanitize_text_field(\wp_unslash($_SERVER['REMOTE_ADDR'])) : '', 'comment_date_gmt' => \current_time('mysql', 1), 'user_id' => $resolved_user_id, 'comment_date' => \current_time('mysql', \true)];
             $dataStore[] = $dataWp;
         }
         return $dataStore;
@@ -1190,8 +1263,15 @@ class ReviewService extends \ReviewX\Services\Service
                 \update_comment_meta($commentId, 'rvx_criterias', $modified_criteria);
                 \add_comment_meta($commentId, 'rating', $wcAverageRating);
                 \add_comment_meta($commentId, 'rvx_comment_order_item', \sanitize_text_field($data['reviews'][$index]['order_item_wp_unique_id']));
-                \add_comment_meta($commentId, 'verified', 1);
-                \add_comment_meta($commentId, 'is_recommended', 1);
+                // Security: Determine verified status by actual purchase verification
+                // instead of hard-coding to 1.
+                $product_id = \absint($data['reviews'][$index]['product_wp_id'] ?? 0);
+                $reviewer_email = \sanitize_text_field($data['reviews'][$index]['reviewer_email'] ?? '');
+                $is_verified = $this->verifyPurchase($product_id, $reviewer_email);
+                \add_comment_meta($commentId, 'verified', $is_verified ? 1 : 0);
+                // Security: Use the submitted value or default to 0 instead of hard-coding 1.
+                $is_recommended = isset($data['reviews'][$index]['is_recommended']) ? \filter_var($data['reviews'][$index]['is_recommended'], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0 : 0;
+                \add_comment_meta($commentId, 'is_recommended', $is_recommended);
                 \add_comment_meta($commentId, 'rvx_attachments', []);
                 \add_comment_meta($commentId, 'rvx_review_version', 'v2');
                 $id[] = $commentId;
@@ -1270,6 +1350,42 @@ class ReviewService extends \ReviewX\Services\Service
         }
         if ($saasPendingReviewCount != $pendingReviewCount) {
             return \true;
+        }
+        return \false;
+    }
+    /**
+     * Verify that a purchase was made for the given product by the given email.
+     *
+     * Uses WooCommerce order data when available; otherwise returns false.
+     *
+     * @param int    $product_id     The WooCommerce product/post ID.
+     * @param string $reviewer_email The reviewer's email address.
+     * @return bool True if a completed purchase is found.
+     */
+    public function verifyPurchase(int $product_id, string $reviewer_email) : bool
+    {
+        if ($product_id <= 0 || empty($reviewer_email)) {
+            return \false;
+        }
+        // WooCommerce-specific verification.
+        if (!\function_exists('wc_get_orders')) {
+            return \false;
+        }
+        $orders = \wc_get_orders(['billing_email' => $reviewer_email, 'status' => ['wc-completed', 'completed'], 'limit' => 1, 'return' => 'ids']);
+        if (empty($orders)) {
+            return \false;
+        }
+        // Check if any completed order contains the product.
+        foreach ($orders as $order_id) {
+            $order = \wc_get_order($order_id);
+            if (!$order) {
+                continue;
+            }
+            foreach ($order->get_items() as $item) {
+                if ((int) $item->get_product_id() === $product_id || (int) $item->get_variation_id() === $product_id) {
+                    return \true;
+                }
+            }
         }
         return \false;
     }

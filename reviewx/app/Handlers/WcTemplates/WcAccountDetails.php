@@ -9,7 +9,7 @@ class WcAccountDetails
 {
     public function __invoke($user_id)
     {
-        if (!isset($_POST['save_account_details']) || !wp_verify_nonce(\sanitize_text_field(\wp_unslash($_POST['save_account_details'])), 'save_account_details')) {
+        if (!isset($_POST['save_account_details']) || !\wp_verify_nonce(\sanitize_text_field(\wp_unslash($_POST['save_account_details'])), 'save_account_details')) {
             return;
         }
         if (isset($_FILES["image"]) && isset($_FILES["image"]["error"]) && $_FILES["image"]["error"] == \UPLOAD_ERR_OK) {

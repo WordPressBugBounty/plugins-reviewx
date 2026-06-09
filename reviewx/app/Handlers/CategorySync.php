@@ -51,8 +51,8 @@ class CategorySync implements InvokableContract
     }
     public function scheduleProductChunkProcessing()
     {
-        if (!wp_next_scheduled('category_sync_event')) {
-            wp_schedule_event(\time(), 'hourly', 'category_sync_event');
+        if (!\wp_next_scheduled('category_sync_event')) {
+            \wp_schedule_event(\time(), 'hourly', 'category_sync_event');
         }
     }
 }

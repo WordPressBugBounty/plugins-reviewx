@@ -315,26 +315,26 @@ class PluginServiceProvider extends ServiceProvider
         $pendingReviewNotice = $this->getPendingReviewNoticeConfig();
         $locals = ['rvx_localization_data_for_admin' => \ReviewX\Utilities\Helper::prepareLangArray(), 'rvx_full_domain_name' => \ReviewX\Utilities\Helper::domainSupport(), 'rvx_full_domain_api' => \ReviewX\Utilities\Helper::getRestAPIurl(), 'rvx_pending_review_notice' => $pendingReviewNotice];
         // Localize for admin handles if they exist
-        wp_localize_script('rvx_user_access_script', 'rvx_locals', $locals);
+        \wp_localize_script('rvx_user_access_script', 'rvx_locals', $locals);
         // Localize for frontend handles if needed
-        wp_localize_script('reviewx-storefront', 'rvx_locals', $locals);
+        \wp_localize_script('reviewx-storefront', 'rvx_locals', $locals);
     }
     public function enqueuePendingReviewNoticeScript() : void
     {
         if (!\is_admin() || !$this->canAccessPendingReviewNotice()) {
             return;
         }
-        wp_enqueue_script('reviewx-admin-pending-review-notice', REVIEWX_URL . 'resources/js/reviewx-admin-pending-review-notice.js', [], REVIEWX_VERSION, \true);
-        wp_localize_script('reviewx-admin-pending-review-notice', 'reviewxPendingReviewNotice', $this->getPendingReviewNoticeConfig());
+        \wp_enqueue_script('reviewx-admin-pending-review-notice', REVIEWX_URL . 'resources/js/reviewx-admin-pending-review-notice.js', [], REVIEWX_VERSION, \true);
+        \wp_localize_script('reviewx-admin-pending-review-notice', 'reviewxPendingReviewNotice', $this->getPendingReviewNoticeConfig());
     }
     public function handlePendingReviewSummaryAjax() : void
     {
         if (!$this->canAccessPendingReviewNotice()) {
-            wp_send_json_error(['message' => \__('You are not allowed to access pending review summary.', 'reviewx')], 403);
+            \wp_send_json_error(['message' => \__('You are not allowed to access pending review summary.', 'reviewx')], 403);
         }
         \check_ajax_referer('reviewx_pending_review_notice');
         $summary = (new CacheServices())->pendingReviewNoticeSummary();
-        wp_send_json_success($summary);
+        \wp_send_json_success($summary);
     }
     private function getPendingReviewNoticeConfig() : array
     {
@@ -343,15 +343,15 @@ class PluginServiceProvider extends ServiceProvider
             $summary = (new CacheServices())->pendingReviewNoticeSummary();
             $initialCount = (int) ($summary['pending'] ?? 0);
         }
-        return ['ajaxUrl' => \admin_url('admin-ajax.php'), 'nonce' => wp_create_nonce('reviewx_pending_review_notice'), 'initialCount' => $initialCount, 'pollInterval' => (int) \apply_filters('reviewx_pending_review_notice_poll_interval', 15000)];
+        return ['ajaxUrl' => \admin_url('admin-ajax.php'), 'nonce' => \wp_create_nonce('reviewx_pending_review_notice'), 'initialCount' => $initialCount, 'pollInterval' => (int) \apply_filters('reviewx_pending_review_notice_poll_interval', 15000)];
     }
     public function schedulePendingReviewNoticeSummarySync() : void
     {
         if (!Client::has()) {
             return;
         }
-        if (!wp_next_scheduled(CacheServices::PENDING_REVIEW_NOTICE_SYNC_HOOK)) {
-            wp_schedule_event(\time() + HOUR_IN_SECONDS, 'hourly', CacheServices::PENDING_REVIEW_NOTICE_SYNC_HOOK);
+        if (!\wp_next_scheduled(CacheServices::PENDING_REVIEW_NOTICE_SYNC_HOOK)) {
+            \wp_schedule_event(\time() + HOUR_IN_SECONDS, 'hourly', CacheServices::PENDING_REVIEW_NOTICE_SYNC_HOOK);
         }
     }
     public function refreshPendingReviewNoticeSummarySync() : void

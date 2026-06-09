@@ -6,6 +6,7 @@ namespace ReviewX;
 use ReviewX\Rest\Middleware\AdminMiddleware;
 use ReviewX\WPDrill\Facades\Route;
 use ReviewX\Rest\Middleware\AuthMiddleware;
+use ReviewX\Rest\Middleware\StorefrontNonceMiddleware;
 use ReviewX\Rest\Controllers\UserController;
 use ReviewX\Rest\Controllers\AuthController;
 use ReviewX\Rest\Controllers\ReviewController;
@@ -32,23 +33,25 @@ Route::group(['prefix' => '/api/v1'], function () {
     Route::post('/register', [AuthController::class, 'register']);
     Route::get('/migration/prompt', [AuthController::class, 'migrationPrompt']);
     /**
-     * Frontend API
-     * Store Front
+     * Frontend API — Storefront (Read-Only / Public)
      */
     Route::get('/storefront/(?P<product_id>[a-zA-Z0-9-]+)/reviews', [StoreFrontReviewController::class, 'getWidgetReviewsForProduct']);
     Route::get('/storefront/(?P<product_id>[a-zA-Z0-9-]+)/reviews/shortcode', [StoreFrontReviewController::class, 'getWidgetReviewsListShortcode']);
     Route::get('/storefront/(?P<product_id>[a-zA-Z0-9-]+)/insight', [StoreFrontReviewController::class, 'getWidgetInsight']);
+    Route::get('/storefront/(?P<product_id>[a-zA-Z0-9-]+)/wp', [StoreFrontReviewController::class, 'wpLocalStorageData']);
+    Route::get('/storefront/thanks/message', [StoreFrontReviewController::class, 'thanksMessage']);
+    Route::get('/storefront/wp/settings', [StoreFrontReviewController::class, 'getLocalSettings']);
+});
+/**
+ * Storefront Write Endpoints — Protected by StorefrontNonceMiddleware.
+ * Requires either a valid SaaS JWT token OR a logged-in WP user with REST nonce.
+ */
+Route::group(['prefix' => '/api/v1', 'middleware' => StorefrontNonceMiddleware::class], function () {
     Route::post('/storefront/reviews', [StoreFrontReviewController::class, 'saveWidgetReviewsForProduct']);
     Route::post('/storefront/request/review/email/attachments/items', [StoreFrontReviewController::class, 'requestReviewEmailAttachment']);
     Route::post('/storefront/reviews/(?P<uniq_id>[a-zA-Z0-9-]+)/preference', [StoreFrontReviewController::class, 'likeDislikePreference']);
-    Route::get('/storefront/(?P<product_id>[a-zA-Z0-9-]+)/wp', [StoreFrontReviewController::class, 'wpLocalStorageData']);
     Route::post('/storefront/request/review/email/(?P<uid>[a-zA-Z0-9-]+)/store/items', [StoreFrontReviewController::class, 'reviewRequestStoreItem']);
-    Route::get('/storefront/thanks/message', [StoreFrontReviewController::class, 'thanksMessage']);
-    Route::post('/storefront/test', [StoreFrontReviewController::class, 'test']);
     Route::post('/storefront/widgets/short/code/reviews', [StoreFrontReviewController::class, 'getSpecificReviewItem']);
-    //wp setting get form db
-    Route::get('/storefront/wp/settings', [StoreFrontReviewController::class, 'getLocalSettings']);
-    //ALl review shortcode
     Route::post('/storefront/all/reviews/shortcode', [StoreFrontReviewController::class, 'getWidgetAllReviewsListForSite']);
 });
 Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], function () {

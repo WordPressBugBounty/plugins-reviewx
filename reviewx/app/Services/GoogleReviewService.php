@@ -27,8 +27,8 @@ class GoogleReviewService extends \ReviewX\Services\Service
         $secret = $review_settings['reviews']['recaptcha']['secret_key'] ?? '';
         $token = $data['token'] ?? '';
         $recaptcha_url = 'https://www.google.com/recaptcha/api/siteverify?secret=' . \urlencode($secret) . '&response=' . \urlencode($token);
-        $response = wp_remote_get($recaptcha_url);
-        $body = wp_remote_retrieve_body($response);
+        $response = \wp_remote_get($recaptcha_url);
+        $body = \wp_remote_retrieve_body($response);
         $result = \json_decode($body, \true);
         return ['result' => $result['success'] ?? \false];
     }

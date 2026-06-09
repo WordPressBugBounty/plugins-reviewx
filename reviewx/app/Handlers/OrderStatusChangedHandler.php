@@ -12,7 +12,7 @@ class OrderStatusChangedHandler
     public function __invoke($order_id, $old_status, $new_status, $order)
     {
         if (isset($_GET['page']) && $_GET['page'] === 'wc-orders' && isset($_GET['action']) && $_GET['action'] === 'edit') {
-            if (!isset($_GET['_wpnonce']) || !wp_verify_nonce(\sanitize_text_field(\wp_unslash($_GET['_wpnonce'])), 'edit-order')) {
+            if (!isset($_GET['_wpnonce']) || !\wp_verify_nonce(\sanitize_text_field(\wp_unslash($_GET['_wpnonce'])), 'edit-order')) {
                 // Not returning here because this hook is triggered by internal WC actions too,
                 // but we might want to check for the presence of a specific nonce or just rely on WC.
                 // However, the audit specifically asks for check.

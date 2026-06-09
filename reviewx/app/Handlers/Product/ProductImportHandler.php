@@ -8,7 +8,7 @@ class ProductImportHandler
 {
     public function __invoke($product, $data)
     {
-        if (!isset($_POST['rvx_import_nonce']) || !wp_verify_nonce(\sanitize_text_field(\wp_unslash($_POST['rvx_import_nonce'])), 'rvx_import_action')) {
+        if (!isset($_POST['rvx_import_nonce']) || !\wp_verify_nonce(\sanitize_text_field(\wp_unslash($_POST['rvx_import_nonce'])), 'rvx_import_action')) {
             return;
         }
         $payload = $this->prepareData($product);
@@ -20,7 +20,7 @@ class ProductImportHandler
     public function prepareData($product)
     {
         $product_id = $product->get_id();
-        $images = wp_get_attachment_image_src($product_id, 'full');
+        $images = \wp_get_attachment_image_src($product_id, 'full');
         return [
             "wp_id" => $product->get_id(),
             "title" => $product->get_name(),

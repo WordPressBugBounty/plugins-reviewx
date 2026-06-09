@@ -21,7 +21,7 @@ class CommentBoxHandle
         $request_uri = isset($_SERVER['REQUEST_URI']) ? \sanitize_text_field(\wp_unslash($_SERVER['REQUEST_URI'])) : '';
         $currentUrl = \esc_url(\add_query_arg([], $request_uri));
         $this->reviewFormHelper->commentBoxDefaultStyleForCustomPostType();
-        View::output('storefront/widget/index', ['data' => \json_encode($attributes, \JSON_UNESCAPED_UNICODE), 'formLevelData' => $formData, 'wooVerificationRequired' => $wooVerificationRequired, 'isVerifiedCustomer' => $attributes['userInfo']['isVerified'], 'requireSignIn' => $requireSignIn, 'user_is_logged_in' => $attributes['userInfo']['isLoggedIn'], 'login_url' => \wp_login_url($currentUrl), 'register_url' => wp_registration_url(), 'registration_enabled' => (bool) \get_option('users_can_register')]);
+        View::output('storefront/widget/index', ['data' => \json_encode($attributes, \JSON_UNESCAPED_UNICODE), 'formLevelData' => $formData, 'wooVerificationRequired' => $wooVerificationRequired, 'isVerifiedCustomer' => $attributes['userInfo']['isVerified'], 'requireSignIn' => $requireSignIn, 'user_is_logged_in' => $attributes['userInfo']['isLoggedIn'], 'login_url' => \wp_login_url($currentUrl), 'register_url' => \wp_registration_url(), 'registration_enabled' => (bool) \get_option('users_can_register')]);
     }
     private function setRvxAttributes() : array
     {

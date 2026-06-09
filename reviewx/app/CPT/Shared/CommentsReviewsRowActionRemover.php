@@ -33,7 +33,7 @@ class CommentsReviewsRowActionRemover
                 unset($actions[$action]);
             }
         }
-        if (wp_get_comment_status($comment) === 'trash') {
+        if (\wp_get_comment_status($comment) === 'trash') {
             return $this->buildTrashActions($actions, $comment);
         }
         return $actions;
@@ -56,7 +56,7 @@ class CommentsReviewsRowActionRemover
     {
         $nonce_key = \in_array($action, ['approvecomment', 'unapprovecomment'], \true) ? 'approve-comment_' : 'delete-comment_';
         $url = \add_query_arg(['action' => $action, 'c' => $comment->comment_ID], \admin_url('comment.php'));
-        $url = wp_nonce_url($url, $nonce_key . $comment->comment_ID);
+        $url = \wp_nonce_url($url, $nonce_key . $comment->comment_ID);
         return \sprintf('<a href="%s" class="rvx-comment-action-link" data-rvx-action-loader="row-action" aria-label="%s">%s</a>', \esc_url($url), \esc_attr($aria_label), \esc_html($label));
     }
     private function replaceActionLabel(string $action_html, string $label) : string
