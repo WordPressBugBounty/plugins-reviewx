@@ -159,9 +159,10 @@ if ($has_orders) {
                 \esc_attr_e('Details', 'reviewx');
                 ?>">
                                 <?php 
-                $review_id = Helper::retrieveReviewId($order->get_id(), $product_id, \get_current_user_id());
-                $review_id = !empty($review_id);
-                $saas_order_status = (new SettingService())->getReviewSettings('product')['reviews']['review_eligibility'];
+                $has_reviewed = !empty(Helper::retrieveReviewId($order->get_id(), $product_id, \get_current_user_id()));
+                $saas_product_settings = (new SettingService())->getReviewSettings('product');
+                $saas_order_status = $saas_product_settings['reviews']['review_eligibility'] ?? [];
+                $allow_multiple_reviews = !empty($saas_product_settings['reviews']['allow_multiple_reviews']);
                 $order_current_status = \str_replace(' ', '_', \strtolower(\wc_get_order_status_name($order->get_status())));
                 if ($order_current_status === 'completed') {
                     $order_current_status = 'completed_payment';
@@ -169,31 +170,42 @@ if ($has_orders) {
                     $order_current_status = 'pending_payment';
                 }
                 if (\is_array($saas_order_status) && \array_key_exists($order_current_status, $saas_order_status) && $saas_order_status[$order_current_status] === \true) {
+                    if ($has_reviewed) {
+                        ?>
+                                        <span style="color: #2e7d32; font-weight: 600; display: block; margin-bottom: 4px;"><?php 
+                        \esc_html_e('Reviewed', 'reviewx');
+                        ?></span>
+                                    <?php 
+                    }
                     ?>
+                                    <?php 
+                    if (!$has_reviewed || $allow_multiple_reviews) {
+                        ?>
                                     <a href="#reviewxForm" class="woocommerce-button button reviewx-elem"
                                     data-order-id="<?php 
-                    echo \esc_attr($order->get_id());
-                    ?>"
+                        echo \esc_attr($order->get_id());
+                        ?>"
                                     data-product-id="<?php 
-                    echo \esc_attr($product_id);
-                    ?>"
+                        echo \esc_attr($product_id);
+                        ?>"
                                     data-item-id="<?php 
-                    echo \esc_attr($item_id);
-                    ?>"
+                        echo \esc_attr($item_id);
+                        ?>"
                                     data-product-name="<?php 
-                    echo \esc_attr($product->get_name());
-                    ?>"
+                        echo \esc_attr($product->get_name());
+                        ?>"
                                     data-product-image='<?php 
-                    echo \wp_kses_post($product_image);
-                    ?>'
+                        echo \wp_kses_post($product_image);
+                        ?>'
                                     data-review-id='<?php 
-                    echo \esc_attr($review_id);
-                    ?>'>
+                        echo \esc_attr($has_reviewed ? '1' : '');
+                        ?>'>
                                         <?php 
-                    \esc_html_e('Add Review', 'reviewx');
-                    ?>
+                        \esc_html_e('Add Review', 'reviewx');
+                        ?>
                                     </a>
                                     <?php 
+                    }
                 }
                 ?>
                             </td>

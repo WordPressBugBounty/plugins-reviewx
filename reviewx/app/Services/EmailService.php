@@ -56,6 +56,10 @@ class EmailService extends \ReviewX\Services\Service
     {
         return (new EmailApi())->photoReview($data);
     }
+    public function thankYouReview($data)
+    {
+        return (new EmailApi())->thankYouReview($data);
+    }
     public function testMail($data)
     {
         return (new EmailApi())->testMail($data);
@@ -63,6 +67,10 @@ class EmailService extends \ReviewX\Services\Service
     public function markAsComplete($data)
     {
         return (new EmailApi())->markAsComplete($data['uid']);
+    }
+    public function bulkMarkAsComplete($data)
+    {
+        return (new EmailApi())->bulkMarkAsComplete($data['uids']);
     }
     public function emailCancel($data)
     {
@@ -76,6 +84,10 @@ class EmailService extends \ReviewX\Services\Service
     {
         return (new EmailApi())->requestEmailResend($data);
     }
+    public function requestEmailRetry($data)
+    {
+        return (new EmailApi())->requestEmailRetry($data);
+    }
     public function requestEmailUnsubscribe()
     {
         return (new EmailApi())->requestEmailUnsubscribe();
@@ -87,5 +99,13 @@ class EmailService extends \ReviewX\Services\Service
     public function allReminderSettings($data)
     {
         return (new EmailApi())->allReminderSettings($data);
+    }
+    public function sendReviewEmailForOrder(string $wpUniqueId)
+    {
+        return (new EmailApi())->sendReviewEmailForOrder($wpUniqueId);
+    }
+    public function emailQuota()
+    {
+        return (new EmailApi())->emailQuota();
     }
 }

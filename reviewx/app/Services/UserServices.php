@@ -4,9 +4,18 @@ namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
 use ReviewX\Apiz\Http\Response;
+use ReviewX\Api\CustomerApi;
 use ReviewX\Utilities\Helper;
 class UserServices extends \ReviewX\Services\Service
 {
+    /**
+     * @param array $data
+     * @return Response
+     */
+    public function getSelectableCustomers(array $data)
+    {
+        return (new CustomerApi())->getSelectableCustomers($data);
+    }
     /**
      * @return Response
      */

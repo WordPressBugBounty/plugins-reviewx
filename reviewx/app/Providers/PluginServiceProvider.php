@@ -62,6 +62,7 @@ use ReviewX\Utilities\UploadMimeSupport;
 use ReviewX\Services\ReviewService;
 use ReviewX\Services\ImportExportServices;
 use ReviewX\Services\CacheServices;
+use ReviewX\Services\DataSyncService;
 use ReviewX\WPDrill\ServiceProvider;
 // use ReviewX\Handlers\WcTemplates\WcAccountDetailsError;
 class PluginServiceProvider extends ServiceProvider
@@ -92,6 +93,8 @@ class PluginServiceProvider extends ServiceProvider
     {
         UploadMimeSupport::bootstrapGlobalHooks();
         \add_action(ImportExportServices::IMPORT_EVENT_HOOK, [new ImportExportServices(), 'processScheduledImport'], 10, 1);
+        \add_action(DataSyncService::SCHEDULED_SYNC_HOOK, [new DataSyncService(), 'processScheduledDataSync'], 10, 2);
+        \add_action(DataSyncService::SCHEDULED_INITIAL_SYNC_HOOK, [new DataSyncService(), 'processScheduledInitialDataSync'], 10, 2);
         \add_action('plugins_loaded', function () {
             if (\is_admin() && \get_transient('rvx_reset_sync_flag')) {
                 (new \ReviewX\Handlers\IsAlreadySyncSucess())->resetSyncFlag();
@@ -232,6 +235,14 @@ class PluginServiceProvider extends ServiceProvider
             }
         }, 999, 2);
         // Removed redundant save_post hook for CptAverageRating as it's now registered above with correct priority
+        /**
+         * Coupon Save Hook - sync coupon create/update to SaaS
+         */
+        \add_action('save_post_shop_coupon', new \ReviewX\Handlers\CouponSaveHandler(), 20, 3);
+        // Also catch coupons created via WC REST API / block editor (woocommerce_new_coupon fires there too)
+        \add_action('woocommerce_new_coupon', new \ReviewX\Handlers\CouponCreateHandler(), 20, 1);
+        // Coupon delete hook - notify SaaS
+        \add_action('before_delete_post', new \ReviewX\Handlers\CouponDeleteHandler(), 10, 1);
         \add_action('deleted_comment', function ($comment_id, $comment) {
             if ($comment && $comment->comment_post_ID) {
                 if (!ReviewService::shouldSkipDeletedCommentSync()) {

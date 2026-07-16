@@ -53,6 +53,9 @@ Route::group(['prefix' => '/api/v1', 'middleware' => StorefrontNonceMiddleware::
     Route::post('/storefront/request/review/email/(?P<uid>[a-zA-Z0-9-]+)/store/items', [StoreFrontReviewController::class, 'reviewRequestStoreItem']);
     Route::post('/storefront/widgets/short/code/reviews', [StoreFrontReviewController::class, 'getSpecificReviewItem']);
     Route::post('/storefront/all/reviews/shortcode', [StoreFrontReviewController::class, 'getWidgetAllReviewsListForSite']);
+    // Anonymous shopper applies a discount code to their own cart from an emailed link.
+    Route::post('discount/wp/apply', [DiscountController::class, 'wpApplyCoupon']);
+    //local WC apply
 });
 Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], function () {
     /**
@@ -113,6 +116,8 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::get('/insight/review/request/email', [DashboardController::class, 'requestEmail']);
     Route::get('/insight/reviewx/user', [DashboardController::class, 'requestUserData']);
     Route::get('/dashboard/chart', [DashboardController::class, 'chart']);
+    // Orders list for the Review Reminder "Orders" tab (proxied to SaaS)
+    Route::get('/orders', [DashboardController::class, 'orders']);
     /**
      * Review Settings
      */
@@ -129,6 +134,12 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::get('/settings/general/get', [SettingController::class, 'getApiGeneralSettings']);
     Route::post('/settings/general/save', [SettingController::class, 'saveApiGeneralSettings']);
     /**
+     * Custom SMTP Settings (own provider). Proxied to SaaS; emails stay tracked.
+     */
+    Route::get('/settings/smtp/get', [SettingController::class, 'getSmtpSettings']);
+    Route::post('/settings/smtp/save', [SettingController::class, 'saveSmtpSettings']);
+    Route::post('/settings/smtp/test', [SettingController::class, 'testSmtpSettings']);
+    /**
      * WooCommerce Product Settings
      */
     Route::get('/woo/review/rating/verification/label', [SettingController::class, 'wooCommerceVerificationRating']);
@@ -139,6 +150,7 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
      * Customer
      */
     Route::get('users', [UserController::class, 'getUser']);
+    Route::get('customer/selectable', [UserController::class, 'selectable']);
     /**
      * Category
      */
@@ -162,12 +174,29 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::post('review/email/request/contents', [EmailTemplateController::class, 'saveEmailRequest']);
     Route::post('review/email/followup/contents', [EmailTemplateController::class, 'followup']);
     Route::post('review/email/photo/contents', [EmailTemplateController::class, 'photoReview']);
+    Route::post('review/email/thankyou/contents', [EmailTemplateController::class, 'thankYouReview']);
     Route::post('review/email/send/test', [EmailTemplateController::class, 'testMail']);
+    Route::post('orders/(?P<wp_unique_id>[a-zA-Z0-9-]+)/send-review-email', [EmailTemplateController::class, 'sendReviewEmailForOrder']);
+    Route::post('/review/request/email/mark/done/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'markAsDone']);
+    Route::post('/review/request/email/bulk/mark/done', [EmailTemplateController::class, 'bulkMarkAsDone']);
+    Route::post('/review/request/email/cancel/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'requestEmailCancel']);
+    Route::post('/review/request/email/send/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'requestEmailSend']);
+    Route::post('/review/request/email/resend/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'requestEmailResend']);
+    Route::post('/review/request/email/retry/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'requestEmailRetry']);
+    Route::post('/review/request/email/unsubscribe', [EmailTemplateController::class, 'requestEmailUnsubscribe']);
+    // Allow authenticated WP users (admins/shop managers) to read/save review reminder settings
+    Route::get('review/request/settings', [EmailTemplateController::class, 'reviewRequestSettings']);
+    Route::post('review/request/settings', [EmailTemplateController::class, 'allReminderSettings']);
+    Route::get('review/request/email-quota', [EmailTemplateController::class, 'emailQuota']);
     /**
      * Coupon
      */
     Route::get('discount', [DiscountController::class, 'getDiscount']);
     //form saas
+    Route::get('discount/coupon-codes', [DiscountController::class, 'couponCodes']);
+    //from saas cache
+    Route::post('discount/coupon-codes/delete', [DiscountController::class, 'couponCodesDelete']);
+    //local + saas
     Route::get('discount/settings', [DiscountController::class, 'discountSetting']);
     //form saas
     Route::post('discount/wp/create', [DiscountController::class, 'wpDiscountCreate']);
@@ -182,6 +211,10 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     //form saas
     Route::post('discount/message', [DiscountController::class, 'discountMessage']);
     //form saas
+    Route::get('discount/emails', [DiscountController::class, 'discountEmails']);
+    //proxy to saas
+    Route::post('discount/manual-send', [DiscountController::class, 'manualSendDiscountEmail']);
+    //proxy to saas
     /**
      * CPT
      */
@@ -235,16 +268,6 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthSaasMiddleware::class],
      * Plugin meta data gather
      */
     Route::get('/ping', [PingController::class, 'ping']);
-    /**
-     * Review Reminder All request Settings
-     */
-    Route::get('/review/request/settings', [EmailTemplateController::class, 'reviewRequestSettings']);
-    Route::post('/review/request/settings', [EmailTemplateController::class, 'allReminderSettings']);
-    Route::post('/review/request/email/mark/done/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'markAsDone']);
-    Route::post('/review/request/email/cancel/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'requestEmailCancel']);
-    Route::post('/review/request/email/send/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'requestEmailSend']);
-    Route::post('/review/request/email/resend/(?P<uid>[a-zA-Z0-9-]+)', [EmailTemplateController::class, 'requestEmailResend']);
-    Route::post('/review/request/email/unsubscribe', [EmailTemplateController::class, 'requestEmailUnsubscribe']);
 });
 Route::group(['prefix' => '/api/v1', 'middleware' => AdminMiddleware::class], function () {
     Route::get('/reviewx/error/log/', [LogController::class, 'rvxRecentLog']);

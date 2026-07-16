@@ -13,6 +13,10 @@ class DiscountApi extends \ReviewX\Api\BaseApi
     {
         return $this->get('discount');
     }
+    public function couponCodes() : Response
+    {
+        return $this->get('discount/coupon-codes');
+    }
     /**
      * @return Response
      * @throws \Exception
@@ -33,6 +37,18 @@ class DiscountApi extends \ReviewX\Api\BaseApi
     {
         return $this->withJson($data)->post('discount');
     }
+    public function couponSync($data) : Response
+    {
+        return $this->withJson($data)->post('discount/coupon-sync');
+    }
+    public function deleteCouponCode($data) : Response
+    {
+        return $this->withJson($data)->post('discount/coupon-codes/delete');
+    }
+    public function deleteDiscountSync($data) : Response
+    {
+        return $this->withJson($data)->post('discount/delete');
+    }
     public function discountTemplateGet() : Response
     {
         return $this->get('discount/template');
@@ -44,5 +60,17 @@ class DiscountApi extends \ReviewX\Api\BaseApi
     public function discountMessage($data) : Response
     {
         return $this->withJson($data)->post('discount/message');
+    }
+    public function discountEmails(array $params = []) : Response
+    {
+        $url = 'discount/emails';
+        if (!empty($params)) {
+            $url .= '?' . \http_build_query($params);
+        }
+        return $this->get($url);
+    }
+    public function manualSendDiscountEmail(array $data) : Response
+    {
+        return $this->withJson($data)->post('discount/manual-send');
     }
 }

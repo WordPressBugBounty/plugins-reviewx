@@ -5,7 +5,6 @@ namespace ReviewX\Rest\Controllers;
 \defined("ABSPATH") || exit;
 use Exception;
 use ReviewX\Api\AuthApi;
-use ReviewX\CPT\CptHelper;
 use ReviewX\Handlers\MigrationRollback\MigrationPrompt;
 use ReviewX\Handlers\MigrationRollback\ReviewXChecker;
 use ReviewX\Models\Site;
@@ -60,19 +59,9 @@ class AuthController implements InvokableContract
                 Site::where("id", $site->id)->update($site_info);
             }
             Client::set(Site::where('uid', $site_info['uid'])->first());
-            $dataResponse = $this->dataSyncService->dataSync('login', 'product');
-            if (!$dataResponse) {
-                return Helper::rvxApi(['error' => 'Data sync fails'])->fails('Data sync fails', Response::HTTP_INTERNAL_SERVER_ERROR);
-            }
-            // Sleep for 1 seconds
-            \sleep(1);
-            // Upload CPT data to Saas
-            $enabled_post_types = (new CptHelper())->usedCPTOnSync('used');
-            unset($enabled_post_types['product']);
-            // Exclude 'product' post type
-            // Loop through each post type and hook into the actions/filters dynamically
-            foreach ($enabled_post_types as $post_type) {
-                $this->dataSyncService->dataSync('default', $post_type);
+            $syncScheduled = $this->dataSyncService->scheduleInitialDataSync('login', 'default');
+            if (!$syncScheduled) {
+                return Helper::rvxApi(['error' => 'Data sync could not be scheduled'])->fails('Data sync schedule failed', Response::HTTP_INTERNAL_SERVER_ERROR);
             }
             $this->cacheServices->removeCache();
             $this->cacheServices->refreshPendingReviewNoticeSummary();
@@ -83,6 +72,7 @@ class AuthController implements InvokableContract
             \delete_metadata('user', 0, $review_key, '', \true);
             return Helper::saasResponse($response);
         } catch (Exception $e) {
+            \error_log('ReviewX: Login failed: ' . $e->getMessage());
             $errorCode = $e->getCode() === 0 ? Response::HTTP_INTERNAL_SERVER_ERROR : $e->getCode();
             $message = $e->getCode() === 0 ? 'Internal Server Error' : $e->getMessage();
             return Helper::rvxApi(['error' => $message])->fails($message, $errorCode);
@@ -111,19 +101,9 @@ class AuthController implements InvokableContract
                 Site::where("id", $site->id)->update($site_info);
             }
             Client::set(Site::where('uid', $site_info['uid'])->first());
-            $dataResponse = $this->dataSyncService->dataSync('login', 'product');
-            if (!$dataResponse) {
-                return Helper::rvxApi(['error' => 'Data sync fails'])->fails('Data sync fails', Response::HTTP_INTERNAL_SERVER_ERROR);
-            }
-            // Sleep for 1 seconds
-            \sleep(1);
-            // Upload CPT data to Saas
-            $enabled_post_types = (new CptHelper())->usedCPTOnSync('used');
-            unset($enabled_post_types['product']);
-            // Exclude 'product' post type
-            // Loop through each post type and hook into the actions/filters dynamically
-            foreach ($enabled_post_types as $post_type) {
-                $this->dataSyncService->dataSync('default', $post_type);
+            $syncScheduled = $this->dataSyncService->scheduleInitialDataSync('login', 'default');
+            if (!$syncScheduled) {
+                return Helper::rvxApi(['error' => 'Data sync could not be scheduled'])->fails('Data sync schedule failed', Response::HTTP_INTERNAL_SERVER_ERROR);
             }
             $this->cacheServices->removeCache();
             $this->cacheServices->refreshPendingReviewNoticeSummary();
@@ -132,6 +112,7 @@ class AuthController implements InvokableContract
             \set_transient('rvx_reset_sync_flag', \true);
             return Helper::saasResponse($response);
         } catch (Exception $e) {
+            \error_log('ReviewX: License login failed: ' . $e->getMessage());
             $errorCode = $e->getCode() === 0 ? Response::HTTP_INTERNAL_SERVER_ERROR : $e->getCode();
             $message = $e->getCode() === 0 ? 'Internal Server Error' : $e->getMessage();
             return Helper::rvxApi(['error' => $message])->fails($message, $errorCode);
@@ -210,9 +191,9 @@ class AuthController implements InvokableContract
                 Site::where("id", $site->id)->update($site_info);
             }
             Client::set(Site::where('uid', $site_info['uid'])->first());
-            $dataResponse = $this->dataSyncService->dataSync('register', 'product');
-            if (!$dataResponse) {
-                return Helper::rvxApi(['error' => "Registration Fail"])->fails('Registration Fail', Response::HTTP_INTERNAL_SERVER_ERROR);
+            $syncScheduled = $this->dataSyncService->scheduleDataSync('register', 'product');
+            if (!$syncScheduled) {
+                return Helper::rvxApi(['error' => "Registration successful, but data sync could not be scheduled"])->fails('Data sync schedule failed', Response::HTTP_INTERNAL_SERVER_ERROR);
             }
             $this->cacheServices->removeCache();
             $this->loginService->resetPostMeta();
@@ -221,6 +202,7 @@ class AuthController implements InvokableContract
             \set_transient('rvx_reset_sync_flag', \true);
             return Helper::saasResponse($response);
         } catch (Exception $e) {
+            \error_log('ReviewX: Registration failed: ' . $e->getMessage());
             $errorCode = $e->getCode() === 0 ? Response::HTTP_INTERNAL_SERVER_ERROR : $e->getCode();
             $message = $e->getCode() === 0 ? 'Internal Server Error' : $e->getMessage();
             return Helper::rvxApi(['error' => $message])->fails($message, $errorCode);

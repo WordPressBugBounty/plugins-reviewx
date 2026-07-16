@@ -126,6 +126,29 @@ class SettingController
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('General settings saved failed', $e->getCode());
         }
     }
+    public function getSmtpSettings()
+    {
+        $response = $this->settingService->getSmtpSettings();
+        return Helper::getApiResponse($response);
+    }
+    public function saveSmtpSettings($request)
+    {
+        try {
+            $response = $this->settingService->saveSmtpSettings($request->get_params());
+            return Helper::saasResponse($response);
+        } catch (Throwable $e) {
+            return Helper::rvxApi(['error' => $e->getMessage()])->fails('SMTP settings saved failed', $e->getCode());
+        }
+    }
+    public function testSmtpSettings($request)
+    {
+        try {
+            $response = $this->settingService->testSmtpSettings($request->get_params());
+            return Helper::saasResponse($response);
+        } catch (Throwable $e) {
+            return Helper::rvxApi(['error' => $e->getMessage()])->fails('SMTP connection test failed', $e->getCode());
+        }
+    }
     public function getSettingsData()
     {
         $data = ["review_settings" => ["reviews" => ["review_submission_policy" => ["options" => ["anyone" => \true, "verified_customer" => \false]], "show_verified_badge" => \false, "review_eligibility" => ["pending_payment" => \false, "processing" => \false, "on_hold" => \false, "completed_payment" => \true, "cancelled" => \false, "refunded" => \false, "failed" => \false, "draft" => \false], "auto_approve_reviews" => \true, "show_reviewer_name" => \true, "show_reviewer_country" => \true, "enable_likes_dislikes" => ["enabled" => \true, "options" => ["allow_likes" => \true, "allow_dislikes" => \false]], "allow_review_sharing" => \true, "allow_review_titles" => \true, "photo_reviews_allowed" => \true, "video_reviews_allowed" => \true, "allow_recommendations" => \true, "anonymous_reviews_allowed" => \true, "show_consent_checkbox" => \true, "allow_multiple_reviews" => \true, "multi_criteria_reviews" => ["enabled" => \true, "criteria" => ["Quality", "Price", "Size"]]]]];

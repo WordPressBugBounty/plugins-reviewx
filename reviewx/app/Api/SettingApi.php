@@ -58,4 +58,16 @@ class SettingApi extends \ReviewX\Api\BaseApi
         }
         return $this->withJson($data)->post($url);
     }
+    public function getSmtpSettings() : Response
+    {
+        return $this->get('settings/smtp');
+    }
+    public function saveSmtpSettings($data) : Response
+    {
+        return $this->withJson($data)->post('settings/smtp/save');
+    }
+    public function testSmtpSettings($data) : Response
+    {
+        return $this->withJson($data)->post('settings/smtp/test');
+    }
 }

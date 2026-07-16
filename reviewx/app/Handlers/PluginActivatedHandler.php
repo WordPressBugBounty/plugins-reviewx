@@ -4,7 +4,6 @@ namespace ReviewX\Handlers;
 
 \defined('ABSPATH') || exit;
 use ReviewX\Api\AuthApi;
-use ReviewX\CPT\CptHelper;
 use ReviewX\Services\Api\LoginService;
 use ReviewX\Services\DataSyncService;
 use ReviewX\WPDrill\Contracts\InvokableContract;
@@ -53,21 +52,19 @@ class PluginActivatedHandler implements InvokableContract
                 try {
                     // Attempt SaaS activation
                     (new AuthApi())->changePluginStatus(['site_uid' => $uid, 'status' => 1, 'plugin_version' => \defined('REVIEWX_VERSION') ? REVIEWX_VERSION : 'unknown', 'wp_version' => \get_bloginfo('version')]);
-                    // Start initial sync
-                    $dataResponse = $this->dataSyncService->dataSync('login', 'product');
-                    if ($dataResponse) {
-                        \sleep(1);
-                        $enabled_post_types = (new CptHelper())->usedCPTOnSync('used');
-                        unset($enabled_post_types['product']);
-                        foreach ($enabled_post_types as $post_type) {
-                            $this->dataSyncService->dataSync('login', $post_type);
-                        }
-                        $this->cacheServices->refreshPendingReviewNoticeSummary();
+                    // Start initial sync in the background so activation can redirect quickly.
+                    $this->dataSyncService->scheduleInitialDataSync('login', 'login');
+                } catch (\Throwable $e) {
+                    // A transient failure of the status-update call (SaaS briefly unreachable,
+                    // timeout, 5xx) must NOT destroy the site's stored credentials — doing so
+                    // (the previous TRUNCATE here) left the plugin with no uid/secret, so every
+                    // later request sent an empty JWT and the SaaS answered 426 "update plugin"
+                    // permanently, even on the latest plugin. Keep the rvx_sites row intact and
+                    // just re-arm the sync flag so activation retries on the next admin load.
+                    \set_transient('rvx_reset_sync_flag', \true, 300);
+                    if (\function_exists('error_log')) {
+                        \error_log('ReviewX: plugin-activation status update failed, credentials preserved: ' . $e->getMessage());
                     }
-                } catch (Exception $e) {
-                    // Clean up if AuthApi fails
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- Table name from $wpdb->prefix, safe
-                    $wpdb->query("TRUNCATE TABLE {$wpdb->prefix}rvx_sites");
                 }
             }
             // Always clean cache and redirect, even if UID or API failed

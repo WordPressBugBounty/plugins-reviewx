@@ -61,7 +61,6 @@ class ReviewSyncService extends \ReviewX\Services\Service
     }
     public function processReviewForSync(&$buffer, $post_type) : int
     {
-        $this->syncReviewMata();
         return $this->syncReview($buffer, $post_type);
     }
     public function syncReview(&$buffer, $post_type) : int
@@ -70,10 +69,15 @@ class ReviewSyncService extends \ReviewX\Services\Service
         $this->reviewids = [];
         $this->reviewRelationId = [];
         $reviewCount = 0;
-        $this->loadCommentReplyRelation(postType: $post_type);
         //WC Reviews / CPT Reviews
         $review_type = $post_type === 'product' ? ['review'] : ['comment'];
-        DB::table('comments')->join('posts', 'posts.ID', '=', 'comments.comment_post_ID')->where('posts.post_type', $post_type)->where('comment_parent', '=', 0)->whereIn('comment_type', $review_type)->chunk(100, function ($comments) use(&$buffer, &$reviewCount) {
+        DB::table('comments')->join('posts', 'posts.ID', '=', 'comments.comment_post_ID')->where('posts.post_type', $post_type)->where('comment_parent', '=', 0)->whereIn('comment_type', $review_type)->chunk(100, function ($comments) use(&$buffer, &$reviewCount, $post_type) {
+            $commentIds = [];
+            foreach ($comments as $comment) {
+                $commentIds[] = (int) $comment->comment_ID;
+            }
+            $this->syncReviewMata($commentIds);
+            $this->loadCommentReplyRelation(commentIds: $commentIds);
             foreach ($comments as $comment) {
                 $this->procesedReviews = $this->processReview($comment);
                 if (Helper::appendToJsonl($buffer, $this->procesedReviews)) {

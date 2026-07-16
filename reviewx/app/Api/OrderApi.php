@@ -7,6 +7,18 @@ use Exception;
 class OrderApi extends \ReviewX\Api\BaseApi
 {
     /**
+     * Paginated orders list (with review-request status) for the Orders tab.
+     *
+     * @param array $params
+     * @return Response
+     * @throws Exception
+     */
+    public function getOrders(array $params = []) : Response
+    {
+        $query = !empty($params) ? '?' . \http_build_query($params) : '';
+        return $this->get('orders' . $query);
+    }
+    /**
      * @param array $data
      * @return Response
      * @throws Exception

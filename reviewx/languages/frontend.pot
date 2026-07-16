@@ -5,6 +5,9 @@ msgstr ""
 msgid "\"Very good\" badge will show on more than 4 star+ review"
 msgstr ""
 
+msgid "A set number of days after the follow-up reminder, send a discount to customers who still haven’t left a review. It’s a great way to win reviews from buyers who haven’t responded yet."
+msgstr ""
+
 msgid "Action"
 msgstr ""
 
@@ -132,6 +135,9 @@ msgid "Brand Color"
 msgstr ""
 
 msgid "Browse"
+msgstr ""
+
+msgid "Button links to your store. No button is shown if left blank."
 msgstr ""
 
 msgid "Button text"
@@ -557,6 +563,9 @@ msgstr ""
 msgid "Opened"
 msgstr ""
 
+msgid "optional"
+msgstr ""
+
 msgid "or"
 msgstr ""
 
@@ -735,9 +744,6 @@ msgid "Select Style:"
 msgstr ""
 
 msgid "Send"
-msgstr ""
-
-msgid "Send a discount to customers who submit a review after receiving a follow-up reminder. It’s a great way to encourage reviews from those who haven’t responded yet."
 msgstr ""
 
 msgid "Send a second request to customers who haven’t left a review yet. This helps remind them to share their feedback."

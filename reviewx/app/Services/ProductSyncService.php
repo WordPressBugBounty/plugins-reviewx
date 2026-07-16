@@ -29,15 +29,15 @@ class ProductSyncService extends \ReviewX\Services\Service
     }
     public function processProductForSync(&$buffer, $post_type) : int
     {
-        $this->syncProductsMeta($post_type);
         return $this->syncProducts($buffer, $post_type);
     }
     public function getProductAttachementRalation()
     {
         return $this->postAttachmentRelation;
     }
-    public function syncProductsMeta($post_type)
+    public function syncProductsMeta($post_type, array $productIds = [])
     {
+        $this->resetProductsMetaState();
         // Base meta keys
         $dbTableKeys = ['rvx_avg_rating', 'rating', '_thumbnail_id', 'rvx_total_reviews', 'rvx_star_count_1', 'rvx_star_count_2', 'rvx_star_count_3', 'rvx_star_count_4', 'rvx_star_count_5'];
         // Add product-specific keys
@@ -47,7 +47,11 @@ class ProductSyncService extends \ReviewX\Services\Service
         // Define relation targets by meta key
         $relationMap = ['_price' => 'postMetaPriceRelation', '_sale_price' => 'postMetaSalePriceRelation', '_wc_review_count' => 'postMetaReviewsCountRelation', '_wc_rating_count' => 'postMetaRatingCountPercentageRelation', '_thumbnail_id' => 'postMetaThumbnaiRelation', 'rvx_total_reviews' => 'postMetaReviewsCountRelation'];
         try {
-            DB::table('postmeta')->whereIn('meta_key', $dbTableKeys)->chunk(100, function ($allPostMeta) use($relationMap) {
+            $query = DB::table('postmeta')->whereIn('meta_key', $dbTableKeys);
+            if (!empty($productIds)) {
+                $query->whereIn('post_id', $productIds);
+            }
+            $query->chunk(100, function ($allPostMeta) use($relationMap) {
                 foreach ($allPostMeta as $meta) {
                     $key = $meta->meta_key;
                     $pid = $meta->post_id;
@@ -78,12 +82,32 @@ class ProductSyncService extends \ReviewX\Services\Service
             throw new Exception(\esc_html($e->getMessage()));
         }
     }
+    private function resetProductsMetaState()
+    {
+        $this->postMetaPriceRelation = [];
+        $this->postMetaAverageRatingRelation = [];
+        $this->postMetaRatingCountPercentageRelation = [];
+        $this->postMetaReviewsCountRelation = [];
+        $this->postMetaSalePriceRelation = [];
+        $this->postMetaThumbnaiRelation = [];
+        $this->postMetaAttachmentsRelation = [];
+        $this->postMetaStarCountsRelation = [];
+        $this->productids = [];
+        $this->syncedCategories->resetPostTermRelation();
+    }
     public function syncProducts(&$buffer, $post_type)
     {
         $productCount = 0;
         $attachmentRelation = [];
         $this->postMetaAttachmentsRelation = [];
-        DB::table('posts')->select(['ID', 'post_type', 'post_title', 'post_name', 'post_excerpt', 'post_status', 'guid', 'post_modified', 'comment_count'])->orderBy('ID')->whereIn('post_type', [$post_type])->chunk(100, function ($products) use(&$attachmentRelation, &$buffer, &$productCount) {
+        DB::table('posts')->select(['ID', 'post_type', 'post_title', 'post_name', 'post_excerpt', 'post_status', 'guid', 'post_modified', 'comment_count'])->orderBy('ID')->whereIn('post_type', [$post_type])->chunk(100, function ($products) use(&$attachmentRelation, &$buffer, &$productCount, $post_type) {
+            $productIds = [];
+            foreach ($products as $product) {
+                $productIds[] = (int) $product->ID;
+            }
+            $this->syncProductsMeta($post_type, $productIds);
+            $this->syncedCategories->syncTermTaxonomyRelation($productIds);
+            $this->postTermRelation = $this->syncedCategories->getPostTermRelation();
             foreach ($products as $product) {
                 $this->productids[] = $product->ID;
                 $productImage = get_the_post_thumbnail_url($product->ID, 'full') ? get_the_post_thumbnail_url($product->ID, 'full') : null;

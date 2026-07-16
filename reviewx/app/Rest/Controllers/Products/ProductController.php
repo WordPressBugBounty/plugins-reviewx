@@ -34,7 +34,7 @@ class ProductController implements InvokableContract
                     }
                 }
             }
-            return Helper::rest($data)->success($resp()->message, $resp->getStatusCode());
+            return Helper::rest($data)->success($resp->autoParse()['message'] ?? '', $resp->getStatusCode());
         }
         return Helper::getApiResponse($resp);
     }

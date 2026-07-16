@@ -45,6 +45,7 @@ humbug_phpscoper_expose_class('__TwigTemplate_3cac02e8f1f5359a8353412fb7a20061',
 humbug_phpscoper_expose_class('__TwigTemplate_3b89707d60ed72699fba7c2207eccdc4', 'ReviewX\__TwigTemplate_3b89707d60ed72699fba7c2207eccdc4');
 humbug_phpscoper_expose_class('__TwigTemplate_8faac5b4f74e15948603f918368cbf1c', 'ReviewX\__TwigTemplate_8faac5b4f74e15948603f918368cbf1c');
 humbug_phpscoper_expose_class('__TwigTemplate_813f38329e41dbe578409fbf36eb7b54', 'ReviewX\__TwigTemplate_813f38329e41dbe578409fbf36eb7b54');
+humbug_phpscoper_expose_class('__TwigTemplate_a7a18e9ab5a49693dec567c48ac63938', 'ReviewX\__TwigTemplate_a7a18e9ab5a49693dec567c48ac63938');
 humbug_phpscoper_expose_class('__TwigTemplate_d7369879e07eb9542b6586b391407c3a', 'ReviewX\__TwigTemplate_d7369879e07eb9542b6586b391407c3a');
 humbug_phpscoper_expose_class('__TwigTemplate_132c709430a7c708f07540927d9554de', 'ReviewX\__TwigTemplate_132c709430a7c708f07540927d9554de');
 humbug_phpscoper_expose_class('__TwigTemplate_761b9a96eb5519844feb9ef1daf181a0', 'ReviewX\__TwigTemplate_761b9a96eb5519844feb9ef1daf181a0');
@@ -117,6 +118,7 @@ humbug_phpscoper_expose_class('ValueError', 'ReviewX\ValueError');
 
 // Function aliases. For more information see:
 // https://github.com/humbug/php-scoper/blob/master/docs/further-reading.md#function-aliases
+if (!function_exists('WC')) { function WC() { return \ReviewX\WC(...func_get_args()); } }
 if (!function_exists('_twig_default_filter')) { function _twig_default_filter() { return \ReviewX\_twig_default_filter(...func_get_args()); } }
 if (!function_exists('_wpdrill')) { function _wpdrill() { return \ReviewX\_wpdrill(...func_get_args()); } }
 if (!function_exists('array_key_first')) { function array_key_first() { return \ReviewX\array_key_first(...func_get_args()); } }
@@ -199,6 +201,7 @@ if (!function_exists('normalizer_normalize')) { function normalizer_normalize() 
 if (!function_exists('preg_last_error_msg')) { function preg_last_error_msg() { return \ReviewX\preg_last_error_msg(...func_get_args()); } }
 if (!function_exists('qarray')) { function qarray() { return \ReviewX\qarray(...func_get_args()); } }
 if (!function_exists('setproctitle')) { function setproctitle() { return \ReviewX\setproctitle(...func_get_args()); } }
+if (!function_exists('spawn_cron')) { function spawn_cron() { return \ReviewX\spawn_cron(...func_get_args()); } }
 if (!function_exists('str_contains')) { function str_contains() { return \ReviewX\str_contains(...func_get_args()); } }
 if (!function_exists('str_ends_with')) { function str_ends_with() { return \ReviewX\str_ends_with(...func_get_args()); } }
 if (!function_exists('str_starts_with')) { function str_starts_with() { return \ReviewX\str_starts_with(...func_get_args()); } }

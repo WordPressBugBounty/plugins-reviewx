@@ -312,6 +312,15 @@ class ImportExportServices extends \ReviewX\Services\Service
             $this->logImportTrace('Scheduled import batch processed.', 'debug', ['user_id' => $userId, 'processed_this_batch' => $processedThisBatch, 'is_complete' => $isComplete, 'success_rows' => (int) ($state['success_rows'] ?? 0), 'failed_rows' => (int) ($state['failed_rows'] ?? 0), 'duplicate_rows' => (int) ($state['duplicate_rows'] ?? 0)]);
             if (!$isComplete) {
                 $this->updateImportProgressCounts((int) ($state['total_rows'] ?? 0), (int) ($state['success_rows'] ?? 0), (int) ($state['failed_rows'] ?? 0), (int) ($state['duplicate_rows'] ?? 0), (int) ($state['reply_success_rows'] ?? 0), (int) ($state['reply_failed_rows'] ?? 0), $userId);
+                // Self-continue via wp-cron so the import doesn't stall if the admin closes
+                // the browser (the frontend poller is what normally drives the next batch).
+                // The per-user process lock serializes any overlap between cron and poller.
+                if (!\wp_next_scheduled(self::IMPORT_EVENT_HOOK, [$userId])) {
+                    \wp_schedule_single_event(\time() + 1, self::IMPORT_EVENT_HOOK, [$userId]);
+                    if (\function_exists('ReviewX\\spawn_cron')) {
+                        \ReviewX\spawn_cron();
+                    }
+                }
                 return;
             }
             $this->finalizeImportState($state, $userId);

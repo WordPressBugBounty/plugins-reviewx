@@ -245,6 +245,18 @@ class SettingService extends \ReviewX\Services\Service
     {
         return (new SettingApi())->saveApiGeneralSettings($data);
     }
+    public function getSmtpSettings()
+    {
+        return (new SettingApi())->getSmtpSettings();
+    }
+    public function saveSmtpSettings($data)
+    {
+        return (new SettingApi())->saveSmtpSettings($data);
+    }
+    public function testSmtpSettings($data)
+    {
+        return (new SettingApi())->testSmtpSettings($data);
+    }
     public function allSettingsSave($data)
     {
         $settings = $data['settings'] ?? null;

@@ -4,7 +4,7 @@ defined( "ABSPATH" ) || exit;
 use ReviewX\Utilities\Helper;
 $reviewx_user_access_script = get_option('__user_setting_access') ?? '';
 
-return [
+$rvx_config = [
     'admin' => [
         'scripts' => [
             [
@@ -242,3 +242,30 @@ return [
         ]
     ],
 ];
+
+/**
+ * Cache-bust every enqueued asset by its file mtime so rebuilt bundles (ES
+ * modules especially) are re-fetched instead of served stale from browser cache.
+ * `ver => false` only stamps the unchanging WP core version, which left updated
+ * app bundles cached under an identical URL. Falls back to plugin version.
+ */
+$rvx_asset_ver = static function (string $src) {
+    $path = REVIEWX_DIR_PATH . $src;
+    return file_exists($path) ? filemtime($path) : REVIEWX_VERSION;
+};
+
+foreach (['admin', 'frontend'] as $rvx_ctx) {
+    foreach (['scripts', 'styles'] as $rvx_type) {
+        if (empty($rvx_config[$rvx_ctx][$rvx_type])) {
+            continue;
+        }
+        foreach ($rvx_config[$rvx_ctx][$rvx_type] as &$rvx_asset) {
+            if (isset($rvx_asset['src'])) {
+                $rvx_asset['ver'] = $rvx_asset_ver($rvx_asset['src']);
+            }
+        }
+        unset($rvx_asset);
+    }
+}
+
+return $rvx_config;

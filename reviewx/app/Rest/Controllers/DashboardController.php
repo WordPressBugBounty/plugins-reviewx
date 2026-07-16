@@ -41,6 +41,17 @@ class DashboardController implements InvokableContract
         return Helper::getApiResponse($resp);
     }
     /**
+     * Orders list (with review-request status) for the Review Reminder "Orders" tab.
+     *
+     * @param $request
+     * @return Response
+     */
+    public function orders($request)
+    {
+        $resp = $this->dashboardServices->orders($request->get_params());
+        return Helper::getApiResponse($resp);
+    }
+    /**
      * @return \WPDrill\Response
      */
     public function requestUserData()

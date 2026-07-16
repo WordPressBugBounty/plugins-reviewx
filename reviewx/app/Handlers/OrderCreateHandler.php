@@ -21,12 +21,12 @@ class OrderCreateHandler
             // WP Operation: Mark as new order. This MUST happen regardless of SaaS success.
             \update_post_meta($order_id, '_rvx_is_new_order', \true);
             // SaaS Operation: Attempt sync, but don't roll back WP if it fails.
-            $payload = $this->prepareData($order);
-            $orderResponse = (new OrderApi())->create($payload);
-            if ($orderResponse->getStatusCode() === Response::HTTP_OK) {
-                $customers = $this->customerPayload($order);
+            $customers = $this->customerPayload($order);
+            if (!empty($customers)) {
                 (new UserApi())->create($customers);
             }
+            $payload = $this->prepareData($order);
+            $orderResponse = (new OrderApi())->create($payload);
             return \true;
         } catch (Exception $e) {
             return \false;
@@ -40,7 +40,11 @@ class OrderCreateHandler
         $created_at = $date_created ? \wp_date('Y-m-d H:i:s', $date_created->getTimestamp()) : \wp_date('Y-m-d H:i:s');
         $date_modified = $order->get_date_modified();
         $updated_at = $date_modified ? \wp_date('Y-m-d H:i:s', $date_modified->getTimestamp()) : \wp_date('Y-m-d H:i:s');
-        return ['order' => ["wp_id" => (int) $order->get_id(), "customer_wp_unique_id" => Client::getUid() . '-' . (int) $order->get_customer_id(), "subtotal" => (double) $order->get_subtotal(), "tax" => (double) $order->get_total_tax(), "total" => (double) $order->get_total(), "status" => Helper::orderStatus($order->get_status()), "delivered_at" => null, "review_request_email_sent_at" => null, "review_reminder_email_sent_at" => null, "photo_review_email_sent_at" => null, "paid_at" => $paid_at, "created_at" => $created_at, "updated_at" => $updated_at], 'order_items' => $this->orderItems($order)];
+        $customer_id = (int) $order->get_customer_id();
+        $user = $order->get_user();
+        $email = $user ? $user->user_email : $order->get_billing_email();
+        $customer_wp_unique_id = $customer_id === 0 && !empty($email) ? Client::getUid() . '-' . \md5(\strtolower($email)) : Client::getUid() . '-' . $customer_id;
+        return ['order' => ["wp_id" => (int) $order->get_id(), "customer_wp_unique_id" => $customer_wp_unique_id, "customer_email" => $email, "subtotal" => (double) $order->get_subtotal(), "tax" => (double) $order->get_total_tax(), "total" => (double) $order->get_total(), "status" => Helper::orderStatus($order->get_status()), "delivered_at" => null, "review_request_email_sent_at" => null, "review_reminder_email_sent_at" => null, "photo_review_email_sent_at" => null, "paid_at" => $paid_at, "created_at" => $created_at, "updated_at" => $updated_at], 'order_items' => $this->orderItems($order)];
     }
     public function orderItems($order)
     {
@@ -58,10 +62,13 @@ class OrderCreateHandler
     }
     public function customerPayload($order)
     {
-        $customer_id = $order->get_customer_id();
+        $customer_id = (int) $order->get_customer_id();
+        $user = $order->get_user();
+        $email = $user ? $user->user_email : $order->get_billing_email();
+        $wp_unique_id = $customer_id === 0 && !empty($email) ? Client::getUid() . '-' . \md5(\strtolower($email)) : Client::getUid() . '-' . $customer_id;
         // if ($customer_id === 0) {
         //     return [];
         // }
-        return ['wp_id' => $customer_id, 'name' => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name(), 'email' => $order->get_billing_email(), 'city' => $order->get_billing_city() ?? '', 'phone' => $order->get_billing_phone() ?? '', 'address' => $order->get_billing_address_1() ?? '', 'country' => $order->get_billing_country() ?? '', 'status' => 1];
+        return ['wp_id' => $customer_id, 'wp_unique_id' => $wp_unique_id, 'name' => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name(), 'email' => $email, 'city' => $order->get_billing_city() ?? '', 'phone' => $order->get_billing_phone() ?? '', 'address' => $order->get_billing_address_1() ?? '', 'country' => $order->get_billing_country() ?? '', 'status' => 1];
     }
 }

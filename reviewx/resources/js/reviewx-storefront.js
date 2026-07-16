@@ -31,6 +31,7 @@ window.__reviewXState__ = function () {
         },
         isRvxUserLoggedIn: false,
         isRvxUserVerified: false,
+        isMyAccountForm: false,
         fetchReviewsIsLoading: true,
         isReviewSubmitting: false,
         fetchReviewsSettingsIsLoading: false,
@@ -711,6 +712,10 @@ window.__reviewXState__ = function () {
                 updatedReviewPayload.attachments = this.attachmentFiles;
             }
 
+            if (this.isMyAccountForm) {
+                updatedReviewPayload.source = 'my_account';
+            }
+
             const payload = this.generateFormData({ objectData: updatedReviewPayload })
             // payload.forEach((value, key) => {
             //     if (value instanceof File) {
@@ -976,6 +981,7 @@ window.__reviewXState__ = function () {
             }
             // console.log('concatValue', concatValue)
             this.rvxAttributesDataSetHandler(concatValue)
+            this.isMyAccountForm = true;
             // this.rvxAttributesDataSetHandler(parseData)
             try {
                 await this.fetchReviewsSettings();

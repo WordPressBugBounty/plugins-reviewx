@@ -60,7 +60,11 @@ class OrderStatusChangedHandler
         if ($orderStatusToTimestampKey !== 'any') {
             $orderStatusData[$orderStatusToTimestampKey] = $current_time;
         }
-        $orderData = ["wp_id" => (int) $order->get_id(), "customer_wp_unique_id" => Client::getUid() . '-' . (int) $order->get_customer_id(), "subtotal" => (float) $order->get_subtotal(), "tax" => (float) $order->get_total_tax(), "total" => (float) $order->get_total(), 'created_at' => $created_at, 'updated_at' => $updated_at];
+        $customer_id = (int) $order->get_customer_id();
+        $user = $order->get_user();
+        $email = $user ? $user->user_email : $order->get_billing_email();
+        $customer_wp_unique_id = $customer_id === 0 && !empty($email) ? Client::getUid() . '-' . \md5(\strtolower($email)) : Client::getUid() . '-' . $customer_id;
+        $orderData = ["wp_id" => (int) $order->get_id(), "customer_wp_unique_id" => $customer_wp_unique_id, "subtotal" => (float) $order->get_subtotal(), "tax" => (float) $order->get_total_tax(), "total" => (float) $order->get_total(), 'created_at' => $created_at, 'updated_at' => $updated_at];
         $modifiedOrder = \array_merge($orderData, $orderStatusData);
         return ['order' => $modifiedOrder, 'order_items' => $this->orderItems($order, $orderStatusToTimestampKey, $orderStatusData, $new_status, $old_status)];
     }

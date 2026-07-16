@@ -4,6 +4,7 @@ namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
 use ReviewX\Api\DashboardApi;
+use ReviewX\Api\OrderApi;
 class DashboardServices extends \ReviewX\Services\Service
 {
     public function insight()
@@ -13,6 +14,10 @@ class DashboardServices extends \ReviewX\Services\Service
     public function requestEmail()
     {
         return (new DashboardApi())->requestEmail();
+    }
+    public function orders(array $params = [])
+    {
+        return (new OrderApi())->getOrders($params);
     }
     public function requestUserData()
     {

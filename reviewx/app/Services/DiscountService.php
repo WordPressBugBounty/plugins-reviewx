@@ -5,11 +5,27 @@ namespace ReviewX\Services;
 \defined("ABSPATH") || exit;
 use WC_Coupon;
 use Exception;
+use ReviewX\Handlers\CouponDeleteHandler;
 use ReviewX\Api\DiscountApi;
+use ReviewX\Utilities\Auth\Client;
+use ReviewX\Utilities\TransactionManager;
 class DiscountService extends \ReviewX\Services\Service
 {
+    private const COUPON_CODES_CACHE_PREFIX = 'rvx_discount_coupon_codes_';
     public function wpDiscountCreate($data)
     {
+        // Idempotent create: if coupon with same code exists, return it
+        $code = isset($data['code']) ? \sanitize_text_field($data['code']) : '';
+        if (!empty($code)) {
+            $existing_id = \wc_get_coupon_id_by_code($code);
+            if ($existing_id) {
+                try {
+                    return new WC_Coupon($existing_id);
+                } catch (Exception $e) {
+                    // Fall through to create a new coupon if loading existing fails
+                }
+            }
+        }
         $coupon = $this->setBasicCouponData($data);
         $this->setAdditionalCouponData($coupon, $data);
         $coupon->save();
@@ -45,6 +61,16 @@ class DiscountService extends \ReviewX\Services\Service
         if (isset($data['maximum_amount'])) {
             $coupon->add_meta_data('maximum_amount', \sanitize_text_field($data['maximum_amount']), \true);
         }
+        $includedProductIds = $this->normalizeProductIds($data['product_ids'] ?? $data['included_product_ids'] ?? null);
+        $excludedProductIds = $this->normalizeProductIds($data['excluded_product_ids'] ?? null);
+        $includedProductIds = \array_values(\array_diff($includedProductIds, $excludedProductIds));
+        $coupon->delete_meta_data('applies_to_products');
+        if (!empty($includedProductIds)) {
+            $coupon->set_product_ids($includedProductIds);
+        }
+        if (!empty($excludedProductIds)) {
+            $coupon->set_excluded_product_ids($excludedProductIds);
+        }
     }
     public function deleteDiscount($couponId)
     {
@@ -60,6 +86,67 @@ class DiscountService extends \ReviewX\Services\Service
     public function getDiscount()
     {
         return (new DiscountApi())->getDiscount();
+    }
+    public function getCouponCodes(bool $forceRefresh = \false) : array
+    {
+        $cacheKey = $this->couponCodesCacheKey();
+        if (!$forceRefresh) {
+            $cached = \get_transient($cacheKey);
+            if (\is_array($cached)) {
+                return $cached;
+            }
+        }
+        $response = (new DiscountApi())->couponCodes();
+        if ($response->getStatusCode() >= 200 && $response->getStatusCode() < 300) {
+            $content = $response->autoParse();
+            $data = \is_array($content['data'] ?? null) ? $content['data'] : ['coupon_codes' => []];
+            \set_transient($cacheKey, $data, HOUR_IN_SECONDS);
+            return $data;
+        }
+        return ['coupon_codes' => []];
+    }
+    public function clearCouponCodesCache() : void
+    {
+        \delete_transient($this->couponCodesCacheKey());
+    }
+    public function deleteCouponCode(array $data)
+    {
+        $payload = ['uid' => !empty($data['uid']) ? \sanitize_text_field((string) $data['uid']) : null, 'wp_unique_id' => !empty($data['wp_unique_id']) ? \sanitize_text_field((string) $data['wp_unique_id']) : null, 'resource_type' => !empty($data['resource_type']) ? \sanitize_text_field((string) $data['resource_type']) : 'discount', 'wp_id' => !empty($data['wp_id']) ? (int) $data['wp_id'] : null];
+        $response = TransactionManager::run(function () use($payload) {
+            $wpId = (int) ($payload['wp_id'] ?? 0);
+            if ($wpId <= 0) {
+                return $payload;
+            }
+            try {
+                $coupon = new WC_Coupon($wpId);
+            } catch (Exception $e) {
+                return $payload;
+            }
+            if (!$coupon->get_id()) {
+                return $payload;
+            }
+            $deleted = CouponDeleteHandler::withSyncSuspended(function () use($coupon) {
+                $result = $coupon->delete(\true);
+                return $result !== \false;
+            });
+            if (!$deleted) {
+                return \false;
+            }
+            return $payload;
+        }, function (array $payload) {
+            return $this->deleteCouponCodeFromSaas($payload);
+        });
+        if (\is_object($response) && \method_exists($response, 'getStatusCode')) {
+            $statusCode = (int) $response->getStatusCode();
+            if ($statusCode >= 200 && $statusCode < 300) {
+                $this->clearCouponCodesCache();
+            }
+        }
+        return $response;
+    }
+    public function deleteCouponCodeFromSaas(array $data)
+    {
+        return (new DiscountApi())->deleteCouponCode($data);
     }
     public function discountSetting()
     {
@@ -84,5 +171,36 @@ class DiscountService extends \ReviewX\Services\Service
     public function discountMessage($data)
     {
         return (new DiscountApi())->discountMessage($data);
+    }
+    public function discountEmails(array $params = [])
+    {
+        return (new DiscountApi())->discountEmails($params);
+    }
+    public function manualSendDiscountEmail(array $data)
+    {
+        return (new DiscountApi())->manualSendDiscountEmail($data);
+    }
+    private function couponCodesCacheKey() : string
+    {
+        $siteIdentifier = Client::has() ? (string) Client::getSiteId() : \md5(\home_url('/'));
+        return self::COUPON_CODES_CACHE_PREFIX . $siteIdentifier;
+    }
+    private function normalizeProductIds($value) : array
+    {
+        if (empty($value)) {
+            return [];
+        }
+        if (\is_string($value)) {
+            $decoded = \json_decode($value, \true);
+            if (\is_array($decoded)) {
+                $value = $decoded;
+            } else {
+                $value = \array_filter(\array_map('trim', \explode(',', $value)));
+            }
+        }
+        if (!\is_array($value)) {
+            return [];
+        }
+        return \array_values(\array_map('intval', $value));
     }
 }

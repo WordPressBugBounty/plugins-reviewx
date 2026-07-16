@@ -52,14 +52,31 @@ class CategorySyncService extends \ReviewX\Services\Service
     {
         return $this->postTermRelation = $postTermRelation;
     }
-    public function syncTermTaxonomyRelation() : void
+    public function resetPostTermRelation() : void
     {
-        DB::table('term_relationships')->chunk(100, function ($allTermTaxonomyRelations) {
+        $this->postTermRelation = [];
+    }
+    public function syncTermTaxonomyRelation(array $objectIds = []) : void
+    {
+        if (empty($this->taxonomyTerm)) {
+            $this->syncTermTaxonomy();
+        }
+        if (empty($this->taxonomyTerm)) {
+            return;
+        }
+        $query = DB::table('term_relationships')->whereIn('term_taxonomy_id', \array_keys($this->taxonomyTerm));
+        if (!empty($objectIds)) {
+            $query->whereIn('object_id', $objectIds);
+        }
+        $query->chunk(100, function ($allTermTaxonomyRelations) {
             foreach ($allTermTaxonomyRelations as $termTaxonomyRelation) {
-                if (\array_key_exists($termTaxonomyRelation->object_id, $this->postTermRelation)) {
-                    $this->postTermRelation[$termTaxonomyRelation->object_id] = \array_merge($this->postTermRelation[$termTaxonomyRelation->object_id], [(int) $termTaxonomyRelation->term_taxonomy_id]);
-                } else {
-                    $this->postTermRelation[$termTaxonomyRelation->object_id] = isset($this->taxonomyTerm[$termTaxonomyRelation->term_taxonomy_id]) ? [Helper::arrayGet($this->taxonomyTerm, $termTaxonomyRelation->term_taxonomy_id, [])] : [];
+                $objectId = (int) $termTaxonomyRelation->object_id;
+                $ttId = (int) $termTaxonomyRelation->term_taxonomy_id;
+                if (!isset($this->postTermRelation[$objectId])) {
+                    $this->postTermRelation[$objectId] = [];
+                }
+                if (!\in_array($ttId, $this->postTermRelation[$objectId], \true)) {
+                    $this->postTermRelation[$objectId][] = $ttId;
                 }
             }
         });

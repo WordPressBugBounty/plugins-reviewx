@@ -8,7 +8,16 @@ use ReviewX\Utilities\Helper;
 class BaseApi extends AbstractApi
 {
     protected $response = \ReviewX\Api\ApiResponse::class;
-    protected array $config = ['http_errors' => \false];
+    protected array $config = ['http_errors' => \false, 'timeout' => 60.0, 'connect_timeout' => 15.0];
+    public function __construct($request = null)
+    {
+        $verify = \true;
+        if (\defined('ABSPATH') && \defined('WPINC') && \file_exists(\ABSPATH . WPINC . '/certificates/ca-bundle.crt')) {
+            $verify = \ABSPATH . WPINC . '/certificates/ca-bundle.crt';
+        }
+        $this->config['verify'] = \apply_filters('reviewx_saas_ssl_verify', $verify);
+        parent::__construct($request);
+    }
     /**
      * @return string
      */

@@ -30,6 +30,19 @@ class OrderItemSyncService extends \ReviewX\Services\Service
                 $this->validOrderIds[] = (int) $order->id;
                 $order->fulfillment_status = $this->orderFullfillmentStatusRelation[(int) $order->id] ?? null;
                 $order->fulfilled_at = $this->orderFullfillmentAtRelation[(int) $order->id] ?? null;
+                $wc_order = \wc_get_order($order->id);
+                $email = '';
+                if ($wc_order) {
+                    $user = $wc_order->get_user();
+                    $email = $user ? $user->user_email : $wc_order->get_billing_email();
+                    $name = \trim($wc_order->get_billing_first_name() . ' ' . $wc_order->get_billing_last_name());
+                    if (!$user && !empty($email)) {
+                        $guest_wp_unique_id = Client::getUid() . '-' . \md5(\strtolower($email));
+                        $guestCustomer = ['rid' => 'rid://Customer/guest_' . \md5(\strtolower($email)), 'wp_id' => 0, 'wp_unique_id' => $guest_wp_unique_id, 'name' => $name, 'email' => $email, 'status' => 1];
+                        Helper::appendToJsonl($buffer, $guestCustomer);
+                    }
+                }
+                $order->billing_email = $email;
                 $formattedOrder = $this->formatOrderData($order);
                 if (Helper::appendToJsonl($buffer, $formattedOrder)) {
                     $orderCount++;
@@ -41,7 +54,9 @@ class OrderItemSyncService extends \ReviewX\Services\Service
     public function formatOrderData($order) : array
     {
         $paid_at = !empty($order->fulfilled_at) && \strtotime($order->fulfilled_at) ? \wp_date('Y-m-d H:i:s', \strtotime($order->fulfilled_at)) : null;
-        return ['rid' => 'rid://Order/' . (int) $order->id, 'wp_id' => (int) $order->id, 'customer_wp_unique_id' => $order->customer_id ? Client::getUid() . '-' . $order->customer_id : null, 'subtotal' => Helper::formatToTwoDecimalPlaces($order->total_amount ?? 0.0), 'tax' => Helper::formatToTwoDecimalPlaces($order->tax_amount ?? 0.0), 'total' => Helper::formatToTwoDecimalPlaces($order->total_amount ?? 0.0), 'status' => isset($order->status) ? Helper::orderStatus(Helper::rvxGetOrderStatus($order->status)) : null, 'review_request_email_sent_at' => null, 'review_reminder_email_sent_at' => null, 'photo_review_email_sent_at' => null, 'paid_at' => $paid_at, 'created_at' => !empty($order->date_created_gmt) ? Helper::validateReturnDate($order->date_created_gmt) : null, 'updated_at' => !empty($order->date_updated_gmt) ? Helper::validateReturnDate($order->date_updated_gmt) : null];
+        $email = $order->billing_email ?? '';
+        $customer_wp_unique_id = $order->customer_id === 0 && !empty($email) ? Client::getUid() . '-' . \md5(\strtolower($email)) : ($order->customer_id ? Client::getUid() . '-' . $order->customer_id : null);
+        return ['rid' => 'rid://Order/' . (int) $order->id, 'wp_id' => (int) $order->id, 'customer_wp_unique_id' => $customer_wp_unique_id, 'customer_email' => $email, 'subtotal' => Helper::formatToTwoDecimalPlaces($order->total_amount ?? 0.0), 'tax' => Helper::formatToTwoDecimalPlaces($order->tax_amount ?? 0.0), 'total' => Helper::formatToTwoDecimalPlaces($order->total_amount ?? 0.0), 'status' => isset($order->status) ? Helper::orderStatus(Helper::rvxGetOrderStatus($order->status)) : null, 'review_request_email_sent_at' => null, 'review_reminder_email_sent_at' => null, 'photo_review_email_sent_at' => null, 'paid_at' => $paid_at, 'created_at' => !empty($order->date_created_gmt) ? Helper::validateReturnDate($order->date_created_gmt) : null, 'updated_at' => !empty($order->date_updated_gmt) ? Helper::validateReturnDate($order->date_updated_gmt) : null];
     }
     public function orderStat()
     {

@@ -6,8 +6,8 @@ Requires at least: 5.0
 Tested up to: 7.0
 WC requires at least: 3.1
 Requires PHP: 7.4
-WC tested up to: 10.8
-Stable tag: 2.3.11
+WC tested up to: 10.9
+Stable tag: 2.4.0
 License: GPLv3
 License URI: http://www.gnu.org/licenses/gpl-3.0.html
 
@@ -220,6 +220,11 @@ This ReviewX plugin is brought to you by the team [ReviewX](https://reviewx.io/)
 
 
 == Changelog ==
+= 2.4.0 - 06-30-2026 =
+- Fixed Review Reminder
+- Fixed Discount for Reviews
+- Fixed minor issues
+
 = 2.3.11 - 06-09-2026 =
 - Regular Update.
 - Fixed minor issues

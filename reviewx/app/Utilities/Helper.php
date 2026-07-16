@@ -10,6 +10,47 @@ use ReviewX\WPDrill\Plugin;
 use ReviewX\WPDrill\Response;
 class Helper
 {
+    /**
+     * Optional file handle the JSONL buffer flushes into during a bulk data sync, so the
+     * whole dataset is never held in memory at once (the old behaviour OOM-ed large stores
+     * and was a major cause of sync failures). Null = plain in-memory buffering (default).
+     *
+     * @var resource|null
+     */
+    private static $jsonlSink = null;
+    /** Set when any fwrite to the sink fails (disk full / short write) so the caller can abort. */
+    private static bool $jsonlSinkError = \false;
+    /** Flush the buffer to the sink once it grows past this many bytes (~1MB). */
+    private const JSONL_FLUSH_BYTES = 1048576;
+    /**
+     * @param resource $handle
+     */
+    public static function setJsonlSink($handle) : void
+    {
+        self::$jsonlSink = \is_resource($handle) ? $handle : null;
+        self::$jsonlSinkError = \false;
+    }
+    /**
+     * Flush whatever is left in $buffer to the sink and detach it.
+     */
+    public static function flushJsonlSink(string &$buffer) : void
+    {
+        if (self::$jsonlSink !== null && $buffer !== '') {
+            if (\fwrite(self::$jsonlSink, $buffer) === \false) {
+                self::$jsonlSinkError = \true;
+            }
+            $buffer = '';
+        }
+        self::$jsonlSink = null;
+    }
+    /**
+     * True if any write to the sink failed during the last sync — the generated file is
+     * incomplete and must NOT be handed to SaaS.
+     */
+    public static function jsonlSinkHadError() : bool
+    {
+        return self::$jsonlSinkError;
+    }
     public static function plugin() : Plugin
     {
         return Plugin::getInstance();
@@ -54,10 +95,13 @@ class Helper
             if (!\is_object($response)) {
                 return self::rest([])->fails('Invalid response from SaaS');
             }
-            if ($response->getStatusCode() >= Response::HTTP_OK && $response->getStatusCode() < 300) {
-                return self::rest($response->getApiData())->success($response()->message, $response->getStatusCode());
+            $parsed = $response->autoParse();
+            $message = $parsed['message'] ?? '';
+            $statusCode = $response->getStatusCode();
+            if ($statusCode >= Response::HTTP_OK && $statusCode < 300) {
+                return self::rest($response->getApiData())->success($message, $statusCode);
             }
-            return self::rest($response->getApiData())->fails($response()->message, $response->getStatusCode());
+            return self::rest($response->getApiData())->fails((string) $message, $statusCode);
         } catch (Throwable $th) {
             return self::rest([])->fails($th->getMessage());
         }
@@ -194,11 +238,16 @@ class Helper
         if ($json === \false) {
             return \false;
         }
-        // Prepend newline only if buffer already has content, to avoid trailing empty line
-        if ($buffer !== '') {
-            $buffer .= \PHP_EOL;
+        // One JSON object per line, each line newline-terminated. The SaaS parser trims and
+        // skips empty lines, so a trailing newline at EOF is harmless — and this keeps the
+        // flush-to-file logic below trivial (no cross-chunk separator bookkeeping).
+        $buffer .= $json . "\n";
+        // During a bulk sync, spill to the file handle once the buffer gets large so peak
+        // memory stays bounded regardless of store size.
+        if (self::$jsonlSink !== null && \strlen($buffer) >= self::JSONL_FLUSH_BYTES) {
+            \fwrite(self::$jsonlSink, $buffer);
+            $buffer = '';
         }
-        $buffer .= $json;
         return \true;
     }
     public static function rvxLog($message, $context = 'debug')

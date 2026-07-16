@@ -83,7 +83,7 @@ class ReviewController implements InvokableContract
                         $review['post_type'] = \get_post_type($review['wp_post_id']);
                     }
                 }
-                return Helper::rest($data)->success($resp()->message, $resp->getStatusCode());
+                return Helper::rest($data)->success($resp->autoParse()['message'] ?? '', $resp->getStatusCode());
             }
         }
         return Helper::getApiResponse($resp);

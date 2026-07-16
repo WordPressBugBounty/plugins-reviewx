@@ -10,6 +10,7 @@ export type ISearchProductOptions = {
     id: number | string;
     name: string;
     image?: string;
+    subtitle?: string;
     wp_id?: string | number;
     [key: string]: any;
 };

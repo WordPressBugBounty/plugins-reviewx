@@ -108,6 +108,14 @@ class EmailApi extends \ReviewX\Api\BaseApi
     {
         return $this->withJson($data)->post('review/email/photo/contents');
     }
+    public function thankYouReview(array $data) : Response
+    {
+        return $this->withJson($data)->post('review/email/thankyou/contents');
+    }
+    public function sendReviewEmailForOrder(string $wpUniqueId) : Response
+    {
+        return $this->withJson([])->post('orders/' . $wpUniqueId . '/send-review-email');
+    }
     /**
      * @param array $data
      * @return Response
@@ -124,7 +132,7 @@ class EmailApi extends \ReviewX\Api\BaseApi
      */
     public function emailCancel($uid) : Response
     {
-        return $this->withJson()->put('/review-request/email/cancel/' . $uid);
+        return $this->withJson()->put('review-request/email/cancel/' . $uid);
     }
     /**
      * @param string $uid
@@ -133,7 +141,7 @@ class EmailApi extends \ReviewX\Api\BaseApi
      */
     public function requestEmailSend($data) : Response
     {
-        $callableRoute = '/review-request/email/send/' . $data['uid'];
+        $callableRoute = 'review-request/email/send/' . $data['uid'];
         return $this->withJson($data)->put($callableRoute);
     }
     /**
@@ -144,6 +152,11 @@ class EmailApi extends \ReviewX\Api\BaseApi
     public function requestEmailResend($data) : Response
     {
         $callableRoute = 'review-request/email/resend/' . $data['uid'];
+        return $this->withJson($data)->put($callableRoute);
+    }
+    public function requestEmailRetry($data) : Response
+    {
+        $callableRoute = 'review-request/email/retry/' . $data['uid'];
         return $this->withJson($data)->put($callableRoute);
     }
     /**
@@ -162,7 +175,11 @@ class EmailApi extends \ReviewX\Api\BaseApi
      */
     public function markAsComplete($uid) : Response
     {
-        return $this->withJson()->put('/review-request/email/mark-as-done/' . $uid);
+        return $this->withJson()->put('review-request/email/mark-as-done/' . $uid);
+    }
+    public function bulkMarkAsComplete($uids) : Response
+    {
+        return $this->withJson(['uids' => $uids])->put('review-request/email/bulk-mark-as-done');
     }
     /**
      * @return Response
@@ -179,9 +196,14 @@ class EmailApi extends \ReviewX\Api\BaseApi
      */
     public function allReminderSettings(array $data) : Response
     {
-        if ($data['is_default'] == \true) {
-            return $this->withJson($data)->post('review/request/settings/?' . $data['is_default']);
+        $isDefault = \filter_var($data['is_default'] ?? \false, \FILTER_VALIDATE_BOOLEAN);
+        if ($isDefault) {
+            return $this->withJson($data)->post('review/request/settings?is_default=true');
         }
         return $this->withJson($data)->post('review/request/settings');
+    }
+    public function emailQuota() : Response
+    {
+        return $this->get('review/request/email-quota');
     }
 }

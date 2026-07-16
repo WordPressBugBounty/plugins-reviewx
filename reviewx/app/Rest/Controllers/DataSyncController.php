@@ -28,6 +28,7 @@ class DataSyncController
     {
         $resp = $this->dataSyncService->dataSync('default');
         if ($resp) {
+            (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
             $this->cacheServices->refreshPendingReviewNoticeSummary();
             return Helper::rvxApi()->success('Data Sync Success');
         } else {
@@ -38,6 +39,7 @@ class DataSyncController
     {
         // Update all DB settings from API to WP DB
         $this->updateSettingsOnSync();
+        (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
         $this->cacheServices->refreshPendingReviewNoticeSummary();
         return Site::where("is_saas_sync", 0)->update(['is_saas_sync' => 1]);
     }
@@ -50,6 +52,7 @@ class DataSyncController
         if (!empty($response->getApiData()['sync_stats']) && $response->getApiData()['sync_stats'] === 1) {
             // Update all DB settings from API to WP DB
             $this->updateSettingsOnSync();
+            (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
             $this->cacheServices->refreshPendingReviewNoticeSummary();
             Site::where("is_saas_sync", 0)->update(['is_saas_sync' => 1]);
         }
@@ -76,6 +79,7 @@ class DataSyncController
         try {
             $response = $this->dataSyncService->dataManualSync($request->get_params());
             if ($this->isSuccessfulApiResponse($response)) {
+                (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
                 $this->cacheServices->refreshPendingReviewNoticeSummary();
             }
             return Helper::saasResponse($response);
@@ -109,9 +113,15 @@ class DataSyncController
         \header('Cache-Control: must-revalidate');
         \header('Pragma: public');
         \header('Content-Length: ' . $wp_filesystem->size($file_path));
-        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        echo $wp_filesystem->get_contents($file_path);
+        // Flush any buffered output, then stream the file in constant memory. The previous
+        // get_contents() loaded the whole JSONL into memory before echoing, which OOM-ed the
+        // request for large stores so SaaS received a 500 instead of the file — a major cause
+        // of failed syncs.
+        while (\ob_get_level() > 0) {
+            \ob_end_clean();
+        }
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a local export file to the client
+        \readfile($file_path);
         exit;
     }
     private function getStoredCptSettings() : array
