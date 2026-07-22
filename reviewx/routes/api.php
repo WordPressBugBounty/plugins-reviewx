@@ -252,6 +252,11 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthSaasMiddleware::class],
     Route::post('/reviews/bulk/action/product/meta', [ReviewController::class, 'bulkActionProductMeta']);
     Route::post('/reviews/import/rollback', [ImportExportController::class, 'rollbackReviews']);
     /**
+     * Review mutations made in the SaaS dashboard, applied to this site so WordPress (which
+     * the data sync treats as the source of truth) does not revert them on the next sync.
+     */
+    Route::post('/reviews/saas/apply', [ReviewController::class, 'applyFromSaas']);
+    /**
      * Settings sync from SaaS
      */
     Route::post('/user/plan/access', [SettingController::class, 'userSettingsAccess']);

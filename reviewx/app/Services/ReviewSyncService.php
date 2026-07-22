@@ -25,6 +25,9 @@ class ReviewSyncService extends \ReviewX\Services\Service
     protected $reviewMetaOrder;
     protected $reviewMetaOrderItem;
     protected $orderCustomerRelation = [];
+    // wc_customer_lookup customer_id => stable identity suffix (user_id for registered,
+    // md5(email) for guests) matching the wp_unique_id format customers are synced with.
+    protected $customerIdentityRelation = [];
     protected $criteria;
     protected $procesedReviews;
     protected $commentReplyRelation;
@@ -127,20 +130,55 @@ class ReviewSyncService extends \ReviewX\Services\Service
         } else {
             $status = $this->getCommentStatus($comment);
         }
-        return ['rid' => 'rid://Review/' . (int) $comment->comment_ID, 'product_id' => (int) $comment->comment_post_ID, 'wp_id' => (int) $comment->comment_ID, 'wp_post_id' => (int) $comment->comment_post_ID, 'rating' => isset($this->reviewMetaRating[$comment->comment_ID]) ? (float) \round($this->reviewMetaRating[$comment->comment_ID], 2) : (float) 0.0, 'reviewer_email' => $comment->comment_author_email ?? null, 'reviewer_name' => $comment->comment_author ?? null, 'title' => isset($this->reviewMetaTitle[$comment->comment_ID]) ? $this->reviewMetaTitle[$comment->comment_ID] : null, 'feedback' => $comment->comment_content ?? null, 'verified' => !empty($this->reviewMetaVerified[$comment->comment_ID]), 'attachments' => $this->reviewMetaAttachmentsAll[$comment->comment_ID] ?? [], 'is_recommended' => !empty($this->reviewMetaRecommended[$comment->comment_ID]), 'is_anonymous' => !empty($this->reviewMetaAnonymous[$comment->comment_ID]), 'status' => $status, 'reply' => $reply, 'replied_at' => $repliedAt, 'trashed_at' => $trashed_at, 'created_at' => Helper::validateReturnDate($comment->comment_date_gmt) ?? null, 'customer_id' => $this->getReviewCustomerId($comment), 'order_wp_unique_id' => isset($this->reviewMetaOrder[$comment->comment_ID]) ? Client::getUid() . '-' . $this->reviewMetaOrder[$comment->comment_ID] : null, 'order_item_wp_unique_id' => $this->reviewMetaOrderItem[$comment->comment_ID] ?? null, 'ip' => $comment->comment_author_IP ?? null, 'criterias' => $this->reviewMultiCriteriasRating[$comment->comment_ID] ?? null];
+        return [
+            'rid' => 'rid://Review/' . (int) $comment->comment_ID,
+            'product_id' => (int) $comment->comment_post_ID,
+            'wp_id' => (int) $comment->comment_ID,
+            'wp_post_id' => (int) $comment->comment_post_ID,
+            'rating' => isset($this->reviewMetaRating[$comment->comment_ID]) ? (float) \round($this->reviewMetaRating[$comment->comment_ID], 2) : (float) 0.0,
+            'reviewer_email' => $comment->comment_author_email ?? null,
+            'reviewer_name' => isset($comment->comment_author) ? \wp_specialchars_decode($comment->comment_author, \ENT_QUOTES) : null,
+            // Native WP/Woo review submission runs kses on comment data, storing chars like
+            // & ' " < > as HTML entities. SaaS escapes on display, so syncing the entities
+            // verbatim double-escaped them (&amp;#039; shown to users). Decode before sync.
+            'title' => isset($this->reviewMetaTitle[$comment->comment_ID]) ? \wp_specialchars_decode($this->reviewMetaTitle[$comment->comment_ID], \ENT_QUOTES) : null,
+            'feedback' => isset($comment->comment_content) ? \wp_specialchars_decode($comment->comment_content, \ENT_QUOTES) : null,
+            'verified' => !empty($this->reviewMetaVerified[$comment->comment_ID]),
+            'attachments' => $this->reviewMetaAttachmentsAll[$comment->comment_ID] ?? [],
+            'is_recommended' => !empty($this->reviewMetaRecommended[$comment->comment_ID]),
+            'is_anonymous' => !empty($this->reviewMetaAnonymous[$comment->comment_ID]),
+            'status' => $status,
+            'reply' => $reply,
+            'replied_at' => $repliedAt,
+            'trashed_at' => $trashed_at,
+            'created_at' => Helper::validateReturnDate($comment->comment_date_gmt) ?? null,
+            'customer_id' => $this->getReviewCustomerId($comment),
+            'order_wp_unique_id' => isset($this->reviewMetaOrder[$comment->comment_ID]) ? Client::getUid() . '-' . $this->reviewMetaOrder[$comment->comment_ID] : null,
+            'order_item_wp_unique_id' => $this->reviewMetaOrderItem[$comment->comment_ID] ?? null,
+            'ip' => $comment->comment_author_IP ?? null,
+            'criterias' => $this->reviewMultiCriteriasRating[$comment->comment_ID] ?? null,
+        ];
     }
     private function getReviewCustomerId($comment) : ?string
     {
         $orderId = $this->reviewMetaOrder[$comment->comment_ID] ?? null;
-        // If we have an order ID, try to get the customer from the order relation
+        // If we have an order ID, resolve the order's customer to the same identity the
+        // customer records are synced with: user_id for registered, md5(email) for guests.
         if ($orderId && isset($this->orderCustomerRelation[(int) $orderId])) {
-            $customerId = $this->orderCustomerRelation[(int) $orderId];
-            return Client::getUid() . '-' . $customerId;
+            $lookupId = (int) $this->orderCustomerRelation[(int) $orderId];
+            if (isset($this->customerIdentityRelation[$lookupId])) {
+                return Client::getUid() . '-' . $this->customerIdentityRelation[$lookupId];
+            }
         }
         // Fallback to comment user_id, but only if it's not likely to be an admin
         if ($comment->user_id) {
             // For now, we'll trust user_id if no order is linked.
             return Client::getUid() . '-' . $comment->user_id;
+        }
+        // Guest reviewer (no WP user): use the same deterministic md5(email) identity that
+        // guest customer records are synced with, so the review still links to a customer.
+        if (!empty($comment->comment_author_email)) {
+            return Client::getUid() . '-' . \md5(\strtolower($comment->comment_author_email));
         }
         return null;
     }
@@ -228,6 +266,21 @@ class ReviewSyncService extends \ReviewX\Services\Service
                 $orderStats = DB::table('wc_order_stats')->whereIn('order_id', \array_unique($orderIds))->select(['order_id', 'customer_id'])->get();
                 foreach ($orderStats as $stat) {
                     $this->orderCustomerRelation[(int) $stat->order_id] = (int) $stat->customer_id;
+                }
+                // wc_order_stats.customer_id is the ANALYTICS lookup id, not a WP user id.
+                // Customers are synced keyed by user_id (registered) or md5(email) (guest),
+                // so resolve each lookup id to that same identity — otherwise every
+                // order-linked review resolved to a wp_unique_id no customer ever has.
+                $lookupIds = \array_unique(\array_values($this->orderCustomerRelation));
+                if (!empty($lookupIds) && Helper::tableExists('wc_customer_lookup')) {
+                    $lookupRows = DB::table('wc_customer_lookup')->whereIn('customer_id', $lookupIds)->select(['customer_id', 'user_id', 'email'])->get();
+                    foreach ($lookupRows as $row) {
+                        if (!empty($row->user_id)) {
+                            $this->customerIdentityRelation[(int) $row->customer_id] = (string) (int) $row->user_id;
+                        } elseif (!empty($row->email)) {
+                            $this->customerIdentityRelation[(int) $row->customer_id] = \md5(\strtolower($row->email));
+                        }
+                    }
                 }
             }
         });

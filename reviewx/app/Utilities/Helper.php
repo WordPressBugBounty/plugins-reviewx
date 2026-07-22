@@ -232,6 +232,50 @@ class Helper
     {
         return \str_replace('wc-', '', $orderStatus);
     }
+    /**
+     * Whether a prefixed WordPress/WooCommerce table exists on this install.
+     *
+     * WooCommerce analytics lookup tables (wc_customer_lookup, wc_order_stats) are absent on
+     * older WooCommerce versions and on installs where analytics was never built, so querying
+     * them blind throws and takes the whole data sync down with it. Cached per request.
+     *
+     * @param string $table table name WITHOUT the WordPress prefix
+     * @return bool
+     */
+    public static function tableExists(string $table) : bool
+    {
+        static $cache = [];
+        if (isset($cache[$table])) {
+            return $cache[$table];
+        }
+        global $wpdb;
+        $fullTable = $wpdb->prefix . $table;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- schema check, cached in-request
+        $found = $wpdb->get_var($wpdb->prepare('SHOW TABLES LIKE %s', $fullTable));
+        return $cache[$table] = $found === $fullTable;
+    }
+    /**
+     * The single source of truth for a customer's cross-system identity.
+     *
+     * Registered buyer -> "{site_uid}-{user_id}", guest -> "{site_uid}-md5(lowercase email)".
+     * Returns NULL when neither is known (e.g. a blocks/Store-API draft order created before
+     * the billing email is filled in). Returning null matters: the previous inline version
+     * fell back to "{site_uid}-0", which collapsed every emailless guest into one shared
+     * customer record on the SaaS side.
+     *
+     * @param int    $customer_id WP user id (0 for guests)
+     * @param string $email
+     * @return string|null
+     */
+    public static function customerWpUniqueId($customer_id, $email) : ?string
+    {
+        $customer_id = (int) $customer_id;
+        if ($customer_id > 0) {
+            return Client::getUid() . '-' . $customer_id;
+        }
+        $email = \is_string($email) ? \trim($email) : '';
+        return $email !== '' ? Client::getUid() . '-' . \md5(\strtolower($email)) : null;
+    }
     public static function appendToJsonl(&$buffer, $data, $jsonOptions = \JSON_UNESCAPED_UNICODE | \JSON_INVALID_UTF8_SUBSTITUTE)
     {
         $json = \wp_json_encode($data, $jsonOptions);
@@ -245,7 +289,11 @@ class Helper
         // During a bulk sync, spill to the file handle once the buffer gets large so peak
         // memory stays bounded regardless of store size.
         if (self::$jsonlSink !== null && \strlen($buffer) >= self::JSONL_FLUSH_BYTES) {
-            \fwrite(self::$jsonlSink, $buffer);
+            // Record a failed mid-stream write (disk full) — jsonlSinkHadError() gates
+            // publishing the file, and this spill path previously ignored the result.
+            if (\fwrite(self::$jsonlSink, $buffer) === \false) {
+                self::$jsonlSinkError = \true;
+            }
             $buffer = '';
         }
         return \true;

@@ -99,7 +99,7 @@ class ReviewService extends \ReviewX\Services\Service
             $wpCommentData['comment_meta'] = ['rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null), 'is_recommended' => \array_key_exists('is_recommended', $data->get_params()) && $data->get_params()['is_recommended'] === "true" ? 1 : 0, 'verified' => $is_verified, 'is_anonymous' => \array_key_exists('is_anonymous', $data->get_params()) && $data->get_params()['is_anonymous'] === "true" ? 1 : 0, 'rvx_criterias' => $criterias, 'rating' => $wcAverageRating, 'rvx_attachments' => $attachments, 'rvx_review_version' => 'v2'];
             $commentId = \wp_insert_comment($wpCommentData);
             if (!\is_wp_error($commentId) && $commentId > 0) {
-                \ReviewX\CPT\CptAverageRating::update_average_rating($wpCommentData['comment_post_ID']);
+                $this->refreshPostReviewState($wpCommentData['comment_post_ID']);
                 return $commentId;
             }
             return 0;
@@ -129,7 +129,7 @@ class ReviewService extends \ReviewX\Services\Service
             $wpCommentData['comment_meta'] = ['rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null), 'is_recommended' => \array_key_exists('is_recommended', $data->get_params()) && $data->get_params()['is_recommended'] === "true" ? 1 : 0, 'verified' => $is_verified, 'is_anonymous' => \array_key_exists('is_anonymous', $data->get_params()) && $data->get_params()['is_anonymous'] === "true" ? 1 : 0, 'rvx_criterias' => $criterias, 'rating' => $wcAverageRating, 'rvx_attachments' => $attachments, 'rvx_review_version' => 'v2'];
             $commentId = \wp_insert_comment($wpCommentData);
             if (!\is_wp_error($commentId) && $commentId > 0) {
-                \ReviewX\CPT\CptAverageRating::update_average_rating($wpCommentData['comment_post_ID']);
+                $this->refreshPostReviewState($wpCommentData['comment_post_ID']);
                 return (int) $commentId;
             }
             return 0;
@@ -149,7 +149,25 @@ class ReviewService extends \ReviewX\Services\Service
         // Security: Determine user_id safely.
         // Only allow user_id if the current WP user is logged in; otherwise default to 0.
         $user_id = \is_user_logged_in() ? \get_current_user_id() : 0;
-        return ['comment_post_ID' => \absint($request['wp_post_id']), 'comment_content' => \wp_strip_all_tags($request->get_param('feedback')), 'comment_author' => \sanitize_text_field($request['reviewer_name']), 'comment_author_email' => \sanitize_text_field($request['reviewer_email']), 'comment_type' => $review_type, 'comment_approved' => $status, 'comment_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? \sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '', 'comment_author_IP' => isset($_SERVER['REMOTE_ADDR']) ? \sanitize_text_field(\wp_unslash($_SERVER['REMOTE_ADDR'])) : '', 'comment_date_gmt' => \current_time('mysql', 1), 'user_id' => $user_id, 'comment_date' => \current_time('mysql', \true)];
+        return [
+            'comment_post_ID' => \absint($request['wp_post_id']),
+            'comment_content' => \wp_strip_all_tags($request->get_param('feedback')),
+            'comment_author' => \sanitize_text_field($request['reviewer_name']),
+            'comment_author_email' => \sanitize_text_field($request['reviewer_email']),
+            'comment_type' => $review_type,
+            // Stored form, NOT the 'approve'/'hold' verbs: wp_update_comment() translates
+            // those, but wp_insert_comment() writes the value verbatim and only bumps the
+            // post's comment_count when it is exactly 1. Inserting 'approve' therefore left
+            // comment_approved = 'approve' in the database, so the review was invisible to
+            // every `comment_approved = '1'` query — post comment_count, the rating/count
+            // meta, and WordPress's own comment queries all skipped it.
+            'comment_approved' => $this->commentApprovedForInsert($status),
+            'comment_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? \sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '',
+            'comment_author_IP' => isset($_SERVER['REMOTE_ADDR']) ? \sanitize_text_field(\wp_unslash($_SERVER['REMOTE_ADDR'])) : '',
+            'comment_date_gmt' => \current_time('mysql', 1),
+            'user_id' => $user_id,
+            'comment_date' => \current_time('mysql', \true),
+        ];
     }
     /**
      * Prepare application review data.
@@ -160,7 +178,22 @@ class ReviewService extends \ReviewX\Services\Service
      */
     public function prepareAppReviewData(array $payloadData, int $commentId) : array
     {
-        $data = ['wp_id' => $commentId, 'product_wp_unique_id' => Client::getUid() . '-' . $payloadData['wp_post_id'] ?? null, 'wp_post_id' => $payloadData['wp_post_id'] ?? null, 'reviewer_email' => \sanitize_text_field($payloadData['reviewer_email'] ?? null), 'reviewer_name' => \sanitize_text_field($payloadData['reviewer_name'] ?? null), 'rating' => (float) \sanitize_text_field(\round($payloadData['rating'], 2) ?? 0.0), 'feedback' => \wp_strip_all_tags($payloadData['feedback'] ?? null), 'is_verified' => Helper::arrayGet($payloadData, 'verified'), 'auto_publish' => Helper::arrayGet($payloadData, 'status'), 'created_at' => \current_time('mysql', \true), 'title' => \wp_strip_all_tags($payloadData['title'] ?? null), 'attachments' => isset($payloadData['attachments']) ? $payloadData['attachments'] : []];
+        $data = [
+            'wp_id' => $commentId,
+            'product_wp_unique_id' => Client::getUid() . '-' . $payloadData['wp_post_id'] ?? null,
+            'wp_post_id' => $payloadData['wp_post_id'] ?? null,
+            'reviewer_email' => \sanitize_text_field($payloadData['reviewer_email'] ?? null),
+            'reviewer_name' => \sanitize_text_field($payloadData['reviewer_name'] ?? null),
+            'rating' => (float) \sanitize_text_field(\round($payloadData['rating'], 2) ?? 0.0),
+            // Decode entities before handing to SaaS — SaaS escapes on display, so passing
+            // encoded text through double-escapes special characters (&amp;#039; etc.).
+            'feedback' => \wp_specialchars_decode(\wp_strip_all_tags($payloadData['feedback'] ?? ''), \ENT_QUOTES) ?: null,
+            'is_verified' => Helper::arrayGet($payloadData, 'verified'),
+            'auto_publish' => Helper::arrayGet($payloadData, 'status'),
+            'created_at' => \current_time('mysql', \true),
+            'title' => \wp_specialchars_decode(\wp_strip_all_tags($payloadData['title'] ?? ''), \ENT_QUOTES) ?: null,
+            'attachments' => isset($payloadData['attachments']) ? $payloadData['attachments'] : [],
+        ];
         $data = \array_merge($data, $payloadData);
         // Override verified status from stored comment meta — authoritative over request payload.
         $stored_verified = (int) \get_comment_meta($commentId, 'verified', \true);
@@ -212,19 +245,28 @@ class ReviewService extends \ReviewX\Services\Service
     {
         $wpUniqueId = \sanitize_text_field($request->get_param('wpUniqueId'));
         $review_id = $this->getLastSegment($wpUniqueId);
-        if (\get_comment($review_id)) {
-            $deletedInWp = self::withDeletedCommentSyncSuspended(function () use($request) {
+        // Wrapped so a SaaS failure rolls the WP deletion back. Previously the comment was
+        // destroyed in WordPress first and kept deleted even when SaaS refused, leaving the
+        // review live on the storefront (which renders from SaaS) with no way to remove it.
+        $response = TransactionManager::run(function () use($request, $review_id) {
+            if (!\get_comment($review_id)) {
+                return \true;
+                // already gone in WP; still remove it from SaaS
+            }
+            return self::withDeletedCommentSyncSuspended(function () use($request) {
                 return $this->reviewDelete($request->get_params());
             });
-            if (!$deletedInWp) {
-                return Helper::rest(null)->fails(\esc_html__("Review Delete Fails", "reviewx"));
+        }, function () use($wpUniqueId, $review_id) {
+            $delete_rev = (new ReviewsApi())->deleteReviewData($wpUniqueId);
+            if ($this->isSuccessfulResponse($delete_rev)) {
+                $this->reviewCacheDelete($review_id);
             }
+            return $delete_rev;
+        });
+        if ($response === \false) {
+            return Helper::rest(null)->fails(\esc_html__("Review Delete Fails", "reviewx"));
         }
-        $delete_rev = (new ReviewsApi())->deleteReviewData($wpUniqueId);
-        if ($delete_rev && $delete_rev->getStatusCode() >= 200 && $delete_rev->getStatusCode() < 300) {
-            $this->reviewCacheDelete($review_id);
-        }
-        return Helper::saasResponse($delete_rev);
+        return Helper::saasResponse($response);
     }
     public function reviewDelete($data) : bool
     {
@@ -295,12 +337,24 @@ class ReviewService extends \ReviewX\Services\Service
     {
         $wpUniqueId = $request['wpUniqueId'];
         $status = $request->get_param('status');
-        $verifyData = (new ReviewsApi())->verifyReview($status, $wpUniqueId);
-        if ($verifyData) {
-            $this->reviewCacheDelete($this->getLastSegment($wpUniqueId));
-            return Helper::rest($verifyData()->from('data')->toArray())->success();
-        }
-        return Helper::rest(null)->fails(\esc_html__('Verify Fail', 'reviewx'));
+        $reviewId = (int) $this->getLastSegment($wpUniqueId);
+        // The `verified` flag lives in WP comment meta and the data sync pushes WP's value
+        // to SaaS. Updating SaaS alone (the old behaviour) meant the next sync overwrote the
+        // change with WP's stale meta, so the badge silently reverted. Write both sides, and
+        // roll WP back if SaaS rejects the change.
+        return TransactionManager::run(function () use($reviewId, $status) {
+            if (!\get_comment($reviewId)) {
+                return \false;
+            }
+            \update_comment_meta($reviewId, 'verified', \filter_var($status, \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
+            return \true;
+        }, function () use($status, $wpUniqueId, $reviewId) {
+            $response = (new ReviewsApi())->verifyReview($status, $wpUniqueId);
+            if ($this->isSuccessfulResponse($response)) {
+                $this->reviewCacheDelete($reviewId);
+            }
+            return $response;
+        });
     }
     public function isvisibility($request)
     {
@@ -347,12 +401,41 @@ class ReviewService extends \ReviewX\Services\Service
         $wpUniqueId = $request['wpUniqueId'];
         $replies = ['reply' => $request['reply'], 'wp_id' => $this->getLastSegment($wpUniqueId)];
         $commentReply = (new ReviewsApi())->commentReply($replies, $wpUniqueId);
-        if ($commentReply) {
-            $this->reviewRepliesForWp($replies);
-            $this->reviewCacheDelete($this->getLastSegment($wpUniqueId));
-            return Helper::rvxApi(['success' => null])->success(\esc_html__('Reply submitted sucesfully.', 'reviewx'), 200);
+        // A Response object is ALWAYS truthy, so the old `if ($commentReply)` reported
+        // success for 4xx/5xx too — the owner saw "Reply submitted" while SaaS stored nothing.
+        if (!$this->isSuccessfulResponse($commentReply)) {
+            return Helper::rest(null)->fails(\esc_html__('Replies Fail', 'reviewx'));
         }
-        return Helper::rest(null)->fails(\esc_html__('Replies Fail', 'reviewx'));
+        $this->reviewRepliesForWp($replies);
+        $this->reviewCacheDelete($this->getLastSegment($wpUniqueId));
+        return Helper::rvxApi(['success' => null])->success(\esc_html__('Reply submitted sucesfully.', 'reviewx'), 200);
+    }
+    /**
+     * True only for a real 2xx SaaS response. Guards against the `if ($response)` pattern,
+     * which is always true for a Response object regardless of the status code.
+     *
+     * @param mixed $response
+     * @return bool
+     */
+    private function isSuccessfulResponse($response) : bool
+    {
+        if (!\is_object($response) || !\method_exists($response, 'getStatusCode')) {
+            return \false;
+        }
+        $status = (int) $response->getStatusCode();
+        return $status >= 200 && $status < 300;
+    }
+    /**
+     * The shop owner's reply lives as a CHILD comment of the review. SaaS keeps only one
+     * reply per review, so WP mirrors that: at most one child comment, reused on update.
+     *
+     * @param int $parentReviewId
+     * @return int|null child comment id
+     */
+    private function findReplyCommentId(int $parentReviewId) : ?int
+    {
+        $children = \get_comments(['parent' => $parentReviewId, 'status' => 'any', 'number' => 1, 'orderby' => 'comment_ID', 'order' => 'ASC', 'fields' => 'ids']);
+        return !empty($children) ? (int) $children[0] : null;
     }
     public function reviewCacheDelete($review_id)
     {
@@ -386,11 +469,20 @@ class ReviewService extends \ReviewX\Services\Service
         if (!$parent_comment) {
             return \false;
         }
+        if ($parent_comment->comment_parent != 0) {
+            return \false;
+        }
         $replyData = $this->prepareDataForReply($parent_comment, $replies, $parentReviewId);
-        if ($parent_comment->comment_parent == 0) {
-            $replayId = \wp_insert_comment($replyData);
+        // Reuse the existing reply comment when there is one. SaaS stores a single reply per
+        // review, so blindly inserting again stacked duplicate replies under the review in
+        // WordPress every time the owner edited/re-sent it.
+        $existingReplyId = $this->findReplyCommentId((int) $parentReviewId);
+        if ($existingReplyId) {
+            \wp_update_comment(['comment_ID' => $existingReplyId, 'comment_content' => $replyData['comment_content'], 'comment_date' => $replyData['comment_date'], 'comment_date_gmt' => $replyData['comment_date_gmt']]);
             return \true;
         }
+        \wp_insert_comment($replyData);
+        return \true;
     }
     public function prepareDataForReply($parent_comment, $replies, $parentReviewId)
     {
@@ -486,6 +578,58 @@ class ReviewService extends \ReviewX\Services\Service
         }
         return (string) $status;
     }
+    /**
+     * Bring every cached/derived value for a post back in line after its reviews change.
+     *
+     * Called after each review insert. wp_update_comment_count() is explicit here because
+     * WordPress only refreshes the count itself when a comment is inserted already approved,
+     * so anything held for moderation and approved later, or inserted through a path that
+     * bypassed that branch, left the product/post showing a stale review count. The per-post
+     * transients are what the storefront reads, and CacheServices::removeCache() only clears
+     * the global ones — so a newly submitted review stayed invisible until they expired.
+     *
+     * @param int|string $post_id
+     * @return void
+     */
+    public function refreshPostReviewState($post_id) : void
+    {
+        $post_id = (int) $post_id;
+        if (!$post_id) {
+            return;
+        }
+        \wp_update_comment_count($post_id);
+        \ReviewX\CPT\CptAverageRating::update_average_rating($post_id);
+        \delete_transient("rvx_{$post_id}_latest_reviews");
+        \delete_transient("rvx_{$post_id}_latest_reviews_insight");
+    }
+    /**
+     * Translate the 'approve'/'hold' verbs into the value WordPress actually STORES in
+     * comment_approved.
+     *
+     * wp_update_comment() does this translation internally; wp_insert_comment() does not —
+     * it writes whatever it is given and only calls wp_update_comment_count() when the value
+     * is exactly 1. Everything that reads reviews (post comment_count, the rating/count meta,
+     * WP_Comment_Query, the sync's status mapping) matches on '1', so an unnormalised
+     * 'approve' silently produced a review that existed but counted nowhere.
+     *
+     * @param string $status 'approve' | 'hold' | 'spam' | 'trash'
+     * @return int|string
+     */
+    private function commentApprovedForInsert(string $status)
+    {
+        switch ($status) {
+            case 'approve':
+            case 'approved':
+            case '1':
+                return 1;
+            case 'spam':
+                return 'spam';
+            case 'trash':
+                return 'trash';
+            default:
+                return 0;
+        }
+    }
     private function mapSubmittedStatusToWpCommentStatus($status, string $fallbackStatus = 'approve') : string
     {
         if ($status === null || $status === '') {
@@ -557,27 +701,46 @@ class ReviewService extends \ReviewX\Services\Service
         $wpUniqueId = $request['wpUniqueId'];
         $repliesUpdate = ['reply' => $request['reply']];
         $commentReply = (new ReviewsApi())->updateCommentReply($repliesUpdate, $wpUniqueId);
-        if ($commentReply) {
-            $this->reviewRepliesUpdateForWp($wpUniqueId, $repliesUpdate);
-            $this->reviewCacheDelete($this->getLastSegment($wpUniqueId));
-            return Helper::rest($commentReply()->from('data')->toArray())->success();
+        if (!$this->isSuccessfulResponse($commentReply)) {
+            return Helper::rest(null)->fails(\esc_html__('Update Fail', 'reviewx'));
         }
-        return Helper::rest(null)->fails(\esc_html__('Update Fail', 'reviewx'));
+        $this->reviewRepliesUpdateForWp($wpUniqueId, $repliesUpdate);
+        $this->reviewCacheDelete($this->getLastSegment($wpUniqueId));
+        return Helper::rest($commentReply()->from('data')->toArray())->success();
     }
     private function reviewRepliesUpdateForWp($wpUniqueId, $repliesUpdate)
     {
-        $parentReviewId = $this->getLastSegment($wpUniqueId);
-        $comment_data = array('comment_ID' => $parentReviewId, 'comment_content' => $repliesUpdate['reply'], 'comment_date' => \current_time('mysql'), 'comment_date_gmt' => \current_time('mysql', 1));
-        \wp_update_comment($comment_data);
+        $parentReviewId = (int) $this->getLastSegment($wpUniqueId);
+        // The reply is the CHILD comment. This previously wrote to $parentReviewId — the
+        // review comment itself — so editing a reply REPLACED the customer's review text
+        // with the owner's reply, and the next data sync pushed that corruption to SaaS.
+        $replyCommentId = $this->findReplyCommentId($parentReviewId);
+        if (!$replyCommentId) {
+            // Nothing to edit yet (e.g. reply created before this mirroring existed):
+            // create it so WP matches what SaaS now stores.
+            return $this->reviewRepliesForWp(['reply' => $repliesUpdate['reply'], 'wp_id' => $parentReviewId]);
+        }
+        \wp_update_comment(['comment_ID' => $replyCommentId, 'comment_content' => $repliesUpdate['reply'], 'comment_date' => \current_time('mysql'), 'comment_date_gmt' => \current_time('mysql', 1)]);
+        return \true;
     }
     public function reviewRepliesDelete($request)
     {
         $wpUniqueId = $request['wpUniqueId'];
         $commentReply = (new ReviewsApi())->deleteCommentReply($wpUniqueId);
-        if ($commentReply) {
-            return Helper::rest($commentReply()->from('data')->toArray())->success();
+        if (!$this->isSuccessfulResponse($commentReply)) {
+            return Helper::rest(null)->fails(\esc_html__('Delete Fail', 'reviewx'));
         }
-        return Helper::rest(null)->fails(\esc_html__('Delete Fail', 'reviewx'));
+        // Remove the reply in WordPress too. Deleting only in SaaS left the reply visible
+        // under the review on the storefront forever.
+        $parentReviewId = (int) $this->getLastSegment($wpUniqueId);
+        $replyCommentId = $this->findReplyCommentId($parentReviewId);
+        if ($replyCommentId) {
+            self::withDeletedCommentSyncSuspended(function () use($replyCommentId) {
+                return \wp_delete_comment($replyCommentId, \true);
+            });
+        }
+        $this->reviewCacheDelete($parentReviewId);
+        return Helper::rest($commentReply()->from('data')->toArray())->success();
     }
     public function aiReview($request)
     {
@@ -656,8 +819,8 @@ class ReviewService extends \ReviewX\Services\Service
             \wp_update_comment(['comment_ID' => $reviewId, 'comment_content' => \wp_strip_all_tags($wpCommentData['comment_content']), 'comment_approved' => \sanitize_text_field($wpCommentData['comment_approved']), 'comment_author_email' => \sanitize_text_field($wpCommentData['comment_author_email']), 'comment_author' => \sanitize_text_field($wpCommentData['comment_author'])]);
             $this->reviewCacheDelete($reviewId);
             $this->updateReviewMeta($reviewId, $request);
-            // Update average rating for the post
-            \ReviewX\CPT\CptAverageRating::update_average_rating($existingReview->comment_post_ID);
+            // Count as well as rating: an edit can approve/unapprove the review.
+            $this->refreshPostReviewState($existingReview->comment_post_ID);
             return \true;
         }, function () use($request, $wpUniqueId) {
             $appReviewData = $this->prepareUpdateAppReview($request->get_params(), $request->get_file_params());
@@ -893,33 +1056,44 @@ class ReviewService extends \ReviewX\Services\Service
             }
         }
     }
+    // The three purge flows below are wrapped so a SaaS failure rolls the WordPress purge
+    // back. Purging WP first and ignoring the SaaS result left reviews deleted locally but
+    // alive in SaaS — and the storefront renders from SaaS, so they stayed visible with no
+    // remaining way to remove them.
     public function reviewBulkSoftDelete($data)
     {
-        $cleared_ids = self::withDeletedCommentSyncSuspended(function () use($data) {
-            return $this->emptyTrashInWp($data);
+        return TransactionManager::run(function () use($data) {
+            return self::withDeletedCommentSyncSuspended(function () use($data) {
+                return $this->emptyTrashInWp($data);
+            });
+        }, function ($cleared_ids) {
+            return $this->reviewApi->reviewBulkSoftDelete(['wp_id' => $cleared_ids]);
         });
-        // Always call SaaS API to ensure we return a valid ApiResponse object
-        // that the controller's Helper::saasResponse expects.
-        return $this->reviewApi->reviewBulkSoftDelete(['wp_id' => $cleared_ids]);
     }
     public function reviewEmptyTrash($data)
     {
         // Check if this is a targeted bulk delete from the trash tab or a global empty
         $is_targeted = !empty($data['wp_ids']) || !empty($data['wp_id']) || !empty($data['review_ids']);
-        $cleared_ids = self::withDeletedCommentSyncSuspended(function () use($data) {
-            return $this->emptyTrashInWp($data);
+        return TransactionManager::run(function () use($data) {
+            return self::withDeletedCommentSyncSuspended(function () use($data) {
+                return $this->emptyTrashInWp($data);
+            });
+        }, function ($cleared_ids) use($is_targeted) {
+            if ($is_targeted) {
+                return $this->reviewApi->reviewBulkSoftDelete(['wp_id' => $cleared_ids]);
+            }
+            return $this->reviewApi->reviewEmptyTrash();
         });
-        if ($is_targeted) {
-            return $this->reviewApi->reviewBulkSoftDelete(['wp_id' => $cleared_ids]);
-        }
-        return $this->reviewApi->reviewEmptyTrash();
     }
     public function reviewEmptySpam($data)
     {
-        $cleared_ids = self::withDeletedCommentSyncSuspended(function () use($data) {
-            return $this->emptySpamInWp($data);
+        return TransactionManager::run(function () use($data) {
+            return self::withDeletedCommentSyncSuspended(function () use($data) {
+                return $this->emptySpamInWp($data);
+            });
+        }, function ($cleared_ids) {
+            return $this->reviewApi->reviewEmptySpam(['wp_id' => $cleared_ids]);
         });
-        return $this->reviewApi->reviewEmptySpam(['wp_id' => $cleared_ids]);
     }
     public function emptyTrashInWp($data)
     {
@@ -1194,6 +1368,10 @@ class ReviewService extends \ReviewX\Services\Service
         } catch (Exception $e) {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Raw transaction control
             $wpdb->query('ROLLBACK');
+            // Rethrow so the REST controller returns an explicit failure. Swallowing the
+            // exception here made the endpoint return null/200, and the SaaS side then
+            // treated the (never inserted) review as stored in WP.
+            throw $e;
         }
     }
     public function commentInsertableFormEmail($data)
@@ -1209,7 +1387,22 @@ class ReviewService extends \ReviewX\Services\Service
             if (!$comment) {
                 continue;
             }
-            $data = ['wp_id' => (int) $comment->comment_ID, 'product_wp_unique_id' => Client::getUid() . '-' . $comment->comment_post_ID, 'wp_post_id' => (int) $comment->comment_post_ID, 'reviewer_email' => $comment->comment_author_email, 'reviewer_name' => $comment->comment_author, 'rating' => (float) \round(\get_comment_meta($comment->comment_ID, 'rating', \true), 2), 'feedback' => $comment->comment_content, 'created_at' => $comment->comment_date, 'title' => \get_comment_meta($comment->comment_ID, 'rvx_comment_title', \true), 'order_item_wp_unique_id' => \get_comment_meta($comment->comment_ID, 'rvx_comment_order_item', \true), 'criterias' => \get_comment_meta($comment->comment_ID, 'rvx_criterias', \true), 'status' => (int) $comment->comment_approved === 1 ? 'published' : 'pending', 'verified' => (int) \get_comment_meta($comment->comment_ID, 'verified', \true) === 1];
+            $data = [
+                'wp_id' => (int) $comment->comment_ID,
+                'product_wp_unique_id' => Client::getUid() . '-' . $comment->comment_post_ID,
+                'wp_post_id' => (int) $comment->comment_post_ID,
+                'reviewer_email' => $comment->comment_author_email,
+                'reviewer_name' => $comment->comment_author,
+                'rating' => (float) \round(\get_comment_meta($comment->comment_ID, 'rating', \true), 2),
+                // Decode entities — SaaS escapes on display; encoded text double-escapes.
+                'feedback' => \wp_specialchars_decode($comment->comment_content ?? '', \ENT_QUOTES),
+                'created_at' => $comment->comment_date,
+                'title' => \wp_specialchars_decode(\get_comment_meta($comment->comment_ID, 'rvx_comment_title', \true) ?: '', \ENT_QUOTES),
+                'order_item_wp_unique_id' => \get_comment_meta($comment->comment_ID, 'rvx_comment_order_item', \true),
+                'criterias' => \get_comment_meta($comment->comment_ID, 'rvx_criterias', \true),
+                'status' => (int) $comment->comment_approved === 1 ? 'published' : 'pending',
+                'verified' => (int) \get_comment_meta($comment->comment_ID, 'verified', \true) === 1,
+            ];
             $reviewData['reviews'][] = $data;
         }
         return $reviewData;
@@ -1221,7 +1414,8 @@ class ReviewService extends \ReviewX\Services\Service
         $auto_approve_reviews = $settingsData['reviews']['auto_approve_reviews'];
         $review_type = 'review';
         // For email reviews, we'll check the first review to determine the post type, defaulting to 'product'
-        $first_post_id = !empty($data['reviews']) ? $data['reviews'][0]['product_wp_id'] ?? 0 : 0;
+        // Accept both payload spellings: the email form posts `product_wp_id`, the portal posts `wp_post_id`.
+        $first_post_id = !empty($data['reviews']) ? \absint($data['reviews'][0]['product_wp_id'] ?? $data['reviews'][0]['wp_post_id'] ?? 0) : 0;
         if ($first_post_id && \get_post_type($first_post_id) !== 'product') {
             $review_type = 'comment';
         }
@@ -1237,7 +1431,29 @@ class ReviewService extends \ReviewX\Services\Service
                     $resolved_user_id = (int) $user->ID;
                 }
             }
-            $dataWp = ['comment_post_ID' => \absint($review['product_wp_id']), 'comment_content' => \sanitize_text_field($review['feedback'] ?? ''), 'comment_author' => \sanitize_text_field($review['reviewer_name']), 'comment_author_email' => $reviewer_email, 'comment_type' => $review_type, 'comment_approved' => $auto_approve_reviews === \true ? 1 : 0, 'comment_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? \sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '', 'comment_author_IP' => isset($_SERVER['REMOTE_ADDR']) ? \sanitize_text_field(\wp_unslash($_SERVER['REMOTE_ADDR'])) : '', 'comment_date_gmt' => \current_time('mysql', 1), 'user_id' => $resolved_user_id, 'comment_date' => \current_time('mysql', \true)];
+            // Accept both spellings and refuse to insert an orphan comment: a missing/invalid
+            // post id previously produced comment_post_ID = 0 — the comment existed but was
+            // attached to nothing, so the review never appeared anywhere in the shop.
+            $post_id = \absint($review['product_wp_id'] ?? $review['wp_post_id'] ?? 0);
+            if (!$post_id || !\get_post($post_id)) {
+                throw new Exception(\esc_html__('Invalid product/post id for review.', 'reviewx'));
+            }
+            $dataWp = [
+                'comment_post_ID' => $post_id,
+                'comment_content' => \sanitize_text_field($review['feedback'] ?? ''),
+                'comment_author' => \sanitize_text_field($review['reviewer_name']),
+                'comment_author_email' => $reviewer_email,
+                'comment_type' => $review_type,
+                // Loose truthiness on purpose: the setting arrives from SaaS as JSON and can
+                // be true, 1 or "1". The old strict `=== true` silently held every review for
+                // moderation whenever it was not an actual boolean.
+                'comment_approved' => \filter_var($auto_approve_reviews, \FILTER_VALIDATE_BOOLEAN) ? 1 : 0,
+                'comment_agent' => isset($_SERVER['HTTP_USER_AGENT']) ? \sanitize_text_field(\wp_unslash($_SERVER['HTTP_USER_AGENT'])) : '',
+                'comment_author_IP' => isset($_SERVER['REMOTE_ADDR']) ? \sanitize_text_field(\wp_unslash($_SERVER['REMOTE_ADDR'])) : '',
+                'comment_date_gmt' => \current_time('mysql', 1),
+                'user_id' => $resolved_user_id,
+                'comment_date' => \current_time('mysql', \true),
+            ];
             $dataStore[] = $dataWp;
         }
         return $dataStore;
@@ -1275,6 +1491,9 @@ class ReviewService extends \ReviewX\Services\Service
                 \add_comment_meta($commentId, 'rvx_attachments', []);
                 \add_comment_meta($commentId, 'rvx_review_version', 'v2');
                 $id[] = $commentId;
+                // The rating meta is attached AFTER the insert, so the average/count has to be
+                // recomputed here rather than relying on the insert hook alone.
+                $this->refreshPostReviewState($comment['comment_post_ID'] ?? 0);
             }
             return $id;
         } catch (Exception $e) {

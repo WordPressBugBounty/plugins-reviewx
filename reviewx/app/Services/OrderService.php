@@ -39,7 +39,9 @@ class OrderService extends \ReviewX\Services\Service
         $customer_id = (int) $order->get_customer_id();
         $user = $order->get_user();
         $email = $user ? $user->user_email : $order->get_billing_email();
-        $customer_wp_unique_id = $customer_id === 0 && !empty($email) ? Client::getUid() . '-' . \md5(\strtolower($email)) : Client::getUid() . '-' . $customer_id;
+        // NULL when the buyer still has no identity; SaaS resolves the customer from
+        // customer_email (creating the guest if needed) rather than linking a bogus "uid-0".
+        $customer_wp_unique_id = Helper::customerWpUniqueId($customer_id, $email);
         $orderData = ["wp_id" => (int) $order->get_id(), "customer_wp_unique_id" => $customer_wp_unique_id, "customer_email" => $email, "subtotal" => (float) $order->get_subtotal(), "tax" => (float) $order->get_total_tax(), "total" => (float) $order->get_total(), "status" => Helper::orderStatus($order->get_status()), "review_request_email_sent_at" => null, "review_reminder_email_sent_at" => null, "photo_review_email_sent_at" => null, "paid_at" => $paid_at, "created_at" => $created_at, "updated_at" => $updated_at];
         if (isset($status_mapping[$status])) {
             $orderData[$status_mapping[$status]] = \wp_date('Y-m-d H:i:s');

@@ -90,6 +90,9 @@ class DataSyncService extends Service
                 if ($post_type === 'product') {
                     $total_objects += $this->userSyncService->syncUser($buffer);
                     if (\class_exists('WooCommerce') || $this->dataSyncHandler->wc_data_exists_in_db()) {
+                        // Guests from wc_customer_lookup — the users table only has
+                        // registered accounts, so guest buyers were missing entirely.
+                        $total_objects += $this->userSyncService->syncGuestCustomers($buffer);
                         $total_objects += $this->productSyncService->processProductForSync($buffer, $post_type);
                         $total_objects += $this->reviewSyncService->processReviewForSync($buffer, $post_type);
                         $total_objects += $this->orderItemSyncService->syncOrder($buffer);
@@ -243,7 +246,11 @@ class DataSyncService extends Service
         $totalLines = 0;
         if ("users" === $data['action']) {
             $totalLines = \get_option('rvx_sync_number');
-            $totalLines += (new UserSyncService())->syncUser($buffer);
+            $userSync = new UserSyncService();
+            $totalLines += $userSync->syncUser($buffer);
+            if (\class_exists('WooCommerce') || $this->dataSyncHandler->wc_data_exists_in_db()) {
+                $totalLines += $userSync->syncGuestCustomers($buffer);
+            }
             \update_option('rvx_sync_number', $totalLines);
         }
         if ("categories" === $data['action']) {

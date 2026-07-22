@@ -19,6 +19,7 @@ class OrderItemSyncService extends \ReviewX\Services\Service
     protected $orderItemProductRelation = [];
     protected $orderItemQtyRelation = [];
     protected $orderItemPriceRelation = [];
+    protected $emittedGuestHashes = [];
     public function syncOrder(&$buffer) : int
     {
         $orderCount = 0;
@@ -37,9 +38,18 @@ class OrderItemSyncService extends \ReviewX\Services\Service
                     $email = $user ? $user->user_email : $wc_order->get_billing_email();
                     $name = \trim($wc_order->get_billing_first_name() . ' ' . $wc_order->get_billing_last_name());
                     if (!$user && !empty($email)) {
-                        $guest_wp_unique_id = Client::getUid() . '-' . \md5(\strtolower($email));
-                        $guestCustomer = ['rid' => 'rid://Customer/guest_' . \md5(\strtolower($email)), 'wp_id' => 0, 'wp_unique_id' => $guest_wp_unique_id, 'name' => $name, 'email' => $email, 'status' => 1];
-                        Helper::appendToJsonl($buffer, $guestCustomer);
+                        $email_hash = \md5(\strtolower($email));
+                        // Emit each guest customer once, and COUNT the line. These lines
+                        // were previously uncounted, so the SaaS-side total was lower than
+                        // the real line count and the progress math never added up.
+                        if (!isset($this->emittedGuestHashes[$email_hash])) {
+                            $this->emittedGuestHashes[$email_hash] = \true;
+                            $guest_wp_unique_id = Client::getUid() . '-' . $email_hash;
+                            $guestCustomer = ['rid' => 'rid://Customer/guest_' . $email_hash, 'wp_id' => 0, 'wp_unique_id' => $guest_wp_unique_id, 'name' => $name, 'email' => $email, 'status' => 1];
+                            if (Helper::appendToJsonl($buffer, $guestCustomer)) {
+                                $orderCount++;
+                            }
+                        }
                     }
                 }
                 $order->billing_email = $email;
@@ -81,7 +91,9 @@ class OrderItemSyncService extends \ReviewX\Services\Service
         $this->validOrdersMetaIds = [];
         $this->orderItems = [];
         // Store full order item objects keyed by order_item_id
-        DB::table('woocommerce_order_items')->whereNotIn('order_item_type', ['shipping'])->whereIn('order_id', $this->validOrderIds)->chunk(500, function ($orderItems) {
+        // Only real product line items. fee/coupon/tax rows have no product, so on the SaaS
+        // side they can never resolve a product and end as guaranteed failures/noise.
+        DB::table('woocommerce_order_items')->whereIn('order_item_type', ['line_item'])->whereIn('order_id', $this->validOrderIds)->chunk(500, function ($orderItems) {
             foreach ($orderItems as $orderItem) {
                 $this->validOrdersMetaIds[] = $orderItem->order_item_id;
                 $this->orderItems[$orderItem->order_item_id] = $orderItem;

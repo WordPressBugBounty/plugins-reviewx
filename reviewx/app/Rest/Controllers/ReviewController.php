@@ -7,6 +7,7 @@ use Exception;
 use Throwable;
 use ReviewX\Services\ReviewDuplicateService;
 use ReviewX\Services\ReviewService;
+use ReviewX\Services\SaasReviewApplyService;
 use ReviewX\Utilities\Helper;
 use ReviewX\Services\CacheServices;
 use ReviewX\WPDrill\Contracts\InvokableContract;
@@ -31,6 +32,27 @@ class ReviewController implements InvokableContract
     private function refreshPendingReviewSummary() : void
     {
         $this->cacheServices->refreshPendingReviewNoticeSummary();
+    }
+    /**
+     * Apply a review mutation that originated in the SaaS dashboard (SaaS -> WP direction).
+     *
+     * WordPress is what the bulk data sync reads from, so a change made only in SaaS used to
+     * be reverted by the next sync. SaaS now pushes each mutation here. Authenticated by
+     * AuthSaasMiddleware; deliberately never calls back to SaaS.
+     *
+     * @param $request
+     * @return Response
+     */
+    public function applyFromSaas($request)
+    {
+        try {
+            $result = (new SaasReviewApplyService())->apply($request->get_params());
+            $this->cacheServices->removeCache();
+            $this->refreshPendingReviewSummary();
+            return Helper::rest($result)->success('Review changes applied');
+        } catch (Throwable $e) {
+            return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review apply failed', $e->getCode());
+        }
     }
     /**
      * @return Response

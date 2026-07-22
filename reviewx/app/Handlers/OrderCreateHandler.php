@@ -21,9 +21,17 @@ class OrderCreateHandler
             // WP Operation: Mark as new order. This MUST happen regardless of SaaS success.
             \update_post_meta($order_id, '_rvx_is_new_order', \true);
             // SaaS Operation: Attempt sync, but don't roll back WP if it fails.
+            // customerPayload() returns [] when the buyer has no identity yet — blocks /
+            // Store-API checkout creates the order as a draft BEFORE the billing email is
+            // filled in. The order-update handler syncs the customer once the email exists.
             $customers = $this->customerPayload($order);
             if (!empty($customers)) {
-                (new UserApi())->create($customers);
+                $customerResponse = (new UserApi())->create($customers);
+                // Log instead of discarding the result: a rejected customer used to fail
+                // silently and leave the order pointing at a customer never created.
+                if ($customerResponse->getStatusCode() !== Response::HTTP_OK) {
+                    Helper::rvxLog('ReviewX: customer sync failed on order create. Order ' . $order_id . ' status ' . $customerResponse->getStatusCode(), 'warning');
+                }
             }
             $payload = $this->prepareData($order);
             $orderResponse = (new OrderApi())->create($payload);
@@ -43,7 +51,9 @@ class OrderCreateHandler
         $customer_id = (int) $order->get_customer_id();
         $user = $order->get_user();
         $email = $user ? $user->user_email : $order->get_billing_email();
-        $customer_wp_unique_id = $customer_id === 0 && !empty($email) ? Client::getUid() . '-' . \md5(\strtolower($email)) : Client::getUid() . '-' . $customer_id;
+        // NULL when the buyer has no identity yet — SaaS then resolves/creates the customer
+        // from customer_email on the next order update instead of linking a bogus "uid-0".
+        $customer_wp_unique_id = Helper::customerWpUniqueId($customer_id, $email);
         return ['order' => ["wp_id" => (int) $order->get_id(), "customer_wp_unique_id" => $customer_wp_unique_id, "customer_email" => $email, "subtotal" => (double) $order->get_subtotal(), "tax" => (double) $order->get_total_tax(), "total" => (double) $order->get_total(), "status" => Helper::orderStatus($order->get_status()), "delivered_at" => null, "review_request_email_sent_at" => null, "review_reminder_email_sent_at" => null, "photo_review_email_sent_at" => null, "paid_at" => $paid_at, "created_at" => $created_at, "updated_at" => $updated_at], 'order_items' => $this->orderItems($order)];
     }
     public function orderItems($order)
@@ -65,10 +75,26 @@ class OrderCreateHandler
         $customer_id = (int) $order->get_customer_id();
         $user = $order->get_user();
         $email = $user ? $user->user_email : $order->get_billing_email();
-        $wp_unique_id = $customer_id === 0 && !empty($email) ? Client::getUid() . '-' . \md5(\strtolower($email)) : Client::getUid() . '-' . $customer_id;
-        // if ($customer_id === 0) {
-        //     return [];
-        // }
-        return ['wp_id' => $customer_id, 'wp_unique_id' => $wp_unique_id, 'name' => $order->get_billing_first_name() . ' ' . $order->get_billing_last_name(), 'email' => $email, 'city' => $order->get_billing_city() ?? '', 'phone' => $order->get_billing_phone() ?? '', 'address' => $order->get_billing_address_1() ?? '', 'country' => $order->get_billing_country() ?? '', 'status' => 1];
+        $wp_unique_id = Helper::customerWpUniqueId($customer_id, $email);
+        // No identity (guest with no billing email yet) or no email at all: there is nothing
+        // to create — SaaS requires an email, and a placeholder record would either be
+        // rejected or, worse, merge unrelated buyers into one row.
+        if ($wp_unique_id === null || empty($email)) {
+            return [];
+        }
+        $name = \trim($order->get_billing_first_name() . ' ' . $order->get_billing_last_name());
+        return [
+            'wp_id' => $customer_id,
+            'wp_unique_id' => $wp_unique_id,
+            // SaaS requires a non-empty name; guests checking out without a billing name
+            // would otherwise fail validation and never be created.
+            'name' => $name !== '' ? $name : ($user ? $user->display_name : 'Guest User'),
+            'email' => $email,
+            'city' => $order->get_billing_city() ?? '',
+            'phone' => $order->get_billing_phone() ?? '',
+            'address' => $order->get_billing_address_1() ?? '',
+            'country' => $order->get_billing_country() ?? '',
+            'status' => 1,
+        ];
     }
 }

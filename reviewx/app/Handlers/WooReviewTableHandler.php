@@ -5,6 +5,7 @@ namespace ReviewX\Handlers;
 use Exception;
 use ReviewX\Api\ReviewsApi;
 use ReviewX\Utilities\Auth\Client;
+use ReviewX\Utilities\SaasApplyContext;
 use ReviewX\Services\CacheServices;
 use WP_Screen;
 class WooReviewTableHandler
@@ -24,7 +25,10 @@ class WooReviewTableHandler
         $is_reply = $comment->comment_parent > 0;
         $sync_comment_id = $is_reply ? $comment->comment_parent : $comment_id;
         $wpUniqueId = $this->getWpUniqueId($sync_comment_id);
-        if (!$this->isPermanentDelete($new_status)) {
+        // Skip the SaaS push when SaaS is what triggered this change — it already holds the
+        // new value, and echoing it back is a wasted round trip that can also overwrite a
+        // newer concurrent edit. Local rating/cache refresh below still runs.
+        if (!$this->isPermanentDelete($new_status) && !SaasApplyContext::isApplying()) {
             if ($is_reply) {
                 $this->handleReplyAction($new_status, $old_status, $wpUniqueId, $comment);
             } else {

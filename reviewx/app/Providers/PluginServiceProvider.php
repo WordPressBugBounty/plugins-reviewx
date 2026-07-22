@@ -39,6 +39,7 @@ use ReviewX\Handlers\ProductDeleteHandler;
 use ReviewX\Handlers\ReplyCommentHandler;
 use ReviewX\Handlers\RichSchema\WoocommerceRichSchemaHandler;
 use ReviewX\Handlers\ReviewXInit\PageBuilderHandler;
+use ReviewX\Handlers\ReviewXInit\RepairCommentApprovedHandler;
 use ReviewX\Handlers\ReviewXInit\ResetProductMetaHandler;
 use ReviewX\Handlers\ReviewXInit\ReviewXoldPluginDeactivateHandler;
 use ReviewX\Handlers\ReviewXInit\UpgradeReviewxDeactiveProHandler;
@@ -113,6 +114,8 @@ class PluginServiceProvider extends ServiceProvider
         // add_action('wp_ajax_rvx_dismiss_notice', [new ReviewxAdminNoticeHandler(), 'rvx_admin_deal_notice_until']);
         // Upgrade the WP DB to new v2.1.6
         \add_action('admin_init', [new UpgradeDBSettings(), 'run_upgrade']);
+        // One-time repair of reviews stored with 'approve' instead of 1 (see handler).
+        \add_action('admin_init', [new RepairCommentApprovedHandler(), 'run']);
         \add_action('wp_trash_post', new ProductDeleteHandler(), 10, 1);
         \add_action('untrash_post', new ProductUntrashHandler(), 10, 1);
         \add_action('woocommerce_new_order', new OrderCreateHandler());
@@ -185,8 +188,12 @@ class PluginServiceProvider extends ServiceProvider
                 return;
             }
             if ($comment && $comment->comment_post_ID) {
-                // 1. Update average rating locally
-                CptAverageRating::update_average_rating($comment->comment_post_ID);
+                // 1. Refresh count, rating and the per-post storefront caches.
+                //    WordPress only bumps comment_count itself for comments inserted already
+                //    approved, and CacheServices::removeCache() never touches the per-post
+                //    transients the storefront reads — so without this a newly approved
+                //    review neither counted nor appeared until the transients expired.
+                (new ReviewService())->refreshPostReviewState($comment->comment_post_ID);
                 // 2. Sync updated post data to SaaS
                 $post = \get_post($comment->comment_post_ID);
                 if ($post) {
@@ -203,6 +210,9 @@ class PluginServiceProvider extends ServiceProvider
             // 2. Sync updated post data to SaaS if we have a comment object
             if ($comment) {
                 $post_id = $comment->comment_post_ID;
+                // Keep the post's review count and the storefront's per-post caches in step
+                // with the comment that was just posted.
+                (new ReviewService())->refreshPostReviewState($post_id);
                 $post = \get_post($post_id);
                 if ($post) {
                     (new CptPostHandler())->__invoke($post->ID, $post, \true);
@@ -213,8 +223,8 @@ class PluginServiceProvider extends ServiceProvider
         \add_action('edit_comment', function ($comment_id) {
             $comment = \get_comment($comment_id);
             if ($comment && $comment->comment_post_ID) {
-                // 1. Update average rating locally
-                CptAverageRating::update_average_rating($comment->comment_post_ID);
+                // 1. Refresh count, rating and per-post caches locally
+                (new ReviewService())->refreshPostReviewState($comment->comment_post_ID);
                 // 2. Sync updated post data to SaaS
                 $post = \get_post($comment->comment_post_ID);
                 if ($post) {
@@ -228,6 +238,9 @@ class PluginServiceProvider extends ServiceProvider
             // 2. Sync updated post data to SaaS
             $comment = \get_comment($comment_id);
             if ($comment) {
+                // Approving/unapproving changes the visible review count, and the storefront
+                // reads per-post transients that nothing else here invalidates.
+                (new ReviewService())->refreshPostReviewState($comment->comment_post_ID);
                 $post = \get_post($comment->comment_post_ID);
                 if ($post) {
                     (new CptPostHandler())->__invoke($post->ID, $post, \true);
