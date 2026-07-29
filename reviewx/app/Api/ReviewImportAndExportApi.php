@@ -36,7 +36,8 @@ class ReviewImportAndExportApi extends \ReviewX\Api\BaseApi
     public function exportCsv(array $data) : Response
     {
         $new_product_ids = [];
-        foreach ($data['product_ids'] as $product_id) {
+        $product_ids = (array) ($data['product_ids'] ?? []);
+        foreach ($product_ids as $product_id) {
             $new_product_ids[] = Client::getUid() . '-' . $product_id;
         }
         unset($data['product_ids']);

@@ -63,7 +63,7 @@ class StoreFrontReviewController implements InvokableContract
                 \delete_transient("rvx_{$request["product_id"]}_latest_reviews");
                 return $this->dataGetFormSaas($request);
             }
-            if ($request->get_param("cursor") || $request->get_param("rating") || $request->get_param("sortBy") || $request->get_param("attachment")) {
+            if ($request->get_param("cursor") || $request->get_param("rating") || $request->get_param("sortBy") || $request->get_param("sort_by") || $request->get_param("attachment")) {
                 $response = $this->reviewService->getWidgetReviewsForProduct($request);
                 return Helper::saasResponse($response);
             } else {
@@ -104,7 +104,7 @@ class StoreFrontReviewController implements InvokableContract
         if (!$postMata) {
             return $this->getAllReviewsFromSaas($request, $site_id, $post_type);
         }
-        if ($request->get_param("cursor") || $request->get_param("rating") || $request->get_param("sort_by") || $request->get_param("attachment")) {
+        if ($request->get_param("cursor") || $request->get_param("rating") || $request->get_param("sort_by") || $request->get_param("sortBy") || $request->get_param("attachment")) {
             $response = $this->reviewService->getWidgetAllReviewsForSite($request, $site_id);
             return Helper::saasResponse($response);
         }
@@ -144,7 +144,7 @@ class StoreFrontReviewController implements InvokableContract
             return $this->dataGetFormSaas($request);
         }
         // request has filters → always fetch fresh
-        if ($request->get_param('cursor') || $request->get_param('rating') || $request->get_param('sortBy') || $request->get_param('attachment')) {
+        if ($request->get_param('cursor') || $request->get_param('rating') || $request->get_param('sortBy') || $request->get_param('sort_by') || $request->get_param('attachment')) {
             $response = $this->reviewService->getWidgetReviewsListShortcode($request);
             return Helper::saasResponse($response);
         }

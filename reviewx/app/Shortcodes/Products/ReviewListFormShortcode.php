@@ -12,7 +12,10 @@ class ReviewListFormShortcode implements ShortcodeContract
     protected ReviewFormHelper $reviewFormHelper;
     public function render(array $attrs, ?string $content = null) : string
     {
-        $attrs = shortcode_atts(['title' => null, 'post_id' => null, 'product_id' => null, 'graph' => 'off', 'filter' => 'off', 'list' => 'off', 'form' => 'on', 'designer_id' => null], $attrs);
+        $postType = $this->getPostType($attrs);
+        $settings = \get_option('_rvx_settings_' . $postType, []);
+        $default_per_page = $settings['setting']['review_settings']['reviews']['per_page_reviews'] ?? 10;
+        $attrs = shortcode_atts(['title' => null, 'post_id' => null, 'product_id' => null, 'graph' => 'off', 'filter' => 'off', 'list' => 'off', 'form' => 'on', 'sort_by' => 'on', 'rating' => 'on', 'attachment' => 'on', 'per_page' => $default_per_page, 'designer_id' => null], $attrs);
         // Validate attributes (early exit on errors)
         if ($error = $this->validateAttributes($attrs)) {
             return $error;
@@ -34,6 +37,19 @@ class ReviewListFormShortcode implements ShortcodeContract
     {
         return '<div class="warning notice notice-error"><b>Error:</b> ' . \esc_html($message) . '</div>';
     }
+    private function getPostType(array $attrs) : string
+    {
+        global $post;
+        if (!empty($attrs['post_id']) || !empty($attrs['product_id'])) {
+            $id = !empty($attrs['post_id']) ? (int) $attrs['post_id'] : (int) $attrs['product_id'];
+            $postObj = \get_post($id);
+            return $postObj ? \strtolower($postObj->post_type) : 'rvx_no_post_type';
+        }
+        if (is_singular() && empty($attrs['post_id']) && empty($attrs['product_id'])) {
+            return $post && $post->post_type ? \strtolower($post->post_type) : 'rvx_no_post_type';
+        }
+        return 'rvx_no_post_type';
+    }
     private function validateAttributes(array $attrs) : ?string
     {
         if (!Client::getSync()) {
@@ -54,6 +70,7 @@ class ReviewListFormShortcode implements ShortcodeContract
             $attributes[$toggle] = !empty($attrs[$toggle]) ? \esc_attr($attrs[$toggle]) : 'off';
         }
         $attributes['designer_id'] = $attrs['designer_id'] ? \esc_attr($attrs['designer_id']) : null;
+        $attributes['per_page'] = !empty($attrs['per_page']) ? \absint($attrs['per_page']) : 10;
         return $attributes;
     }
     private function resolveTitle(?string $attrTitle, string $postTitle) : string
@@ -88,8 +105,8 @@ class ReviewListFormShortcode implements ShortcodeContract
         $userId = \get_current_user_id();
         $wpCurrentUser = Helper::getWpCurrentUser();
         $isVerifiedCustomer = 0;
-        if (\class_exists('WooCommerce') && is_singular('product') && 'product' === \get_post_type()) {
-            $isVerifiedCustomer = Helper::verifiedCustomer($userId);
+        if (\class_exists('WooCommerce') && $userId > 0) {
+            $isVerifiedCustomer = Helper::verifiedCustomer($userId) ? 1 : 0;
         }
         return ['postTypeEnabled' => $postTypeEnabled, 'product' => $type, 'userInfo' => ['isLoggedIn' => Helper::loggedIn(), 'id' => $wpCurrentUser ? (int) $wpCurrentUser->ID : 0, 'name' => $wpCurrentUser && $wpCurrentUser->display_name ? $wpCurrentUser->display_name : '', 'email' => $wpCurrentUser && $wpCurrentUser->user_email ? $wpCurrentUser->user_email : '', 'isVerified' => $isVerifiedCustomer], 'domain' => ['baseDomain' => Helper::domainSupport(), 'baseRestUrl' => Helper::getRestAPIurl()]];
     }

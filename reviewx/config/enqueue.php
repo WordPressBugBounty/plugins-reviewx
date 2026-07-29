@@ -113,6 +113,17 @@ $rvx_config = [
                         'type' => 'module',
                     ],
             ],
+            [
+                'handle' => 'reviewx-admin-tools-js',
+                'src' => 'frontend/dist/apps/tools/rvx-tools.js',
+                'deps' => [],
+                'ver' => false,
+                'in_footer' => true,
+                'attributes' =>
+                    [
+                        'type' => 'module',
+                    ],
+            ],
         ],
    
        'localize_scripts' => [

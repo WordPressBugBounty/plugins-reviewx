@@ -12,7 +12,10 @@ class ReviewListShortcode implements ShortcodeContract
     protected $reviewFormHelper;
     public function render(array $attrs, ?string $content = null) : string
     {
-        $attrs = shortcode_atts(['title' => null, 'post_type' => null, 'post_id' => null, 'product_id' => null, 'sort_by' => null, 'attachment' => null, 'rating' => null, 'filter' => 'on'], $attrs);
+        $postType = $this->getPostType($attrs);
+        $settings = \get_option('_rvx_settings_' . $postType, []);
+        $default_per_page = $settings['setting']['review_settings']['reviews']['per_page_reviews'] ?? 10;
+        $attrs = shortcode_atts(['title' => null, 'post_type' => null, 'post_id' => null, 'product_id' => null, 'sort_by' => null, 'attachment' => null, 'rating' => null, 'filter' => 'on', 'per_page' => $default_per_page], $attrs);
         // Check if both product_id and post_id are provided.
         if (!Client::getSync()) {
             return '<div class="warning">Error: Please complete the synchronization process of ReviewX.</div>';
@@ -41,6 +44,22 @@ class ReviewListShortcode implements ShortcodeContract
         }
         return '<div class="warning notice notice-error"><b>Error:</b> Please, make sure you have provided necessary parameter\'(s) in the shortcode. Please, follow documentation.</div>';
     }
+    private function getPostType(array $attrs) : string
+    {
+        global $post;
+        if (!empty($attrs['post_type'])) {
+            return \esc_attr($attrs['post_type']);
+        }
+        if (!empty($attrs['post_id']) || !empty($attrs['product_id'])) {
+            $id = !empty($attrs['post_id']) ? (int) $attrs['post_id'] : (int) $attrs['product_id'];
+            $postObj = \get_post($id);
+            return $postObj ? \strtolower($postObj->post_type) : 'rvx_no_post_type';
+        }
+        if (is_singular() && empty($attrs['post_id']) && empty($attrs['product_id'])) {
+            return $post && $post->post_type ? \strtolower($post->post_type) : 'rvx_no_post_type';
+        }
+        return 'rvx_no_post_type';
+    }
     public function attributesData(array $attrs) : array
     {
         $postTypeEnable = 0;
@@ -53,7 +72,7 @@ class ReviewListShortcode implements ShortcodeContract
                 $postTypeEnable = 1;
             }
         }
-        $attributes = ['post_type_enabled' => $postTypeEnable, 'filter' => \esc_attr($attrs['filter']) ?: 'off', 'params' => ['post_type' => $postType, 'sort_by' => \esc_attr($attrs['sort_by']) ?: '', 'attachment' => \esc_attr($attrs['attachment']) ?: '', 'rating' => \esc_attr($attrs['rating']) ?: ''], 'domain' => ['baseDomain' => Helper::domainSupport(), 'baseRestUrl' => Helper::getRestAPIurl()]];
+        $attributes = ['post_type_enabled' => $postTypeEnable, 'filter' => \esc_attr($attrs['filter']) ?: 'off', 'params' => ['post_type' => $postType, 'sort_by' => \esc_attr($attrs['sort_by']) ?: '', 'attachment' => \esc_attr($attrs['attachment']) ?: '', 'rating' => \esc_attr($attrs['rating']) ?: '', 'per_page' => !empty($attrs['per_page']) ? \absint($attrs['per_page']) : 10], 'domain' => ['baseDomain' => Helper::domainSupport(), 'baseRestUrl' => Helper::getRestAPIurl()]];
         return $attributes;
     }
 }

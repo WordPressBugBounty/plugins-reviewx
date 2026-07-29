@@ -19,6 +19,7 @@ use ReviewX\Rest\Controllers\ImportExportController;
 use ReviewX\Rest\Controllers\EmailTemplateController;
 use ReviewX\Rest\Controllers\Products\ProductController;
 use ReviewX\Rest\Controllers\StoreFrontReviewController;
+use ReviewX\Rest\Controllers\CacheController;
 use ReviewX\Rest\Controllers\AccessController;
 use ReviewX\Rest\Controllers\DataSyncController;
 use ReviewX\Rest\Controllers\LogController;
@@ -134,6 +135,11 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::get('/settings/general/get', [SettingController::class, 'getApiGeneralSettings']);
     Route::post('/settings/general/save', [SettingController::class, 'saveApiGeneralSettings']);
     /**
+     * Security Settings
+     */
+    Route::get('/settings/security/get', [SettingController::class, 'getApiSecuritySettings']);
+    Route::post('/settings/security/save', [SettingController::class, 'saveApiSecuritySettings']);
+    /**
      * Custom SMTP Settings (own provider). Proxied to SaaS; emails stay tracked.
      */
     Route::get('/settings/smtp/get', [SettingController::class, 'getSmtpSettings']);
@@ -244,6 +250,12 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::get('/sync/status', [DataSyncController::class, 'syncStatus']);
     Route::get('/site/sync/status', [SettingController::class, 'dataSyncStatus']);
     Route::get('/backend/(?P<product_id>[a-zA-Z0-9-]+)/reviews', [ReviewController::class, 'getSingleProductAllReviews']);
+    /**
+     * Cache Management
+     */
+    Route::post('/cache/admin/clear', [CacheController::class, 'clearAdminCache']);
+    Route::post('/cache/product/clear', [CacheController::class, 'clearProductCache']);
+    Route::post('/cache/shortcode/clear', [CacheController::class, 'clearShortcodeCache']);
 });
 Route::group(['prefix' => '/api/v1', 'middleware' => AuthSaasMiddleware::class], function () {
     Route::get('/synced/data', [DataSyncController::class, 'syncedData']);

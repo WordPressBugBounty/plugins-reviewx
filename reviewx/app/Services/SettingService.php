@@ -19,6 +19,14 @@ class SettingService extends \ReviewX\Services\Service
     {
         return (new SettingApi())->saveApiReviewSettings($data);
     }
+    public function getApiSecuritySettings()
+    {
+        return (new SettingApi())->getApiSecuritySettings();
+    }
+    public function saveApiSecuritySettings($data)
+    {
+        return (new SettingApi())->saveApiSecuritySettings($data);
+    }
     public function getApiWidgetSettings()
     {
         return (new SettingApi())->getAPiWidgetSettings();
@@ -35,7 +43,8 @@ class SettingService extends \ReviewX\Services\Service
     {
         $review_settings = $this->getReviewSettings($post_type);
         $widget_settings = $this->getWidgetSettings();
-        $reviewx_settings = $this->formatSettings($review_settings, $widget_settings);
+        $security_settings = $this->getSecuritySettings();
+        $reviewx_settings = $this->formatSettings($review_settings, $widget_settings, $security_settings);
         // Ensure we always return an array even if invalid data exists
         return \is_array($reviewx_settings) ? $reviewx_settings : [];
     }
@@ -60,6 +69,12 @@ class SettingService extends \ReviewX\Services\Service
             $reviewx_settings = \get_option('_rvx_settings_data');
         }
         return $reviewx_settings['setting']['widget_settings'] ?? [];
+    }
+    public function getSecuritySettings() : array
+    {
+        $all_settings_json = \get_option('rvx_all_setting_data', '{}');
+        $all_settings = \json_decode($all_settings_json, \true) ?: [];
+        return $all_settings['security'] ?? [];
     }
     /**
      * Upadte Settings Data
@@ -192,9 +207,9 @@ class SettingService extends \ReviewX\Services\Service
         }
         return $review_settings;
     }
-    private function formatSettings(array $review_settings, array $widget_settings) : array
+    private function formatSettings(array $review_settings, array $widget_settings, array $security_settings = []) : array
     {
-        $data = ["setting" => ["review_settings" => $review_settings, "widget_settings" => $widget_settings]];
+        $data = ["setting" => ["review_settings" => $review_settings, "widget_settings" => $widget_settings, "security_settings" => $security_settings]];
         return $data ?? [];
     }
     public function wooCommerceVerificationRating() : array

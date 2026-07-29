@@ -238,10 +238,14 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
         $query_string = \http_build_query($request->get_params());
         \parse_str($query_string, $query_params);
         unset($query_params['product_id']);
+        if (isset($query_params['sortBy'])) {
+            $query_params['sort_by'] = $query_params['sortBy'];
+            unset($query_params['sortBy']);
+        }
         $productId = $request->get_param('product_id');
         $siteUid = Client::getUid();
-        $post = Post::find($productId);
-        $productWpUniqueId = $siteUid . '-' . $post->ID;
+        $post = $productId ? Post::find($productId) : null;
+        $productWpUniqueId = $post && !empty($post->ID) ? $siteUid . '-' . $post->ID : '';
         $new_query_string = \http_build_query($query_params);
         $callableRoute = "/storefront/{$siteUid}/widgets/products/{$productWpUniqueId}/reviews";
         if (!empty($new_query_string)) {
@@ -258,6 +262,10 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
     {
         $query_params = $request->get_params();
         unset($query_params['site_id']);
+        if (isset($query_params['sortBy'])) {
+            $query_params['sort_by'] = $query_params['sortBy'];
+            unset($query_params['sortBy']);
+        }
         $callableRoute = "/storefront/{$site_id}/all/reviews/shortcode";
         $query_string = \http_build_query($query_params);
         if ($query_string) {
@@ -274,12 +282,16 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
     {
         $query_params = $request->get_params();
         unset($query_params['product_id']);
+        if (isset($query_params['sortBy'])) {
+            $query_params['sort_by'] = $query_params['sortBy'];
+            unset($query_params['sortBy']);
+        }
         $productId = $request->get_param('product_id');
         $siteUid = Client::getUid();
-        $post = Post::find($productId);
-        $productWpUniqueId = $siteUid . '-' . $post->ID;
+        $post = $productId ? Post::find($productId) : null;
+        $productWpUniqueId = $post && !empty($post->ID) ? $siteUid . '-' . $post->ID : '';
         $query_string = \http_build_query($query_params);
-        $callableRoute = "/storefront/{$siteUid}/widgets/products/{$productWpUniqueId}/reviews/shortcode";
+        $callableRoute = "/storefront/{$siteUid}/widgets/products/{$productWpUniqueId}/reviews";
         if ($query_string) {
             $callableRoute .= '?' . $query_string;
         }
@@ -288,8 +300,8 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
     public function getSingleProductAllReviews($productId) : Response
     {
         $siteUid = Client::getUid();
-        $post = Post::find($productId);
-        $productWpUniqueId = $siteUid . '-' . $post->ID;
+        $post = $productId ? Post::find($productId) : null;
+        $productWpUniqueId = $post && !empty($post->ID) ? $siteUid . '-' . $post->ID : '';
         $callableRoute = "/storefront/{$siteUid}/widgets/products/{$productWpUniqueId}/reviews";
         return $this->get($callableRoute);
     }
@@ -305,8 +317,8 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
         unset($query_params['product_id']);
         $productId = $request->get_param('product_id');
         $siteUid = Client::getUid();
-        $post = Post::find($productId);
-        $productWpUniqueId = $siteUid . '-' . $post->ID;
+        $post = $productId ? Post::find($productId) : null;
+        $productWpUniqueId = $post && !empty($post->ID) ? $siteUid . '-' . $post->ID : '';
         $new_query_string = \http_build_query($query_params);
         $callableRoute = "/storefront/{$siteUid}/widgets/products/{$productWpUniqueId}/insight";
         if (!empty($new_query_string)) {
@@ -397,6 +409,9 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
         if ($data['product'] != null) {
             $siteUid = Client::getUid();
             $post = Post::find($data['product']);
+            if (!$post || empty($post->ID)) {
+                return $this->get('reviews');
+            }
             $productWpUniqueId = $siteUid . '-' . $post->ID;
             $callableRoute = "/storefront/{$siteUid}/widgets/products/{$productWpUniqueId}/reviews";
             return $this->get($callableRoute);

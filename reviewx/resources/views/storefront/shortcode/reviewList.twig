@@ -41,7 +41,7 @@
         x-text="rawTitle">
     </h2>
 
-    {# {% if data.filter == "on" %}
+    {% if data.filter == "on" %}
 
         <template x-if="haveReviews || isFiltering">
             <div>
@@ -49,7 +49,7 @@
             </div>
         </template>
 
-    {% endif %} #}
+    {% endif %}
 
     <template x-if="fetchReviewsIsLoading">
             {% include "storefront/widget/Components/Skeleton/ReviewListSkeleton.twig" %}

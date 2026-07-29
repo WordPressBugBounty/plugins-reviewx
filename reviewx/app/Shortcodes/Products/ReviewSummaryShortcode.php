@@ -23,6 +23,10 @@ class ReviewSummaryShortcode implements ShortcodeContract
         // Determine the type and set the ID.
         $isProduct = !empty($attrs['product_id']);
         $id = $isProduct ? (int) $attrs['product_id'] : (int) $attrs['post_id'];
+        if (!$id && is_singular()) {
+            $id = (int) get_the_ID();
+            $isProduct = 'product' === \get_post_type($id);
+        }
         // Prepare the data.
         $data = $this->productWiseReviewShow($id, $isProduct);
         // Title handling

@@ -27,7 +27,13 @@ window.__reviewXState__ = function () {
             consent: false,
             title: '',
             feedback: '',
-            is_recommended: 'true'
+            is_recommended: 'true',
+            honeypot: ''
+        },
+        mathCaptcha: {
+            num1: 0,
+            num2: 0,
+            answer: ''
         },
         isRvxUserLoggedIn: false,
         isRvxUserVerified: false,
@@ -129,10 +135,7 @@ window.__reviewXState__ = function () {
                 } else {
                     this.reviewsData = res;
                     this.reviewListShortCodeData = res;
-                }
-
-                if (res?.data?.reviews?.length) {
-                    this.haveReviews = true;
+                    this.haveReviews = !!(res?.data?.reviews?.length);
                 }
             } catch (e) {
                 // console.log('Error fetching reviews:', e);
@@ -164,10 +167,7 @@ window.__reviewXState__ = function () {
                 } else {
                     this.reviewsData = res;
                     this.reviewListShortCodeData = res;
-                }
-
-                if (res?.data?.reviews?.length) {
-                    this.haveReviews = true;
+                    this.haveReviews = !!(res?.data?.reviews?.length);
                 }
             } catch (e) {
                 // console.log('Error fetching reviews:', e);
@@ -228,6 +228,9 @@ window.__reviewXState__ = function () {
                 if (typeof this.storeFrontAllReviewParams?.attachment === 'string' && this.storeFrontAllReviewParams.attachment.trim() !== '') {
                     params.attachment = this.storeFrontAllReviewParams.attachment.trim()
                 }
+                if (this.storeFrontAllReviewParams?.per_page) {
+                    params.per_page = this.storeFrontAllReviewParams.per_page
+                }
 
                 // Build query string for dynamic params
                 const dynamicParams = new URLSearchParams(params).toString()
@@ -256,10 +259,7 @@ window.__reviewXState__ = function () {
                     this.appendAllReviews(res);
                 } else {
                     this.reviewsAllData = res;
-                }
-
-                if (res?.data?.reviews?.length) {
-                    this.haveReviews = true;
+                    this.haveReviews = !!(res?.data?.reviews?.length);
                 }
             } catch (e) {
                 console.log('Error fetching reviews:', e);
@@ -360,10 +360,7 @@ window.__reviewXState__ = function () {
                 } else {
                     // Initial load
                     this.reviewListShortCodeData = res;
-                }
-
-                if (res?.data?.reviews?.length) {
-                    this.haveReviews = true;
+                    this.haveReviews = !!(res?.data?.reviews?.length);
                 }
             } catch (e) {
                 console.log('Error fetching reviews:', e);
@@ -410,10 +407,7 @@ window.__reviewXState__ = function () {
                 } else {
                     // Initial load
                     this.reviewListShortCodeData = res;
-                }
-
-                if (res?.data?.reviews?.length) {
-                    this.haveReviews = true;
+                    this.haveReviews = !!(res?.data?.reviews?.length);
                 }
             } catch (e) {
                 console.log('Error fetching reviews:', e);
@@ -470,9 +464,33 @@ window.__reviewXState__ = function () {
                 }
 
                 if (res.data.setting.review_settings?.reviews?.recaptcha?.enabled) {
-                    const script = document.createElement('script');
-                    script.src = `https://www.google.com/recaptcha/api.js?render=${res.data.setting.review_settings?.reviews?.recaptcha.site_key}`
-                    document.head.appendChild(script);
+                    const recaptchaType = res.data.setting.review_settings?.reviews?.recaptcha?.type || 'math';
+                    if (recaptchaType === 'google') {
+                        const siteKey = res.data.setting.security_settings?.google_recaptcha?.site_key;
+                        const version = res.data.setting.security_settings?.google_recaptcha?.version || 'v3';
+                        if (siteKey) {
+                            const script = document.createElement('script');
+                            if (version === 'v2') {
+                                script.src = `https://www.google.com/recaptcha/api.js?render=explicit`;
+                                window.onRecaptchaLoadCallback = () => {
+                                    setTimeout(() => {
+                                        const el = document.getElementById('reviewx-recaptcha-v2-container');
+                                        if (el) {
+                                            window.reviewxRecaptchaWidgetId = grecaptcha.render(el, { 'sitekey': siteKey });
+                                        }
+                                    }, 100);
+                                };
+                                script.src += '&onload=onRecaptchaLoadCallback';
+                            } else {
+                                script.src = `https://www.google.com/recaptcha/api.js?render=${siteKey}`;
+                            }
+                            document.head.appendChild(script);
+                        }
+                    } else if (recaptchaType === 'math') {
+                        this.mathCaptcha.num1 = Math.floor(Math.random() * 10);
+                        this.mathCaptcha.num2 = Math.floor(Math.random() * 10);
+                        this.mathCaptcha.answer = '';
+                    }
                 }
             } catch (e) {
                 console.log('Error fetching settings:', e);
@@ -583,34 +601,49 @@ window.__reviewXState__ = function () {
         },
         googleRecaptchaVerify() {
             return new Promise((resolve, reject) => {
-                const siteKey = this.reviewSettingsData?.data?.setting.review_settings?.reviews?.recaptcha.site_key;
+                const siteKey = this.reviewSettingsData?.data?.setting.security_settings?.google_recaptcha?.site_key;
+                const version = this.reviewSettingsData?.data?.setting.security_settings?.google_recaptcha?.version || 'v3';
                 if (!siteKey || !grecaptcha) {
                     return reject('Recaptcha or site key is not defined');
                 }
-                const baseAPIEndPoint = this.rvxAttributes.baseRestUrl
-                grecaptcha.ready(function () {
-                    grecaptcha.execute(siteKey, { action: 'submit' }).then(async function (token) {
-                        try {
-                            const payload = {
-                                token
-                            }
-                            const data = await fetch(`${baseAPIEndPoint}/google/recaptcha/verify`, {
-                                method: 'post',
-                                body: JSON.stringify(payload),
-                                headers: {
-                                    'Content-Type': 'application/json',
-                                }
-                            })
-                            const res = await data.json()
-                            resolve(res.result);
-                        } catch (e) {
-                            reject(e);
+                const baseAPIEndPoint = this.rvxAttributes.baseRestUrl;
+                
+                if (version === 'v2') {
+                    if (window.reviewxRecaptchaWidgetId !== undefined) {
+                        const token = grecaptcha.getResponse(window.reviewxRecaptchaWidgetId);
+                        if (!token) {
+                            return resolve({ result: false });
                         }
-                    }).catch(function (error) {
-                        console.error('Recaptcha error:', error);
-                        reject(error);
+                        const payload = { token };
+                        fetch(`${baseAPIEndPoint}/google/recaptcha/verify`, {
+                            method: 'post',
+                            body: JSON.stringify(payload),
+                            headers: { 'Content-Type': 'application/json' }
+                        }).then(data => data.json()).then(res => resolve(res)).catch(e => resolve({ result: false }));
+                    } else {
+                        resolve({ result: false });
+                    }
+                } else {
+                    grecaptcha.ready(function () {
+                        grecaptcha.execute(siteKey, { action: 'submit' }).then(async function (token) {
+                            try {
+                                const payload = { token };
+                                const data = await fetch(`${baseAPIEndPoint}/google/recaptcha/verify`, {
+                                    method: 'post',
+                                    body: JSON.stringify(payload),
+                                    headers: { 'Content-Type': 'application/json' }
+                                });
+                                const res = await data.json();
+                                resolve(res);
+                            } catch (e) {
+                                resolve({ result: false });
+                            }
+                        }).catch(function (error) {
+                            console.error('Recaptcha error:', error);
+                            resolve({ result: false });
+                        });
                     });
-                });
+                }
             });
         },
         checkValidity(field) {
@@ -641,9 +674,19 @@ window.__reviewXState__ = function () {
             }
 
             if (this.reviewSettingsData?.data?.setting.review_settings?.reviews?.recaptcha?.enabled) {
-                const res = await this.googleRecaptchaVerify()
-                this.storeFrontValidation.isNotRobot = res.result;
-                isValid = !res.result
+                const recaptchaType = this.reviewSettingsData?.data?.setting.review_settings?.reviews?.recaptcha?.type || 'math';
+                if (recaptchaType === 'google') {
+                    const res = await this.googleRecaptchaVerify()
+                    this.storeFrontValidation.isNotRobot = !res.result;
+                    isValid = res.result;
+                } else if (recaptchaType === 'math') {
+                    if (parseInt(this.mathCaptcha.answer) !== (this.mathCaptcha.num1 + this.mathCaptcha.num2)) {
+                        this.storeFrontValidation.isNotRobot = true;
+                        isValid = false;
+                    } else {
+                        this.storeFrontValidation.isNotRobot = false;
+                    }
+                }
             }
             if (this.reviewSettingsData?.data?.setting.review_settings?.reviews?.show_consent_checkbox?.enabled && !this.newReview.consent) {
                 this.storeFrontValidation.isAcceptConsent = true;
@@ -683,6 +726,7 @@ window.__reviewXState__ = function () {
             return isValid
         },
         async reviewSubmitHandler() {
+            if (this.newReview.honeypot) return;
             const result = await this.reviewFormValidation()
             console.log('validate result ===========', result)
             const userIP = await this.fetchUserIPAddress()
@@ -744,7 +788,15 @@ window.__reviewXState__ = function () {
                     consent: false,
                     title: '',
                     feedback: '',
-                    is_recommended: 'true'
+                    is_recommended: 'true',
+                    honeypot: ''
+                }
+
+                const submittedRecaptchaType = this.reviewSettingsData?.data?.setting.review_settings?.reviews?.recaptcha?.type || 'math';
+                if (submittedRecaptchaType === 'math') {
+                    this.mathCaptcha.num1 = Math.floor(Math.random() * 10);
+                    this.mathCaptcha.num2 = Math.floor(Math.random() * 10);
+                    this.mathCaptcha.answer = '';
                 }
 
                 this.showReviewSuccessModal = true
@@ -812,6 +864,46 @@ window.__reviewXState__ = function () {
                         });
                 }
             };
+        },
+        getShareLink(platform, review) {
+            let pageUrl = window.location.href;
+            if (review.socials?.copylink) {
+                pageUrl = review.socials.copylink;
+            } else if (review.socials?.facebook) {
+                try {
+                    const urlObj = new URL(review.socials.facebook);
+                    pageUrl = urlObj.searchParams.get('u') || pageUrl;
+                } catch (e) {}
+            }
+
+            let text = '';
+            if (review.title) text += review.title + '\n';
+            if (review.feedback) text += review.feedback + '\n';
+            if (review.attachments && review.attachments.length > 0) {
+                text += '\nMedia:\n';
+                review.attachments.forEach(img => {
+                    text += img + '\n';
+                });
+            }
+
+            const encodedText = encodeURIComponent(text);
+            const encodedUrl = encodeURIComponent(pageUrl);
+
+            switch(platform) {
+                case 'facebook':
+                    return `https://www.facebook.com/sharer/sharer.php?u=${encodedUrl}&quote=${encodedText}`;
+                case 'twitter':
+                case 'x':
+                    return `https://twitter.com/intent/tweet?text=${encodedText}&url=${encodedUrl}`;
+                case 'linkedin':
+                    return `https://www.linkedin.com/shareArticle?mini=true&url=${encodedUrl}&title=${encodeURIComponent(review.title || 'Review')}&summary=${encodedText}`;
+                case 'reddit':
+                    return `https://www.reddit.com/submit?url=${encodedUrl}&title=${encodedText}`;
+                case 'copylink':
+                    return `${pageUrl}\n\n${text}`;
+                default:
+                    return pageUrl;
+            }
         },
         reviewHelpInfoComponent() {
             return {
@@ -935,7 +1027,11 @@ window.__reviewXState__ = function () {
                 await this.fetchReviewsSettings();
                 if (this.rvxAttributes?.product?.id) {
                     await this.fetchReviewsAggregation({ productId: this.rvxAttributes?.product?.id });
-                    await this.fetchReviews({ productId: this.rvxAttributes?.product?.id });
+                    this.storeFrontReviewQuery = {
+                        ...this.storeFrontReviewQuery,
+                        per_page: this.reviewSettingsData?.data?.setting?.review_settings?.reviews?.per_page_reviews || 10
+                    };
+                    await this.fetchReviews({ productId: this.rvxAttributes?.product?.id, query: this.storeFrontReviewQuery });
                 }
             } catch (error) {
                 console.error('Error during initialization:', error);
@@ -959,7 +1055,11 @@ window.__reviewXState__ = function () {
                     await this.fetchReviewsAggregation({ productId: this.rvxAttributes?.product?.id });
                 }
                 if (this.rvxAttributes?.product?.id && parseAttributes?.list == 'on') {
-                    await this.fetchReviewsListShortcode({ productId: this.rvxAttributes?.product?.id });
+                    this.storeFrontReviewListShortcodeQuery = {
+                        ...this.storeFrontReviewListShortcodeQuery,
+                        per_page: parseAttributes?.per_page || 10
+                    };
+                    await this.fetchReviewsListShortcode({ productId: this.rvxAttributes?.product?.id, query: this.storeFrontReviewListShortcodeQuery });
                 }
             } catch (error) {
                 console.error('Error during initialization:', error);

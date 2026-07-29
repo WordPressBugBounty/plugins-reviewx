@@ -23,12 +23,20 @@ class RegisterBulkActionsForReviewsHandler
         if (!$this->isReviewxCommentsScreen()) {
             return $redirect_to;
         }
-        $target_status = match ($doaction) {
-            'rvx_restore_publish' => 'approve',
-            'rvx_restore_pending' => 'hold',
-            'rvx_restore_spam' => 'spam',
-            default => null,
-        };
+        switch ($doaction) {
+            case 'rvx_restore_publish':
+                $target_status = 'approve';
+                break;
+            case 'rvx_restore_pending':
+                $target_status = 'hold';
+                break;
+            case 'rvx_restore_spam':
+                $target_status = 'spam';
+                break;
+            default:
+                $target_status = null;
+                break;
+        }
         if ($target_status === null) {
             return $redirect_to;
         }

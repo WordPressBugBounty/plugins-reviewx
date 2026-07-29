@@ -42,6 +42,18 @@ class SettingApi extends \ReviewX\Api\BaseApi
         }
         return $this->withJson($data)->post($url);
     }
+    public function getApiSecuritySettings() : Response
+    {
+        return $this->get('settings/security/get');
+    }
+    public function saveApiSecuritySettings($data) : Response
+    {
+        $url = 'settings/security/save';
+        if (isset($data['is_default'])) {
+            return $this->withJson($data)->post($url . '?is_default=' . $data['is_default']);
+        }
+        return $this->withJson($data)->post($url);
+    }
     public function saveApiReviewSettings($data)
     {
         $url = 'reviews/settings/save';

@@ -49,7 +49,7 @@ class ReviewFormHelper
         if (!is_singular($enabled_post_types)) {
             ?>
             <style>
-                #reviewx-storefront-widget {
+                #rvx-review-list {
                     display: none;
                 }
             </style>

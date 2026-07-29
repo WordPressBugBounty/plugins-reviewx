@@ -6,9 +6,7 @@ class WidgetCustomizeOutputCSSHandler
 {
     public function __invoke() : void
     {
-        if (!did_action('elementor/loaded')) {
-            $this->reviewx_load_customizer_output_css();
-        }
+        $this->reviewx_load_customizer_output_css();
     }
     public function reviewx_load_customizer_output_css() : void
     {
@@ -157,8 +155,8 @@ class WidgetCustomizeOutputCSSHandler
             /*
              * ReviewX - Reviews Overview
              */
-            #reviewx-storefront-widget p.reviewx-rating-out-of,
-            p.reviewx-rating-out-of{
+            #rvx-review-list p.rvx-rating-out-of,
+            p.rvx-rating-out-of{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_overview_rating_out_of_text_color);
         ?> !important;
@@ -167,8 +165,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget span.reviewx-rating-total,
-            span.reviewx-rating-total{
+            #rvx-review-list span.rvx-rating-total,
+            span.rvx-rating-total{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_overview_rating_out_of_total_text_color);
         ?> !important;
@@ -177,8 +175,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-rating-badge,
-            .reviewx-rating-badge{
+            #rvx-review-list .rvx-rating-badge,
+            .rvx-rating-badge{
                 background-color: <?php 
         echo \esc_attr($reviewx_reviews_overview_rating_badge_background_color);
         ?> !important;
@@ -188,34 +186,34 @@ class WidgetCustomizeOutputCSSHandler
             }
 
             /*
-            #reviewx-storefront-widget .reviewx-review-form__star-active,
-            .reviewx-review-form__star-active{
+            #rvx-review-list .rvx-review-form__star-active,
+            .rvx-review-form__star-active{
                 fill:<?php 
         //echo esc_attr($reviewx_general_reviews_active_rating_stars_background_color);
         ?>;
             }
-            #reviewx-storefront-widget .reviewx-review-form__star-active-half-star,
-            .reviewx-review-form__star-active-half-star{
+            #rvx-review-list .rvx-review-form__star-active-half-star,
+            .rvx-review-form__star-active-half-star{
                 stop-color:<?php 
         //echo esc_attr($reviewx_general_reviews_active_rating_stars_background_color);
         ?>;
             }
-            #reviewx-storefront-widget .reviewx-aggregation__rating-icon path,
-            .reviewx-aggregation__rating-icon path{
+            #rvx-review-list .rvx-aggregation__rating-icon path,
+            .rvx-aggregation__rating-icon path{
                 fill:<?php 
         //echo esc_attr($reviewx_general_reviews_active_rating_stars_background_color);
         ?>;
             }
-            #reviewx-storefront-widget .reviewx-aggregation__rating-icon,
-            .reviewx-aggregation__rating-icon{
+            #rvx-review-list .rvx-aggregation__rating-icon,
+            .rvx-aggregation__rating-icon{
                 fill:<?php 
         //echo esc_attr($reviewx_general_reviews_active_rating_stars_background_color);
         ?>;
             }
             */
             
-            #reviewx-storefront-widget p.reviewx-total-review,
-            p.reviewx-total-review{
+            #rvx-review-list p.rvx-total-review,
+            p.rvx-total-review{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_overview_total_reviews_text_color);
         ?> !important;
@@ -224,8 +222,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget tr.reviewx-aggregation__row td span,
-            tr.reviewx-aggregation__row td span{
+            #rvx-review-list tr.rvx-aggregation__row td span,
+            tr.rvx-aggregation__row td span{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_overview_rating_overview_chart_text_color);
         ?> !important;
@@ -233,8 +231,8 @@ class WidgetCustomizeOutputCSSHandler
         echo \esc_attr($reviewx_reviews_overview_rating_overview_chart_text_font_size);
         ?>px !important;
             }
-            #reviewx-storefront-widget .reviewx-recommendation-count,
-            .reviewx-recommendation-count{
+            #rvx-review-list .rvx-recommendation-count,
+            .rvx-recommendation-count{
                 background-color: <?php 
         echo \esc_attr($reviewx_reviews_overview_product_recommendation_background_color);
         ?> !important;
@@ -245,8 +243,8 @@ class WidgetCustomizeOutputCSSHandler
         echo \esc_attr($reviewx_reviews_overview_product_recommendation_border_radius);
         ?>px !important;
             }
-            #reviewx-storefront-widget .reviewx-recommendation-count p,
-            .reviewx-recommendation-count p{
+            #rvx-review-list .rvx-recommendation-count p,
+            .rvx-recommendation-count p{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_overview_product_recommendation_text_color);
         ?> !important;
@@ -255,8 +253,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-recommendation-count svg,
-            .reviewx-recommendation-count svg{
+            #rvx-review-list .rvx-recommendation-count svg,
+            .rvx-recommendation-count svg{
                 width:<?php 
         echo \esc_attr($reviewx_reviews_overview_product_recommendation_text_font_size);
         ?>;
@@ -265,8 +263,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>;
             }
             
-            #reviewx-storefront-widget .reviewx-aggregation-multicriteria span,
-            .reviewx-aggregation-multicriteria span{
+            #rvx-review-list .rvx-aggregation-multicriteria span,
+            .rvx-aggregation-multicriteria span{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_overview_review_criteria_text_color);
         ?> !important;
@@ -279,8 +277,8 @@ class WidgetCustomizeOutputCSSHandler
             /*
              * ReviewX - Filter Buttons
              */
-            #reviewx-storefront-widget .reviewx-review-filter__button,
-            .reviewx-review-filter__button{
+            #rvx-review-list .rvx-review-filter__button,
+            .rvx-review-filter__button{
                 color: <?php 
         echo \esc_attr($reviewx_filter_button_text_color);
         ?> !important;
@@ -288,8 +286,8 @@ class WidgetCustomizeOutputCSSHandler
         echo \esc_attr($reviewx_filter_button_background_color);
         ?> !important;
             }
-            #reviewx-storefront-widget .reviewx-review-filter__button,
-            .reviewx-review-filter__button{
+            #rvx-review-list .rvx-review-filter__button,
+            .rvx-review-filter__button{
                 border:solid 1px <?php 
         echo \esc_attr($reviewx_filter_button_border_color);
         ?> !important;
@@ -298,8 +296,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-filter-wrapper,
-            .reviewx-review-filter-wrapper{
+            #rvx-review-list .rvx-review-filter-wrapper,
+            .rvx-review-filter-wrapper{
                 color: <?php 
         echo \esc_attr($reviewx_filter_dropdown_menu_text_color);
         ?> !important;
@@ -317,8 +315,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-review-filter-wrapper p.reviewx-review-filter-wrapper__title,
-            .reviewx-review-filter-wrapper p.reviewx-review-filter-wrapper__title{
+            #rvx-review-list .rvx-review-filter-wrapper p.rvx-review-filter-wrapper__title,
+            .rvx-review-filter-wrapper p.rvx-review-filter-wrapper__title{
                 color: <?php 
         echo \esc_attr($reviewx_filter_by_text_color);
         ?> !important;
@@ -327,8 +325,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-review-filter-wrapper__footer-reset-button,
-            .reviewx-review-filter-wrapper__footer-reset-button{
+            #rvx-review-list .rvx-review-filter-wrapper__footer-reset-button,
+            .rvx-review-filter-wrapper__footer-reset-button{
                 color: <?php 
         echo \esc_attr($reviewx_filter_reset_button_text_color);
         ?> !important;
@@ -343,8 +341,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-filter-wrapper__footer-save-button,
-            .reviewx-review-filter-wrapper__footer-save-button{
+            #rvx-review-list .rvx-review-filter-wrapper__footer-save-button,
+            .rvx-review-filter-wrapper__footer-save-button{
                 color: <?php 
         echo \esc_attr($reviewx_filter_apply_button_text_color);
         ?> !important;
@@ -360,8 +358,8 @@ class WidgetCustomizeOutputCSSHandler
             }
             
 
-            #reviewx-storefront-widget .reviewx-review-sort__button,
-            .reviewx-review-sort__button{
+            #rvx-review-list .rvx-review-sort__button,
+            .rvx-review-sort__button{
                 color: <?php 
         echo \esc_attr($reviewx_sort_button_text_color);
         ?> !important;
@@ -376,8 +374,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-review-sort-wrapper__outer,
-            .reviewx-review-sort-wrapper__outer{
+            #rvx-review-list .rvx-review-sort-wrapper__outer,
+            .rvx-review-sort-wrapper__outer{
                 color: <?php 
         echo \esc_attr($reviewx_sort_dropdown_menu_text_color);
         ?> !important;
@@ -395,8 +393,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-review-write__button,
-            .reviewx-review-write__button{
+            #rvx-review-list .rvx-review-write__button,
+            .rvx-review-write__button{
                 border:solid 1px <?php 
         echo \esc_attr($reviewx_write_review_button_border_color);
         ?> !important;
@@ -408,8 +406,8 @@ class WidgetCustomizeOutputCSSHandler
             /*
              * ReviewX - Review Items
              */
-            #reviewx-storefront-widget .reviewx-review-wrapper .reviewx-review-card,
-            .reviewx-review-wrapper .reviewx-review-card{
+            #rvx-review-list .rvx-review-wrapper .rvx-review-card,
+            .rvx-review-wrapper .rvx-review-card{
                 background-color: <?php 
         echo \esc_attr($reviewx_reviews_items_card_background_color);
         ?> !important;
@@ -424,8 +422,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-review-wrapper .reviewx-review-card .reviewx-review-user__name,
-            .reviewx-review-wrapper .reviewx-review-card .reviewx-review-user__name{
+            #rvx-review-list .rvx-review-wrapper .rvx-review-card .rvx-review-user__name,
+            .rvx-review-wrapper .rvx-review-card .rvx-review-user__name{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_items_reviewer_name_text_color);
         ?> !important;
@@ -434,8 +432,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-wrapper .reviewx-review-card .reviewx-review-info__title,
-            .reviewx-review-wrapper .reviewx-review-card .reviewx-review-info__title{
+            #rvx-review-list .rvx-review-wrapper .rvx-review-card .rvx-review-info__title,
+            .rvx-review-wrapper .rvx-review-card .rvx-review-info__title{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_items_title_text_color);
         ?> !important;
@@ -444,8 +442,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-wrapper .reviewx-review-card .reviewx-review-info__date,
-            .reviewx-review-wrapper .reviewx-review-card .reviewx-review-info__date{
+            #rvx-review-list .rvx-review-wrapper .rvx-review-card .rvx-review-info__date,
+            .rvx-review-wrapper .rvx-review-card .rvx-review-info__date{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_items_date_text_color);
         ?> !important;
@@ -454,8 +452,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-wrapper .reviewx-review-card .reviewx-review-info__feedback,
-            .reviewx-review-wrapper .reviewx-review-card .reviewx-review-info__feedback{
+            #rvx-review-list .rvx-review-wrapper .rvx-review-card .rvx-review-info__feedback,
+            .rvx-review-wrapper .rvx-review-card .rvx-review-info__feedback{
                 color: <?php 
         echo \esc_attr($reviewx_reviews_items_description_text_color);
         ?> !important;
@@ -468,7 +466,7 @@ class WidgetCustomizeOutputCSSHandler
             /*
              * ReviewX - Review Form
              */
-            #reviewx-storefront-widget #reviewx-review-form__wrapper,
+            #rvx-review-list #reviewx-review-form__wrapper,
             #reviewx-review-form__wrapper{
                 background-color: <?php 
         echo \esc_attr($reviewx_input_form_background_color);
@@ -481,8 +479,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__title,
-            .reviewx-review-form__title{
+            #rvx-review-list .rvx-review-form__title,
+            .rvx-review-form__title{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_title_text_color);
         ?> !important;
@@ -491,8 +489,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__product--title,
-            .reviewx-review-form__product--title{
+            #rvx-review-list .rvx-review-form__product--title,
+            .rvx-review-form__product--title{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_product_name_text_color);
         ?> !important;
@@ -501,8 +499,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__multicriteria--name,
-            .reviewx-review-form__multicriteria--name{
+            #rvx-review-list .rvx-review-form__multicriteria--name,
+            .rvx-review-form__multicriteria--name{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_criteria_title_text_color);
         ?> !important;
@@ -511,8 +509,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-review-form__title--name,
-            .reviewx-review-form__title--name{
+            #rvx-review-list .rvx-review-form__title--name,
+            .rvx-review-form__title--name{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_review_title_text_color);
         ?> !important;
@@ -521,8 +519,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__description-title,
-            .reviewx-review-form__description-title{
+            #rvx-review-list .rvx-review-form__description-title,
+            .rvx-review-form__description-title{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_description_title_text_color);
         ?> !important;
@@ -531,8 +529,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__user--name,
-            .reviewx-review-form__user--name{
+            #rvx-review-list .rvx-review-form__user--name,
+            .rvx-review-form__user--name{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_full_name_text_color);
         ?> !important;
@@ -541,8 +539,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__email--name,
-            .reviewx-review-form__email--name{
+            #rvx-review-list .rvx-review-form__email--name,
+            .rvx-review-form__email--name{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_email_address_text_color);
         ?> !important;
@@ -551,8 +549,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__attachment--name,
-            .reviewx-review-form__attachment--name{
+            #rvx-review-list .rvx-review-form__attachment--name,
+            .rvx-review-form__attachment--name{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_attachment_title_text_color);
         ?> !important;
@@ -561,8 +559,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__mark-anonymous,
-            .reviewx-review-form__mark-anonymous{
+            #rvx-review-list .rvx-review-form__mark-anonymous,
+            .rvx-review-form__mark-anonymous{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_mark_anonymous_text_color);
         ?> !important;
@@ -571,8 +569,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
             
-            #reviewx-storefront-widget .reviewx-review-form__recommended--name,
-            .reviewx-review-form__recommended--name{
+            #rvx-review-list .rvx-review-form__recommended--name,
+            .rvx-review-form__recommended--name{
                 color: <?php 
         echo \esc_attr($reviewx_input_form_recommended_text_color);
         ?> !important;
@@ -581,8 +579,8 @@ class WidgetCustomizeOutputCSSHandler
         ?>px !important;
             }
 
-            #reviewx-storefront-widget .reviewx-review-form__submit--button,
-            .reviewx-review-form__submit--button{
+            #rvx-review-list .rvx-review-form__submit--button,
+            .rvx-review-form__submit--button{
                 border:solid 1px <?php 
         echo \esc_attr($reviewx_submit_review_button_border_color);
         ?> !important;

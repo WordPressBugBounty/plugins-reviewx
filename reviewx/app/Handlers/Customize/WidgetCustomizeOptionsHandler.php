@@ -8,14 +8,12 @@ class WidgetCustomizeOptionsHandler
 {
     public function __invoke($wp_customize) : void
     {
-        //if (!did_action('elementor/loaded')) {
         $this->reviewx_customizer_options_data($wp_customize);
-        //}
     }
     public static function reviewx_customize_preview_js() : void
     {
         \add_action('customize_preview_init', function () {
-            \wp_enqueue_script('reviewx-customize', REVIEWX_CUSTOMIZER_URL . 'assets/js/reviewx-customize.js', array('jquery', 'customize-preview'), REVIEWX_VERSION, \true);
+            \wp_enqueue_script('reviewx-customize', REVIEWX_CUSTOMIZER_URL . 'assets/js/rvx-customize.js', array('jquery', 'customize-preview'), REVIEWX_VERSION, \true);
         });
     }
     public function reviewx_customizer_options_data($wp_customize) : void

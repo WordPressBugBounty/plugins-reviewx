@@ -30,7 +30,7 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     // Reviews data passed from backend
-    const reviews = {{ content.reviews|json_encode|raw }};
+    const reviews = {{ (content.reviews ?? [])|json_encode|raw }};
     const reviewList = document.getElementById("review-list");
 
     // ----------------------------

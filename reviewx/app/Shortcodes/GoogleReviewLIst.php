@@ -39,16 +39,16 @@ class GoogleReviewLIst implements ShortcodeContract
         $place_id = $credentials['google_place_id_or_url'];
         $cache_key = 'rvx_google_reviews_cache_' . \md5($place_id);
         $cached_reviews = \get_transient($cache_key);
-        if ($cached_reviews !== \false) {
+        if (\is_array($cached_reviews) && isset($cached_reviews['reviews'])) {
             return $cached_reviews;
         }
-        $reviews = $this->googleReview->googleReviewGet();
-        $reviews = \json_decode($reviews, \true);
+        $rawReviews = $this->googleReview->googleReviewGet();
+        $reviews = \is_string($rawReviews) ? \json_decode($rawReviews, \true) : (\is_array($rawReviews) ? $rawReviews : []);
+        if (empty($reviews['data']['reviews']) || !\is_array($reviews['data']['reviews'])) {
+            return ['reviews' => []];
+        }
         $cache_duration = (int) $cache_time ?: DAY_IN_SECONDS;
         \set_transient($cache_key, $reviews['data'], $cache_duration);
-        if (empty($reviews['data']['reviews'])) {
-            return [];
-        }
         return $reviews['data'];
     }
     /**
@@ -59,17 +59,16 @@ class GoogleReviewLIst implements ShortcodeContract
     protected function getGoogleApiCredentials() : array
     {
         $cached = \get_transient('rvx_google_api_settings');
-        if ($cached !== \false) {
+        if (\is_array($cached)) {
             return $cached;
         }
-        // Already returns array
-        $response = $this->googleReviewService->googleReviewPlaceApi();
-        $response = \json_decode($response, \true);
-        $response = $response['data']['creadential']['google_place'];
-        \set_transient('rvx_google_api_settings', $response, HOUR_IN_SECONDS);
-        if (empty($response['google_api_key']) || empty($response['google_place_id_or_url'])) {
+        $rawResponse = $this->googleReviewService->googleReviewPlaceApi();
+        $decoded = \is_string($rawResponse) ? \json_decode($rawResponse, \true) : (\is_array($rawResponse) ? $rawResponse : []);
+        $googlePlace = $decoded['data']['creadential']['google_place'] ?? $decoded['data']['credential']['google_place'] ?? [];
+        if (empty($googlePlace['google_api_key']) || empty($googlePlace['google_place_id_or_url'])) {
             return [];
         }
-        return $response;
+        \set_transient('rvx_google_api_settings', $googlePlace, HOUR_IN_SECONDS);
+        return $googlePlace;
     }
 }

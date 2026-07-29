@@ -10,12 +10,10 @@ class ProductApi extends \ReviewX\Api\BaseApi
      * @return Response
      * @throws Exception
      */
-    public function getProductSelect($id) : Response
+    public function getProductSelect($params) : Response
     {
-        if (!empty($id['search'])) {
-            return $this->get('products/selectable?search=' . $id['search']);
-        }
-        return $this->get('products/selectable');
+        $queryString = \http_build_query($params);
+        return $this->get('products/selectable?' . $queryString);
     }
     /**
      * @return Response

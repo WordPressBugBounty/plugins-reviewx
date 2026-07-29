@@ -53,6 +53,9 @@
 
 
         <div class="rvx-space-y-[20px] rvx-review-form__inner">
+            <div style="display: none;" class="rvx-hidden">
+                <input type="text" x-model="newReview.honeypot" name="rvx_honeypot_field" tabindex="-1" autocomplete="off" />
+            </div>
             <div class="rvx-flex rvx-items-center rvx-gap-space16 rvx-review-form__product">
                 <div class="">
                     <img class="!rvx-size-[64px] rvx-object-cover rvx-rounded-md rvx-bg-white rvx-review-form__product--image"
@@ -234,6 +237,27 @@
                 </div>
             </div>
 
+            <template x-if="reviewSettingsData?.data?.setting?.review_settings?.reviews?.recaptcha?.enabled && (reviewSettingsData?.data?.setting?.review_settings?.reviews?.recaptcha?.type === 'math' || !reviewSettingsData?.data?.setting?.review_settings?.reviews?.recaptcha?.type)">
+                <div class="rvx-grid rvx-grid-cols-6 rvx-gap-[26px] rvx-review-form__math-recaptcha">
+                    <div class="rvx-col-span-2 rvx-space-y-[20px]">
+                        <p class="rvx-font-semibold rvx-text-neutral-800 !rvx-font-nunito" x-text="'Please solve: ' + mathCaptcha.num1 + ' + ' + mathCaptcha.num2"></p>
+                    </div>
+                    <div class="rvx-col-span-4">
+                        <input x-model="mathCaptcha.answer" type="number"
+                                style="width: 100px;"
+                                class="rvx-review-form__math-recaptcha--input rvx-ui__input !rvx-py-[9px] !rvx-px-[12px] !rvx-leading-[0] !rvx-text-[16px] focus:!rvx-outline-none focus:!rvx-ring focus:!rvx-ring-primary-20 rvx-border rvx-border-solid rvx-rounded-md rvx-font-nunito placeholder:rvx-text-neutral-400"
+                                :class="`${storeFrontValidation.isNotRobot ? '!rvx-border-danger' : '!rvx-border-neutral-500'}`"
+                        />
+                    </div>
+                </div>
+            </template>
+
+            <template x-if="reviewSettingsData?.data?.setting?.review_settings?.reviews?.recaptcha?.enabled && reviewSettingsData?.data?.setting?.review_settings?.reviews?.recaptcha?.type === 'google' && reviewSettingsData?.data?.setting?.security_settings?.google_recaptcha?.version === 'v2'">
+                <div class="rvx-grid rvx-grid-cols-6 rvx-gap-[26px] rvx-review-form__math-recaptcha rvx-mb-space16">
+                    <div class="rvx-col-span-2"></div>
+                    <div class="rvx-col-span-4" id="reviewx-recaptcha-v2-container"></div>
+                </div>
+            </template>
 
             <div class="rvx-review-form__footer rvx-box-border">
                 <p x-show="storeFrontValidation.isNotRobot" class="!rvx-text-[12px] rvx-text-center rvx-text-danger rvx-mb-space5">Failed reCAPTCHA validation.</p>

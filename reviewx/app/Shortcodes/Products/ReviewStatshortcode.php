@@ -23,6 +23,10 @@ class ReviewStatshortcode implements ShortcodeContract
         // Determine whether this is for a product or a post.
         $isProduct = !empty($attrs['product_id']);
         $id = $isProduct ? (int) $attrs['product_id'] : (int) $attrs['post_id'];
+        if (!$id && is_singular()) {
+            $id = (int) get_the_ID();
+            $isProduct = 'product' === \get_post_type($id);
+        }
         // Retrieve data related to review stats.
         $data = $this->getReviewStatsData($id, $isProduct);
         // Title handling

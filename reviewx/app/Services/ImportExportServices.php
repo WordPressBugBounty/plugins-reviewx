@@ -550,7 +550,7 @@ class ImportExportServices extends \ReviewX\Services\Service
         if (\ctype_digit($identifier)) {
             $candidatePostId = (int) $identifier;
             $candidatePost = \get_post($candidatePostId);
-            if ($candidatePost && $candidatePost->post_type === $postType) {
+            if ($candidatePost && ($candidatePost->post_type === $postType || $postType === 'product' && $candidatePost->post_type === 'product_variation')) {
                 $resolvedPostId = $candidatePostId;
             }
         }
@@ -622,12 +622,36 @@ class ImportExportServices extends \ReviewX\Services\Service
     }
     protected function normalizeCsvHeader(array $header) : array
     {
-        if (isset($header[0])) {
-            $header[0] = (string) \preg_replace('/^\\xEF\\xBB\\xBF/', '', (string) $header[0]);
-        }
         return \array_map(static function ($value) {
-            return \is_string($value) ? \trim($value) : '';
+            if (!\is_string($value)) {
+                return '';
+            }
+            $clean = (string) \preg_replace('/[\\x00-\\x1F\\x7F\\xEF\\xBB\\xBF]/u', '', $value);
+            return \trim($clean);
         }, $header);
+    }
+    protected function buildAttachmentFileName(string $url, string $tmpFile) : string
+    {
+        $cleanUrl = \strtok($url, '?');
+        $path = (string) \wp_parse_url((string) $cleanUrl, \PHP_URL_PATH);
+        $fileName = \sanitize_file_name((string) \basename($path));
+        if ($fileName === '' || \strpos($fileName, '.') === \false) {
+            $baseName = $fileName !== '' ? $fileName : 'reviewx-import-' . \substr(\md5($url), 0, 12);
+            $ext = '';
+            if (\function_exists('mime_content_type')) {
+                $mime = @\mime_content_type($tmpFile);
+                if ($mime) {
+                    $mimeToExt = ['image/jpeg' => 'jpg', 'image/jpg' => 'jpg', 'image/png' => 'png', 'image/gif' => 'gif', 'image/webp' => 'webp', 'image/avif' => 'avif', 'image/svg+xml' => 'svg', 'video/mp4' => 'mp4', 'video/webm' => 'webm'];
+                    $ext = $mimeToExt[$mime] ?? '';
+                }
+            }
+            if ($ext === '') {
+                $filetype = \wp_check_filetype($tmpFile);
+                $ext = $filetype['ext'] ?? '';
+            }
+            $fileName = $baseName . ($ext !== '' ? '.' . $ext : '.jpg');
+        }
+        return $fileName;
     }
     protected function countCsvDataRows(string $filePath) : int
     {
@@ -731,20 +755,6 @@ class ImportExportServices extends \ReviewX\Services\Service
             }
         }
         return \array_values(\array_unique($cleaned));
-    }
-    protected function buildAttachmentFileName(string $url, string $tmpFile) : string
-    {
-        $cleanUrl = \strtok($url, '?');
-        $path = (string) \wp_parse_url((string) $cleanUrl, \PHP_URL_PATH);
-        $fileName = \sanitize_file_name((string) \basename($path));
-        if ($fileName === '' || \strpos($fileName, '.') === \false) {
-            $fileName = $fileName ?: 'reviewx-import-' . \substr(\md5($url), 0, 12);
-            $detected = \wp_check_filetype_and_ext($tmpFile, $fileName);
-            if (!empty($detected['ext']) && \is_string($detected['ext'])) {
-                $fileName .= '.' . $detected['ext'];
-            }
-        }
-        return $fileName;
     }
     /**
      * Sideload an attachment from a URL to the local media library.

@@ -22,8 +22,6 @@ class CptHelper
                     $enabled_post_types[\strtolower($review['post_type'])] = \strtolower($review['post_type']);
                 }
             }
-        } else {
-            return [];
         }
         return \array_unique($enabled_post_types);
     }

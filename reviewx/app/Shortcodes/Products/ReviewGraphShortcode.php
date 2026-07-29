@@ -22,6 +22,10 @@ class ReviewGraphShortcode implements ShortcodeContract
         // Determine whether we're dealing with a product or a post.
         $isProduct = !empty($attrs['product_id']);
         $id = $isProduct ? (int) $attrs['product_id'] : (int) $attrs['post_id'];
+        if (!$id && is_singular()) {
+            $id = (int) get_the_ID();
+            $isProduct = 'product' === \get_post_type($id);
+        }
         $data = $this->productWiseReviewShow($id, $isProduct);
         // Title handling
         if ($attrs['title'] === 'false') {

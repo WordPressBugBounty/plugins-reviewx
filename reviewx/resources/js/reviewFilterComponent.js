@@ -1,4 +1,4 @@
-window.__rvxReviewFilterComponent__ = function () {
+window.__rvxReviewFilterComponent__ = function (type = 'product') {
     return {
         openFilterOptions: false,
         openSortOptions: false,
@@ -23,13 +23,23 @@ window.__rvxReviewFilterComponent__ = function () {
                 }
                 // storeFrontReviewQueryCount.value += 1
             }
-            this.storeFrontReviewQuery = {
-                ...this.storeFrontReviewQuery,
-                cursor: '',
-                ...newQuery
+            if (type === 'all_reviews') {
+                this.storeFrontAllReviewQuery = {
+                    ...this.storeFrontAllReviewQuery,
+                    cursor: '',
+                    ...newQuery
+                }
+                this.isFiltering = true
+                this.fetchAllReviewListShortCodes({ query: this.storeFrontAllReviewQuery })
+            } else {
+                this.storeFrontReviewQuery = {
+                    ...this.storeFrontReviewQuery,
+                    cursor: '',
+                    ...newQuery
+                }
+                this.isFiltering = true
+                this.fetchReviews({ query: this.storeFrontReviewQuery, productId: this.rvxAttributes?.product?.id })
             }
-            this.isFiltering = true
-            this.fetchReviews({ query: this.storeFrontReviewQuery, productId: this.rvxAttributes?.product?.id })
             this.openFilterOptions = false
         },
         filterResetHandler() {
@@ -37,6 +47,7 @@ window.__rvxReviewFilterComponent__ = function () {
             this.selectFilterByRating = 'all';
             this.selectFilterByAttachment = 'both';
             this.selectSortBy = 'newest_first';
+            this.selectFilterCount = 0;
 
             const newQuery = {
                 attachment: this.selectFilterByAttachment,
@@ -44,15 +55,24 @@ window.__rvxReviewFilterComponent__ = function () {
                 sortBy: this.selectSortBy
             };
 
-            this.storeFrontReviewQuery = {
-                ...this.storeFrontReviewQuery,
-                cursor: '',
-                ...newQuery
-            };
-            this.selectFilterCount = 0
-            this.isFiltering = false
-            // Fetch reviews based on the reset query
-            this.fetchReviews({ query: this.storeFrontReviewQuery, productId: this.rvxAttributes?.product?.id });
+            if (type === 'all_reviews') {
+                this.storeFrontAllReviewQuery = {
+                    ...this.storeFrontAllReviewQuery,
+                    cursor: '',
+                    ...newQuery
+                };
+                this.isFiltering = false
+                this.fetchAllReviewListShortCodes({ query: this.storeFrontAllReviewQuery });
+            } else {
+                this.storeFrontReviewQuery = {
+                    ...this.storeFrontReviewQuery,
+                    cursor: '',
+                    ...newQuery
+                };
+                this.isFiltering = false
+                // Fetch reviews based on the reset query
+                this.fetchReviews({ query: this.storeFrontReviewQuery, productId: this.rvxAttributes?.product?.id });
+            }
 
             // Close the filter options UI
             this.openFilterOptions = false;
@@ -61,12 +81,21 @@ window.__rvxReviewFilterComponent__ = function () {
             this.$watch('selectSortBy', (newValue, oldValue) => {
                 if (newValue !== oldValue) {
                     if (this.fetchReviewsIsLoading) return;
-                    this.storeFrontReviewQuery = {
-                        ...this.storeFrontReviewQuery,
-                        cursor: '',
-                        sortBy: newValue
+                    if (type === 'all_reviews') {
+                        this.storeFrontAllReviewQuery = {
+                            ...this.storeFrontAllReviewQuery,
+                            cursor: '',
+                            sortBy: newValue
+                        }
+                        this.fetchAllReviewListShortCodes({ query: this.storeFrontAllReviewQuery })
+                    } else {
+                        this.storeFrontReviewQuery = {
+                            ...this.storeFrontReviewQuery,
+                            cursor: '',
+                            sortBy: newValue
+                        }
+                        this.fetchReviews({ query: this.storeFrontReviewQuery, productId: this.rvxAttributes?.product?.id })
                     }
-                    this.fetchReviews({ query: this.storeFrontReviewQuery, productId: this.rvxAttributes?.product?.id })
                     this.openSortOptions = false
                 }
             });

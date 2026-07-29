@@ -126,6 +126,30 @@ class SettingController
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('General settings saved failed', $e->getCode());
         }
     }
+    public function getApiSecuritySettings()
+    {
+        $response = $this->settingService->getApiSecuritySettings();
+        return Helper::getApiResponse($response);
+    }
+    public function saveApiSecuritySettings($request)
+    {
+        try {
+            $response = $this->settingService->saveApiSecuritySettings($request->get_params());
+            if ($response->getStatusCode() === Response::HTTP_OK) {
+                // Update local security settings cache
+                $security_settings = $response->getApiData()['security_settings'] ?? [];
+                if (!empty($security_settings)) {
+                    $all_settings_json = \get_option('rvx_all_setting_data', '{}');
+                    $all_settings = \json_decode($all_settings_json, \true) ?: [];
+                    $all_settings['security'] = $security_settings;
+                    \update_option('rvx_all_setting_data', \json_encode($all_settings));
+                }
+            }
+            return Helper::saasResponse($response);
+        } catch (Throwable $e) {
+            return Helper::rvxApi(['error' => $e->getMessage()])->fails('Security settings saved failed', $e->getCode());
+        }
+    }
     public function getSmtpSettings()
     {
         $response = $this->settingService->getSmtpSettings();
@@ -151,7 +175,7 @@ class SettingController
     }
     public function getSettingsData()
     {
-        $data = ["review_settings" => ["reviews" => ["review_submission_policy" => ["options" => ["anyone" => \true, "verified_customer" => \false]], "show_verified_badge" => \false, "review_eligibility" => ["pending_payment" => \false, "processing" => \false, "on_hold" => \false, "completed_payment" => \true, "cancelled" => \false, "refunded" => \false, "failed" => \false, "draft" => \false], "auto_approve_reviews" => \true, "show_reviewer_name" => \true, "show_reviewer_country" => \true, "enable_likes_dislikes" => ["enabled" => \true, "options" => ["allow_likes" => \true, "allow_dislikes" => \false]], "allow_review_sharing" => \true, "allow_review_titles" => \true, "photo_reviews_allowed" => \true, "video_reviews_allowed" => \true, "allow_recommendations" => \true, "anonymous_reviews_allowed" => \true, "show_consent_checkbox" => \true, "allow_multiple_reviews" => \true, "multi_criteria_reviews" => ["enabled" => \true, "criteria" => ["Quality", "Price", "Size"]]]]];
+        $data = ["review_settings" => ["reviews" => ["review_submission_policy" => ["options" => ["anyone" => \true, "verified_customer" => \false]], "show_verified_badge" => \false, "review_eligibility" => ["pending_payment" => \false, "processing" => \false, "on_hold" => \false, "completed_payment" => \true, "cancelled" => \false, "refunded" => \false, "failed" => \false, "draft" => \false], "auto_approve_reviews" => \true, "show_reviewer_name" => \true, "show_reviewer_country" => \true, "enable_likes_dislikes" => ["enabled" => \true, "options" => ["allow_likes" => \true, "allow_dislikes" => \false]], "allow_review_sharing" => \true, "allow_review_titles" => \true, "photo_reviews_allowed" => \true, "video_reviews_allowed" => \true, "allow_recommendations" => \true, "anonymous_reviews_allowed" => \true, "show_consent_checkbox" => \true, "allow_multiple_reviews" => \true, "multi_criteria_reviews" => ["enabled" => \true, "criteria" => ["Quality", "Price", "Size"]], "recaptcha" => ["enabled" => \true, "type" => "math"], "per_page_reviews" => 10]]];
         $json_data = \json_encode($data);
         \update_option('your_option_name', $json_data);
     }
