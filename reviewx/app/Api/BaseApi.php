@@ -3,6 +3,7 @@
 namespace ReviewX\Api;
 
 use ReviewX\Apiz\AbstractApi;
+use ReviewX\Services\ReachabilityService;
 use ReviewX\Utilities\Auth\Client;
 use ReviewX\Utilities\Helper;
 class BaseApi extends AbstractApi
@@ -28,10 +29,6 @@ class BaseApi extends AbstractApi
         }
         return "https://api-dev.reviewx.io";
     }
-    public function getIp() : string
-    {
-        return '192.168.68.119:10013';
-    }
     /**
      * @return string
      */
@@ -44,6 +41,6 @@ class BaseApi extends AbstractApi
      */
     public function getDefaultHeaders() : array
     {
-        return ['Accept' => 'application/json', 'Authorization' => 'Bearer ' . Helper::getAuthToken(), 'X-url' => \home_url(), 'X-Domain' => Helper::getWpDomainNameOnly(), 'X-Theme' => \wp_get_theme()->get('Name'), 'X-Site-Locale' => \get_locale(), 'X-Request-Id' => \sha1(\time() . Client::getUid()), 'X-Wp-Version' => \get_bloginfo("version"), 'X-Reviewx-Version' => REVIEWX_VERSION, 'X-Environment' => Helper::plugin()->isProduction() ? 'production' : 'development'];
+        return ['Accept' => 'application/json', 'Authorization' => 'Bearer ' . Helper::getAuthToken(), 'X-Reachability-Pass' => (new ReachabilityService())->getPass(), 'X-url' => \home_url(), 'X-Domain' => Helper::getWpDomainNameOnly(), 'X-Theme' => \wp_get_theme()->get('Name'), 'X-Site-Locale' => \get_locale(), 'X-Request-Id' => \sha1(\time() . Client::getUid()), 'X-Wp-Version' => \get_bloginfo("version"), 'X-Reviewx-Version' => REVIEWX_VERSION, 'X-Environment' => Helper::plugin()->isProduction() ? 'production' : 'development'];
     }
 }

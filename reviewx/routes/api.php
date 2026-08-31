@@ -25,6 +25,7 @@ use ReviewX\Rest\Controllers\DataSyncController;
 use ReviewX\Rest\Controllers\LogController;
 use ReviewX\Rest\Controllers\CptController;
 use ReviewX\Rest\Controllers\PingController;
+use ReviewX\Rest\Controllers\ReachabilityController;
 use ReviewX\Rest\Middleware\AuthSaasMiddleware;
 Route::group(['prefix' => '/api/v1'], function () {
     Route::post('/login', [AuthController::class, 'login']);
@@ -32,6 +33,13 @@ Route::group(['prefix' => '/api/v1'], function () {
     Route::post('/forget/password', [AuthController::class, 'forgetPassword']);
     Route::post('/reset/password', [AuthController::class, 'resetPassword']);
     Route::post('/register', [AuthController::class, 'register']);
+    /**
+     * Site reachability. `challenge` is called by the SaaS before this site has
+     * any credentials, so it is public — the single-use challenge authenticates
+     * it. `verify` is the admin-side trigger used by the onboarding screen.
+     */
+    Route::get('/reachability', [ReachabilityController::class, 'challenge']);
+    Route::post('/reachability/verify', [ReachabilityController::class, 'verify']);
     Route::get('/migration/prompt', [AuthController::class, 'migrationPrompt']);
     /**
      * Frontend API — Storefront (Read-Only / Public)

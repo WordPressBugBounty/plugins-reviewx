@@ -22,11 +22,18 @@ class AuthApi extends \ReviewX\Api\BaseApi
      */
     public function register(array $data) : Response
     {
-        if ($data['domain'] === 'localhost') {
-            $ip = (new \ReviewX\Api\BaseApi())->getIp();
-            $data['url'] = $ip;
-        }
         return $this->withJson($data)->post('register');
+    }
+    /**
+     * Ask the SaaS to verify this site is reachable from the public internet.
+     *
+     * @param array $data
+     * @return Response
+     * @throws Exception
+     */
+    public function reachability(array $data) : Response
+    {
+        return $this->withJson($data)->post('site/reachability');
     }
     /**
      * @param array $data
