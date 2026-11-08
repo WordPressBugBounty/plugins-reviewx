@@ -4,22 +4,23 @@ namespace ReviewX;
 
 \defined('ABSPATH') || exit;
 use ReviewX\Handlers\Customize\WCUserDashboardAddReview;
+/**
+ * "Add review" panel on My Account → Orders. Hidden until a row's button is
+ * clicked (see the script at the bottom of orders.php); the form itself is the
+ * storefront review form in `my-account` mode.
+ */
 ?>
-
-<!-- Review Modal -->
-<div id="reviewxForm" class="rvx-d-none">
-    <div id="show-elem">
-        <button id="back-prev-elem">Go Back</button>
+<div id="reviewxForm" class="rvx-d-none rvx-storefront" style="margin-top: 16px;">
+    <div id="show-elem" class="rvx-space-y-space16">
+        <button type="button" id="back-prev-elem"
+                class="rvx-inline-flex rvx-items-center rvx-gap-[6px] rvx-h-control-md rvx-px-space12 rvx-rounded-control rvx-border rvx-border-line-strong rvx-bg-surface rvx-text-base rvx-font-semibold rvx-text-fg hover:rvx-bg-surface-sunken rvx-transition rvx-duration-fast">
+            <svg class="rtl:-rvx-scale-x-100" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.88 5.29a1 1 0 0 0-1.41 0l-6 6a1 1 0 0 0 0 1.42l6 6a1 1 0 0 0 1.41-1.42L10.71 12l5.17-5.29a1 1 0 0 0 0-1.42Z"/></svg>
+            <span><?php 
+\esc_html_e('Back to orders', 'reviewx');
+?></span>
+        </button>
         <div id="reviewx-order-form">
-            <div class="rvx-d-none">
-                <p><strong>Order ID:</strong> <span id="reviewx-order-id-display"></span></p>
-                <p><strong>Product ID:</strong> <span id="reviewx-product-id-display"></span></p>
-                <p><strong>Review ID:</strong> <span id="reviewx-review-id-display"></span></p>
-                <p id="reviewx-product-image-display"></p>
-                <strong>Product:</strong> <span id="reviewx-product-name-display"></span>
-            </div>
             <?php 
-//Load the review form
 $reviewx_review_form = new WCUserDashboardAddReview();
 $reviewx_review_form->renderRvxReviewForm();
 ?>
@@ -31,7 +32,5 @@ $reviewx_review_form->renderRvxReviewForm();
     .rvx-d-none {
         display: none !important;
     }
-    .rvx-visible {
-        display: block !important;
-    }
-</style><?php 
+</style>
+<?php 

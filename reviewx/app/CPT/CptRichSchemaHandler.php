@@ -19,6 +19,9 @@ class CptRichSchemaHandler
      */
     public function schemaHandler($markup, $post) : array
     {
+        if (!\is_array($markup)) {
+            $markup = [];
+        }
         // Guard conditions.
         if (\is_admin() || empty($post) || !isset($post->ID)) {
             return $markup;
@@ -44,7 +47,7 @@ class CptRichSchemaHandler
         $schemaType = $schemaTypeMap[$postType] ?? 'Article';
         $reviewableTypes = ['Book', 'Movie', 'Recipe', 'Course', 'CreativeWorkSeason', 'CreativeWorkSeries', 'SoftwareApplication', 'MusicRecording', 'MediaObject', 'Game', 'HowTo', 'Episode', 'LocalBusiness'];
         // Start with the base markup for the main item.
-        $markup = ['@context' => 'https://schema.org/', '@type' => $schemaType, 'name' => $post->post_title, 'url' => get_permalink($post)];
+        $markup = ['@context' => 'https://schema.org/', '@type' => $schemaType, 'name' => $post->post_title, 'url' => \get_permalink($post)];
         // Only attach review data to supported types.
         if (\in_array($schemaType, $reviewableTypes, \true)) {
             $reviews = \get_comments(['post_id' => $post->ID, 'status' => 'approve', 'type__in' => ['comment', 'review']]);
@@ -62,7 +65,7 @@ class CptRichSchemaHandler
                     if ($ratingValue !== null && $ratingValue > 0) {
                         $reviewCount++;
                         $averageRating += $ratingValue;
-                        $reviewItems[] = ['@type' => 'Review', 'author' => ['@type' => 'Person', 'name' => $review->comment_author], 'reviewRating' => ['@type' => 'Rating', 'ratingValue' => $ratingValue], 'datePublished' => get_comment_date('c', $review), 'reviewBody' => $review->comment_content];
+                        $reviewItems[] = ['@type' => 'Review', 'author' => ['@type' => 'Person', 'name' => $review->comment_author], 'reviewRating' => ['@type' => 'Rating', 'ratingValue' => $ratingValue], 'datePublished' => \get_comment_date('c', $review), 'reviewBody' => $review->comment_content];
                     }
                 }
                 if ($reviewCount > 0 && $averageRating > 0) {
@@ -85,7 +88,7 @@ class CptRichSchemaHandler
     public static function addCustomRichSchema() : void
     {
         // Bail early if not on frontend or not singular.
-        if (\is_admin() || !is_singular() || \function_exists('is_product') && \is_product()) {
+        if (\is_admin() || !\is_singular() || \function_exists('is_product') && \is_product()) {
             return;
         }
         global $post;
@@ -97,6 +100,9 @@ class CptRichSchemaHandler
         if (!empty($markup)) {
             /* translators: %s: Post type */
             \printf("\n<!-- %s -->\n", \esc_html(\sprintf(\__('ReviewX Rich Schema for %s', 'reviewx'), $post->post_type)));
+            // JSON-LD must reach the page as JSON; wp_json_encode already encodes it
+            // safely, and an HTML escaper here would corrupt the schema.
+            // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
             echo '<script type="application/ld+json">' . \wp_json_encode($markup, \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES) . '</script>';
             \printf("\n<!-- %s -->\n", \esc_html__('/ReviewX Rich Schema', 'reviewx'));
         }

@@ -37,24 +37,11 @@ class ReviewFormHelper
         $builder_status = \false;
         $builder_name = 'none';
         // Elementor
-        if (did_action('elementor/loaded')) {
+        if (\did_action('elementor/loaded')) {
             $builder_status = \true;
             $builder_name = 'elementor';
         }
         return ['builder_status' => $builder_status, 'builder_name' => $builder_name];
-    }
-    public function commentBoxDefaultStyleForCustomPostType() : void
-    {
-        $enabled_post_types = $this->cptHelper->enabledCPT();
-        if (!is_singular($enabled_post_types)) {
-            ?>
-            <style>
-                #rvx-review-list {
-                    display: none;
-                }
-            </style>
-            <?php 
-        }
     }
     public function rvxEnabledPostTypes() : array
     {

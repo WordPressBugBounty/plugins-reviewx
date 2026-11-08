@@ -18,6 +18,9 @@ class CategorySync implements InvokableContract
         $chunkSize = 20;
         $offset = \get_option('category_chunk_offset', 0);
         $products = $this->getProductsChunk($offset, $chunkSize);
+        if (\is_wp_error($products) || !\is_array($products)) {
+            $products = [];
+        }
         $modyFiedCategories = [];
         foreach ($products as $category) {
             $modyFiedCategories[] = $this->processCategories($category);

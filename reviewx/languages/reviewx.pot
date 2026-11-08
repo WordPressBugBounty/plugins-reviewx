@@ -1,41 +1,3106 @@
-#, fuzzy
+# Copyright (C) 2026 ReviewX
+# This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ReviewX\n"
-"Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2020-12-27 12:11+0000\n"
-"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
-"Language-Team: \n"
-"Language: \n"
-"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"Project-Id-Version: ReviewX – Multi-Criteria Product Reviews, Review Reminders & Google Reviews 3.0.1\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/reviewx/\n"
+"Last-Translator: ReviewX <support@reviewx.io>\n"
+"Language-Team: ReviewX <support@reviewx.io>\n"
+"Language: en_US\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Loco https://localise.biz/\n"
-"X-Loco-Version: 2.4.2; wp-5.5"
+"POT-Creation-Date: 2026-11-08T06:09:37+00:00\n"
+"PO-Revision-Date: 2026-09-30 00:00+0000\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: reviewx\n"
 
-msgid "\"Very good\" badge will show on more than 4 star+ review"
+#. Plugin Name of the plugin
+#: reviewx.php
+msgid "ReviewX – Multi-Criteria Product Reviews, Review Reminders & Google Reviews"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: reviewx.php
+msgid "https://reviewx.io"
+msgstr ""
+
+#. Description of the plugin
+#: reviewx.php
+msgid "Advanced Multi-Criteria Rating & Reviews for WooCommerce. Turn customer reviews into sales by leveraging reviews with multiple criteria, reminder emails, Google reviews, review schemas, and incentives like discounts."
+msgstr ""
+
+#. Author of the plugin
+#: reviewx.php bootstrap/menu.php:20 bootstrap/menu.php:48
+msgid "ReviewX"
+msgstr ""
+
+#: app/Api/BaseApi.php:118
+msgid "ReviewX Cloud could not be reached. Please try again in a moment."
+msgstr ""
+
+#: app/Appearance/ColorMode.php:105 app/Appearance/Customizer.php:159
+#: resources/js/reviewx-blocks.js:90
+msgid "Automatic (match the theme)"
+msgstr ""
+
+#: app/Appearance/ColorMode.php:106 app/Appearance/Customizer.php:160
+#: resources/js/reviewx-blocks.js:91
+msgid "Always light"
+msgstr ""
+
+#: app/Appearance/ColorMode.php:107 app/Appearance/Customizer.php:161
+#: resources/js/reviewx-blocks.js:92
+msgid "Always dark"
+msgstr ""
+
+#: app/Appearance/ColorMode.php:162
+msgid "Open ReviewX → Reviews → Widget settings once, then try again."
+msgstr ""
+
+#: app/Appearance/ColorMode.php:179
+msgid "ReviewX Cloud did not save the colour mode. Please try again."
+msgstr ""
+
+#: app/Appearance/Customizer.php:55
+msgid "Fine-tune how reviews look on your store. Product is the default look; other post types inherit it unless you give them their own."
+msgstr ""
+
+#: app/Appearance/Customizer.php:61
+#: app/Elementor/Elements/Review_List_Widget.php:48
+msgid "Post type"
+msgstr ""
+
+#: app/Appearance/Customizer.php:73
+msgid "Customise the look for"
+msgstr ""
+
+#: app/Appearance/Customizer.php:74
+msgid "Switch post type here; every section below edits the selected one. The preview follows."
+msgstr ""
+
+#: app/Appearance/Customizer.php:82
+msgid "Light & dark mode"
+msgstr ""
+
+#: app/Appearance/Customizer.php:83
+msgid "Type, sizes and shapes are shared by both modes; colours are set per mode."
+msgstr ""
+
+#: app/Appearance/Customizer.php:102
+msgid "Edit colours for"
+msgstr ""
+
+#: app/Appearance/Customizer.php:103
+msgid "The colour options in every section switch to this mode, and the preview shows it. Leave a dark colour empty to use the built-in dark palette."
+msgstr ""
+
+#: app/Appearance/Customizer.php:106
+msgid "Light mode"
+msgstr ""
+
+#: app/Appearance/Customizer.php:107
+msgid "Dark mode"
+msgstr ""
+
+#. translators: %s: post type label, e.g. Page.
+#: app/Appearance/Customizer.php:126
+#, php-format
+msgid "%s: inherit the Product look"
+msgstr ""
+
+#: app/Appearance/Customizer.php:127
+msgid "Switch off to give this post type its own colours, type and shape."
+msgstr ""
+
+#: app/Appearance/Customizer.php:155
+msgid "Colour mode"
+msgstr ""
+
+#: app/Appearance/Customizer.php:156
+msgid "Automatic follows your theme: reviews turn dark on dark pages and when visitors switch the theme to dark. Shortcodes can pick their own with theme=\"auto\", \"light\" or \"dark\"."
+msgstr ""
+
+#: app/Appearance/Customizer.php:166
+msgid "Dark mode selector (optional)"
+msgstr ""
+
+#: app/Appearance/Customizer.php:167
+msgid "If Automatic misses your theme's dark mode, enter the class, ID or attribute your theme adds when it is dark, as a CSS selector, e.g. html.night-skin, #page.is-dark or body[data-scheme=\"dark\"]. Separate several with commas."
+msgstr ""
+
+#: app/Appearance/Customizer.php:172
+msgid "Light mode selector (optional)"
+msgstr ""
+
+#: app/Appearance/Customizer.php:173
+msgid "Only needed when the theme marks its light mode and that mark should win, e.g. body.light-skin."
+msgstr ""
+
+#: app/Appearance/Customizer.php:348
+msgid "Reset to default"
+msgstr ""
+
+#: app/Appearance/Customizer.php:349
+msgid "Clear every option in this section for the selected post type so it uses the default look again. Publish to keep the change."
+msgstr ""
+
+#: app/Appearance/Customizer.php:350
+msgid "Reset all sections to default"
+msgstr ""
+
+#: app/Appearance/Customizer.php:351
+msgid "Clear every ReviewX appearance option for the selected post type so it uses the default look again. Publish to keep the change."
+msgstr ""
+
+#: app/Appearance/Customizer.php:352
+msgid "This post type inherits the Product look. Switch off \"inherit\" in the Post type section to customise it."
+msgstr ""
+
+#. translators: %s: post type label, e.g. Product.
+#: app/Appearance/Customizer.php:354
+#, php-format
+msgid "Editing: %s"
+msgstr ""
+
+#: app/Appearance/Customizer.php:355
+msgid "light mode colours"
+msgstr ""
+
+#: app/Appearance/Customizer.php:356
+msgid "dark mode colours"
+msgstr ""
+
+#. translators: %s: post type label, e.g. Page.
+#: app/Appearance/Customizer.php:358
+#, php-format
+msgid "No published %s to preview yet."
+msgstr ""
+
+#: app/Appearance/Customizer.php:359
+msgid "This post type uses the Product widget settings, so it follows the Product colour mode. Give it its own in ReviewX → Reviews → Widget settings."
+msgstr ""
+
+#: app/Appearance/Customizer.php:360
+msgid "Light & dark mode was not saved:"
+msgstr ""
+
+#: app/Appearance/RangeControl.php:41
+msgid "Use theme default"
+msgstr ""
+
+#: app/Appearance/Schema.php:42
+msgid "Inherit from theme"
+msgstr ""
+
+#: app/Appearance/Schema.php:43
+msgid "System UI"
+msgstr ""
+
+#: app/Appearance/Schema.php:55 app/Appearance/Schema.php:57
+#: app/Appearance/Schema.php:64
+msgid "Default"
+msgstr ""
+
+#: app/Appearance/Schema.php:55
+msgid "Left"
+msgstr ""
+
+#: app/Appearance/Schema.php:55
+msgid "Center"
+msgstr ""
+
+#: app/Appearance/Schema.php:55
+msgid "Right"
+msgstr ""
+
+#: app/Appearance/Schema.php:58
+msgid "None"
+msgstr ""
+
+#: app/Appearance/Schema.php:59
+msgid "Subtle"
+msgstr ""
+
+#: app/Appearance/Schema.php:60
+msgid "Soft"
+msgstr ""
+
+#: app/Appearance/Schema.php:61
+msgid "Elevated"
+msgstr ""
+
+#: app/Appearance/Schema.php:65
+msgid "Regular"
+msgstr ""
+
+#: app/Appearance/Schema.php:66
+msgid "Medium"
+msgstr ""
+
+#: app/Appearance/Schema.php:67
+msgid "Semibold"
+msgstr ""
+
+#: app/Appearance/Schema.php:68
+msgid "Bold"
+msgstr ""
+
+#: app/Appearance/Schema.php:71
+msgid "Circle"
+msgstr ""
+
+#: app/Appearance/Schema.php:72
+msgid "Rounded square"
+msgstr ""
+
+#: app/Appearance/Schema.php:73
+msgid "Square"
+msgstr ""
+
+#: app/Appearance/Schema.php:74
+msgid "Hidden"
+msgstr ""
+
+#. translators: %s: the name of the element being styled, e.g. Average rating.
+#: app/Appearance/Schema.php:92
+#, php-format
+msgid "%s: colour"
+msgstr ""
+
+#. translators: %s: the name of the element being styled, e.g. Average rating.
+#: app/Appearance/Schema.php:94
+#, php-format
+msgid "%s: size"
+msgstr ""
+
+#. translators: %s: the name of the element being styled, e.g. Average rating.
+#: app/Appearance/Schema.php:101
+#, php-format
+msgid "%s: text"
+msgstr ""
+
+#. translators: %s: the name of the element being styled, e.g. Average rating.
+#: app/Appearance/Schema.php:103 app/Appearance/Schema.php:113
+#, php-format
+msgid "%s: background"
+msgstr ""
+
+#. translators: %s: the name of the element being styled, e.g. Average rating.
+#: app/Appearance/Schema.php:105 app/Appearance/Schema.php:115
+#, php-format
+msgid "%s: border"
+msgstr ""
+
+#. translators: %s: the name of the element being styled, e.g. Average rating.
+#: app/Appearance/Schema.php:107 app/Appearance/Schema.php:117
+#, php-format
+msgid "%s: corner radius"
+msgstr ""
+
+#: app/Appearance/Schema.php:124
+msgid "General"
+msgstr ""
+
+#: app/Appearance/Schema.php:125
+msgid "Type, text and shape shared by every ReviewX element. Brand, star and button colours live in ReviewX → Settings → Widget (per post type)."
+msgstr ""
+
+#: app/Appearance/Schema.php:127
+msgid "Empty star colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:128
+msgid "Star size (rating rows)"
+msgstr ""
+
+#: app/Appearance/Schema.php:129
+msgid "Body text colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:130
+msgid "Secondary text colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:131
+msgid "Font family"
+msgstr ""
+
+#: app/Appearance/Schema.php:132
+msgid "Base font size"
+msgstr ""
+
+#: app/Appearance/Schema.php:133
+msgid "Corner radius (cards & panels)"
+msgstr ""
+
+#: app/Appearance/Schema.php:134
+msgid "Corner radius (buttons & inputs)"
+msgstr ""
+
+#: app/Appearance/Schema.php:135
+msgid "Widget max width"
+msgstr ""
+
+#: app/Appearance/Schema.php:136
+msgid "Space between sections"
+msgstr ""
+
+#: app/Appearance/Schema.php:141
+msgid "Reviews overview"
+msgstr ""
+
+#: app/Appearance/Schema.php:142
+msgid "The rating summary, distribution bars, recommendation and criteria."
+msgstr ""
+
+#: app/Appearance/Schema.php:144
+msgid "Average rating"
+msgstr ""
+
+#: app/Appearance/Schema.php:145
+msgid "\"/5\" suffix"
+msgstr ""
+
+#: app/Appearance/Schema.php:147
+msgid "Rating badge: background"
+msgstr ""
+
+#: app/Appearance/Schema.php:148
+msgid "Rating badge: text"
+msgstr ""
+
+#: app/Appearance/Schema.php:150
+msgid "Total reviews"
+msgstr ""
+
+#: app/Appearance/Schema.php:151
+msgid "Distribution rows"
+msgstr ""
+
+#: app/Appearance/Schema.php:153
+msgid "Distribution bars: fill"
+msgstr ""
+
+#: app/Appearance/Schema.php:154
+msgid "Distribution bars: track"
+msgstr ""
+
+#: app/Appearance/Schema.php:155
+msgid "Distribution bars: thickness"
+msgstr ""
+
+#: app/Appearance/Schema.php:157
+msgid "Recommendation box"
+msgstr ""
+
+#: app/Appearance/Schema.php:158
+msgid "Recommendation text"
+msgstr ""
+
+#: app/Appearance/Schema.php:160
+msgid "Recommendation icon"
+msgstr ""
+
+#: app/Appearance/Schema.php:161
+msgid "Recommendation bar fill"
+msgstr ""
+
+#: app/Appearance/Schema.php:163 app/Appearance/Schema.php:259
+msgid "Criteria labels"
+msgstr ""
+
+#: app/Appearance/Schema.php:165
+msgid "Criteria bar fill"
+msgstr ""
+
+#: app/Appearance/Schema.php:171
+msgid "Filter & sort"
+msgstr ""
+
+#: app/Appearance/Schema.php:172
+msgid "Toolbar buttons, dropdown menus and the Write a review button."
+msgstr ""
+
+#: app/Appearance/Schema.php:174
+msgid "Filter button"
+msgstr ""
+
+#: app/Appearance/Schema.php:175
+msgid "Filter menu"
+msgstr ""
+
+#: app/Appearance/Schema.php:177
+msgid "Filter menu: text"
+msgstr ""
+
+#: app/Appearance/Schema.php:178
+msgid "Filter menu: text size"
+msgstr ""
+
+#: app/Appearance/Schema.php:180
+msgid "\"Filter by\" heading"
+msgstr ""
+
+#: app/Appearance/Schema.php:181
+msgid "Reset filters button"
+msgstr ""
+
+#: app/Appearance/Schema.php:182
+msgid "Apply filters button"
+msgstr ""
+
+#: app/Appearance/Schema.php:183
+msgid "Sort button"
+msgstr ""
+
+#: app/Appearance/Schema.php:184
+msgid "Sort menu"
+msgstr ""
+
+#: app/Appearance/Schema.php:186
+msgid "Sort menu: text"
+msgstr ""
+
+#: app/Appearance/Schema.php:187
+msgid "Sort menu: text size"
+msgstr ""
+
+#: app/Appearance/Schema.php:189
+msgid "Write a review button"
+msgstr ""
+
+#: app/Appearance/Schema.php:191
+msgid "Write a review button: hover background"
+msgstr ""
+
+#: app/Appearance/Schema.php:192
+msgid "Write a review button: text size"
+msgstr ""
+
+#: app/Appearance/Schema.php:198
+#: app/Elementor/Elements/Review_List_Widget.php:58
+#: resources/js/reviewx-blocks.js:62
+msgid "Review cards"
+msgstr ""
+
+#: app/Appearance/Schema.php:199
+msgid "Each review in the list: card, reviewer, text, media, replies and actions."
+msgstr ""
+
+#: app/Appearance/Schema.php:202
+msgid "Card: background"
+msgstr ""
+
+#: app/Appearance/Schema.php:203
+msgid "Card: border"
+msgstr ""
+
+#: app/Appearance/Schema.php:204
+msgid "Card: corner radius"
+msgstr ""
+
+#: app/Appearance/Schema.php:207
+msgid "Card: inner padding"
+msgstr ""
+
+#: app/Appearance/Schema.php:208
+msgid "Card: shadow"
+msgstr ""
+
+#: app/Appearance/Schema.php:209
+msgid "Space between cards"
+msgstr ""
+
+#: app/Appearance/Schema.php:210
+msgid "Reviewer avatar"
+msgstr ""
+
+#: app/Appearance/Schema.php:211
+msgid "Reviewer avatar: size"
+msgstr ""
+
+#: app/Appearance/Schema.php:213
+msgid "Reviewer name"
+msgstr ""
+
+#: app/Appearance/Schema.php:215
+msgid "Reviewer name: weight"
+msgstr ""
+
+#: app/Appearance/Schema.php:216
+msgid "Verified badge colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:218
+msgid "Review title"
+msgstr ""
+
+#: app/Appearance/Schema.php:220
+msgid "Review title: weight"
+msgstr ""
+
+#: app/Appearance/Schema.php:222
+msgid "Review date"
+msgstr ""
+
+#: app/Appearance/Schema.php:223
+msgid "Review text"
+msgstr ""
+
+#: app/Appearance/Schema.php:225
+msgid "Review text: line height"
+msgstr ""
+
+#: app/Appearance/Schema.php:226
+msgid "Photos & videos: corner radius"
+msgstr ""
+
+#: app/Appearance/Schema.php:227
+msgid "Photo thumbnails: size"
+msgstr ""
+
+#: app/Appearance/Schema.php:228
+msgid "Store reply: background"
+msgstr ""
+
+#: app/Appearance/Schema.php:229
+msgid "Store reply: accent line"
+msgstr ""
+
+#: app/Appearance/Schema.php:230
+msgid "Store reply: text"
+msgstr ""
+
+#: app/Appearance/Schema.php:231
+msgid "Product chip: background"
+msgstr ""
+
+#: app/Appearance/Schema.php:232
+msgid "Product chip: text"
+msgstr ""
+
+#: app/Appearance/Schema.php:233
+msgid "Helpful votes: colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:234
+msgid "Helpful votes: active colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:235
+msgid "Share button: colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:236
+msgid "Load more button: text"
+msgstr ""
+
+#: app/Appearance/Schema.php:237
+msgid "Load more button: background"
+msgstr ""
+
+#: app/Appearance/Schema.php:238
+msgid "Load more button: border"
+msgstr ""
+
+#: app/Appearance/Schema.php:239
+msgid "Load more button: corner radius"
+msgstr ""
+
+#: app/Appearance/Schema.php:245 resources/js/reviewx-blocks.js:66
+msgid "Review form"
+msgstr ""
+
+#: app/Appearance/Schema.php:246
+msgid "The write-a-review form: panel, labels, inputs and the submit button."
+msgstr ""
+
+#: app/Appearance/Schema.php:248
+msgid "Form panel"
+msgstr ""
+
+#: app/Appearance/Schema.php:250
+msgid "Form panel: padding"
+msgstr ""
+
+#: app/Appearance/Schema.php:251
+msgid "Form panel: shadow"
+msgstr ""
+
+#: app/Appearance/Schema.php:253
+msgid "Form heading"
+msgstr ""
+
+#: app/Appearance/Schema.php:255
+msgid "Form heading: alignment"
+msgstr ""
+
+#: app/Appearance/Schema.php:256
+msgid "Form heading: padding"
+msgstr ""
+
+#: app/Appearance/Schema.php:258
+msgid "Product name"
+msgstr ""
+
+#: app/Appearance/Schema.php:260
+msgid "\"Review title\" label"
+msgstr ""
+
+#: app/Appearance/Schema.php:261
+msgid "\"Description\" label"
+msgstr ""
+
+#: app/Appearance/Schema.php:262
+msgid "\"Full name\" label"
+msgstr ""
+
+#: app/Appearance/Schema.php:263
+msgid "\"Email\" label"
+msgstr ""
+
+#: app/Appearance/Schema.php:264
+msgid "\"Attachment\" label"
+msgstr ""
+
+#: app/Appearance/Schema.php:265
+msgid "\"Anonymous\" label"
+msgstr ""
+
+#: app/Appearance/Schema.php:266
+msgid "\"Recommend\" label"
+msgstr ""
+
+#: app/Appearance/Schema.php:268
+msgid "Labels: weight"
+msgstr ""
+
+#: app/Appearance/Schema.php:269
+msgid "Inputs: background"
+msgstr ""
+
+#: app/Appearance/Schema.php:270
+msgid "Inputs: text"
+msgstr ""
+
+#: app/Appearance/Schema.php:271
+msgid "Inputs: border"
+msgstr ""
+
+#: app/Appearance/Schema.php:272
+msgid "Inputs: focus ring"
+msgstr ""
+
+#: app/Appearance/Schema.php:273
+msgid "Inputs: corner radius"
+msgstr ""
+
+#: app/Appearance/Schema.php:274
+msgid "Inputs: height"
+msgstr ""
+
+#: app/Appearance/Schema.php:275
+msgid "Checkboxes & radios: colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:276
+msgid "Rating stars: size"
+msgstr ""
+
+#: app/Appearance/Schema.php:278
+msgid "Submit button"
+msgstr ""
+
+#: app/Appearance/Schema.php:280
+msgid "Submit button: hover background"
+msgstr ""
+
+#: app/Appearance/Schema.php:281
+msgid "Submit button: text size"
+msgstr ""
+
+#: app/Appearance/Schema.php:287
+msgid "Pop-ups"
+msgstr ""
+
+#: app/Appearance/Schema.php:288
+msgid "The review detail and success dialogs."
+msgstr ""
+
+#: app/Appearance/Schema.php:290
+msgid "Backdrop colour"
+msgstr ""
+
+#: app/Appearance/Schema.php:291
+msgid "Backdrop opacity"
+msgstr ""
+
+#: app/Appearance/Schema.php:292
+msgid "Dialog: background"
+msgstr ""
+
+#: app/Appearance/Schema.php:293
+msgid "Dialog: corner radius"
+msgstr ""
+
+#: app/Appearance/Schema.php:294
+msgid "Dialog: max width"
+msgstr ""
+
+#: app/Appearance/Values.php:96
+msgid "Product (default)"
+msgstr ""
+
+#: app/CPT/CommentsRatingColumn.php:30 app/CPT/Shared/PostsRatingColumn.php:53
+#: app/CPT/Shared/PostsRatingColumn.php:61
+msgid "ReviewX Rating"
+msgstr ""
+
+#. translators: %s: Post type
+#: app/CPT/CptRichSchemaHandler.php:173
+#, php-format
+msgid "ReviewX Rich Schema for %s"
+msgstr ""
+
+#: app/CPT/CptRichSchemaHandler.php:180
+msgid "/ReviewX Rich Schema"
+msgstr ""
+
+#: app/CPT/Shared/CommentEditBlockHandler.php:125
+#, php-format
+msgid "This %s review is managed by ReviewX. To edit this review, please use the ReviewX Reviews page."
+msgstr ""
+
+#: app/CPT/Shared/CommentEditBlockHandler.php:135
+#: app/CPT/Shared/WooReviewsRedirectHandler.php:112
+msgid "Go to ReviewX Reviews"
+msgstr ""
+
+#: app/CPT/Shared/CommentEditBlockHandler.php:139
+msgid "&larr; Back to Comments"
+msgstr ""
+
+#: app/CPT/Shared/CommentEditBlockHandler.php:145
+msgid "Review Editing Disabled"
+msgstr ""
+
+#: app/CPT/Shared/CommentsReviewsRowActionRemover.php:30
+#: app/Handlers/BulkAction/CustomBulkActionsForReviewsHandler.php:42
+msgid "Publish"
+msgstr ""
+
+#: app/CPT/Shared/CommentsReviewsRowActionRemover.php:34
+#: app/Handlers/BulkAction/CustomBulkActionsForReviewsHandler.php:38
+msgid "Mark as Pending"
+msgstr ""
+
+#: app/CPT/Shared/CommentsReviewsRowActionRemover.php:69
+#: app/Handlers/BulkAction/CustomBulkActionsForReviewsHandler.php:47
+msgid "Restore as Published"
+msgstr ""
+
+#: app/CPT/Shared/CommentsReviewsRowActionRemover.php:70
+msgid "Restore this review as published"
+msgstr ""
+
+#: app/CPT/Shared/CommentsReviewsRowActionRemover.php:75
+#: app/Handlers/BulkAction/CustomBulkActionsForReviewsHandler.php:48
+msgid "Restore as Pending"
+msgstr ""
+
+#: app/CPT/Shared/CommentsReviewsRowActionRemover.php:76
+msgid "Restore this review as pending"
+msgstr ""
+
+#: app/CPT/Shared/CommentsReviewsRowActionRemover.php:81
+#: app/Handlers/BulkAction/CustomBulkActionsForReviewsHandler.php:49
+msgid "Restore as Spam"
+msgstr ""
+
+#: app/CPT/Shared/CommentsReviewsRowActionRemover.php:82
+msgid "Restore this review as spam"
+msgstr ""
+
+#: app/CPT/Shared/WooReviewsRedirectHandler.php:105
+msgid "Reviews Managed by ReviewX"
+msgstr ""
+
+#: app/CPT/Shared/WooReviewsRedirectHandler.php:108
+msgid "Product reviews are now managed by ReviewX. You can view, manage, and respond to all product reviews from the ReviewX Reviews page."
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:39
+msgid "ReviewX CPT Review"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:92
+#: app/Elementor/Elements/Data_Tabs.php:95
+#: app/Elementor/Elements/Review_Widget.php:94
+msgid "Line"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:94
+#: app/Elementor/Elements/Data_Tabs.php:97
+#: app/Elementor/Elements/Review_Widget.php:96
+msgid "Solid"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:95
+#: app/Elementor/Elements/Data_Tabs.php:98
+#: app/Elementor/Elements/Review_Widget.php:97
+msgid "Double"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:96
+#: app/Elementor/Elements/Data_Tabs.php:99
+#: app/Elementor/Elements/Review_Widget.php:98
+msgid "Dotted"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:97
+#: app/Elementor/Elements/Data_Tabs.php:100
+#: app/Elementor/Elements/Review_Widget.php:99
+msgid "Dashed"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:140
+#: app/Elementor/Elements/Cpt_Widget.php:142
+#: app/Elementor/Elements/Data_Tabs.php:141
+#: app/Elementor/Elements/Data_Tabs.php:143
+#: app/Elementor/Elements/Review_List_Widget.php:52
+#: app/Elementor/Elements/Review_Widget.php:142
+#: app/Elementor/Elements/Review_Widget.php:144
+#: resources/js/reviewx-blocks.js:87
+msgid "Light / dark mode"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:146
+#: app/Elementor/Elements/Data_Tabs.php:147
+#: app/Elementor/Elements/Review_Widget.php:148
+#: resources/js/reviewx-blocks.js:88
+msgid "Automatic matches your theme, including its dark mode switch (or uses the mode set for this post type in Widget settings)."
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:163
+msgid "Graph of Review Criteria"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:172
+msgid "Rating Out Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:183
+msgid "Rating Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:194
+#: app/Elementor/Elements/Data_Tabs.php:432
+#: app/Elementor/Elements/Review_Widget.php:433
+msgid "Badge Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:205
+#: app/Elementor/Elements/Data_Tabs.php:443
+#: app/Elementor/Elements/Review_Widget.php:444
+msgid "Badge Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:216
+#: app/Elementor/Elements/Data_Tabs.php:489
+#: app/Elementor/Elements/Review_Widget.php:490
+msgid "Summary Star Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:227
+msgid "Summary Criteria Star Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:238
+msgid "Aggregation Multicriteria Bar"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:249
+msgid "Progressbar Active Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:260
+msgid "Total Reviews Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:271
+msgid "Total Criteria Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:288
+msgid "Review Item"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:298
+#: app/Elementor/Elements/Data_Tabs.php:583
+#: app/Elementor/Elements/Review_Widget.php:584
+msgid "Reviewer Information"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:306
+msgid "Reviewer Name Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:319
+#: app/Elementor/Elements/Data_Tabs.php:707
+#: app/Elementor/Elements/Review_Widget.php:707
+msgid "Main Content"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:327
+#: app/Elementor/Elements/Data_Tabs.php:715
+#: app/Elementor/Elements/Review_Widget.php:715
+msgid "Review Title Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:340
+msgid "Review Title Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:348
+msgid "Review Comments Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:361
+msgid "Review Comments Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:374
+msgid "Meta Information"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:381
+msgid "Write Review"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:392
+msgid "Write Review Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:403
+msgid "Reviewed Date Icon Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:416
+msgid "Reviewed Date Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:423
+msgid "Was this helpful"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:434
+msgid "Review Item Like"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:445
+msgid "Review Item Disike"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:456
+msgid "User Name Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:467
+msgid "User Name Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:484
+#: app/Elementor/Elements/Data_Tabs.php:1104
+#: app/Elementor/Elements/Review_Widget.php:1104
+msgid "Review Form"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:493
+#: app/Elementor/Elements/Data_Tabs.php:1286
+#: app/Elementor/Elements/Review_Widget.php:1286
+msgid "Form Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:504
+msgid "Criteria star color active"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:515
+#: app/Elementor/Elements/Cpt_Widget.php:526
+#: app/Elementor/Elements/Cpt_Widget.php:537
+msgid "Criteria star color inactive"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:548
+msgid "Placeholder text color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:560
+#: app/Elementor/Elements/Cpt_Widget.php:587
+msgid "Product image radius"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:576
+msgid "Hide product image"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:599
+#: app/Elementor/Elements/Data_Tabs.php:1352
+#: app/Elementor/Elements/Review_Widget.php:1352
+msgid "Product Title Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:617
+msgid "Criteria Title Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:629
+msgid "Review Input Title Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:648
+msgid "Review Description Title"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:659
+msgid "Review Attachment Title"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:670
+msgid "Review Recommended Title"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:689
+#: app/Elementor/Elements/Data_Tabs.php:1516
+#: app/Elementor/Elements/Review_Widget.php:1516
+msgid "Submit Button Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:703
+msgid "Submit Button Text Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:712
+#: app/Elementor/Elements/Data_Tabs.php:1503
+#: app/Elementor/Elements/Review_Widget.php:1503
+msgid "Submit Button Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:725
+#: app/Elementor/Elements/Data_Tabs.php:1542
+#: app/Elementor/Elements/Review_Widget.php:1542
+msgid "Submit Button Border Radius"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:737
+msgid "Anonymous Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:754
+msgid "Front size"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:762
+#: app/Elementor/Elements/Data_Tabs.php:1568
+#: app/Elementor/Elements/Review_Widget.php:1569
+msgid "Review Criteria Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:770
+#: app/Elementor/Elements/Data_Tabs.php:1576
+#: app/Elementor/Elements/Review_Widget.php:1577
+msgid "Criteria Label Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:778
+#: app/Elementor/Elements/Data_Tabs.php:1584
+#: app/Elementor/Elements/Review_Widget.php:1585
+msgid "Criteria Value Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:787
+#: app/Elementor/Elements/Data_Tabs.php:1593
+#: app/Elementor/Elements/Review_Widget.php:1594
+msgid "Title lable"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:796
+#: app/Elementor/Elements/Data_Tabs.php:1602
+#: app/Elementor/Elements/Review_Widget.php:1603
+msgid "Title Value"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:805
+#: app/Elementor/Elements/Data_Tabs.php:1611
+#: app/Elementor/Elements/Review_Widget.php:1612
+msgid "Description label"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:814
+#: app/Elementor/Elements/Data_Tabs.php:1620
+#: app/Elementor/Elements/Review_Widget.php:1621
+msgid "Description Value"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:822
+#: app/Elementor/Elements/Data_Tabs.php:1628
+#: app/Elementor/Elements/Review_Widget.php:1629
+#: app/Form/ReviewFormHelper.php:45
+msgid "Attachment"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:830
+#: app/Elementor/Elements/Data_Tabs.php:1636
+#: app/Elementor/Elements/Review_Widget.php:1637
+msgid "Recommended"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:838
+#: app/Elementor/Elements/Data_Tabs.php:1644
+#: app/Elementor/Elements/Review_Widget.php:1645
+#: app/Form/ReviewFormHelper.php:47
+msgid "Mark as Anonymous"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:851
+#: app/Elementor/Elements/Data_Tabs.php:871
+#: app/Elementor/Elements/Review_Widget.php:871
+msgid "Filter Options"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:858
+#: app/Elementor/Elements/Data_Tabs.php:901
+#: app/Elementor/Elements/Review_Widget.php:901
+msgid "Filter Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:869
+#: app/Elementor/Elements/Data_Tabs.php:912
+#: app/Elementor/Elements/Review_Widget.php:912
+msgid "Filter Button Background color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:881
+msgid "Filter Button Font Size"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:896
+msgid "Filter By Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:908
+msgid "Filter By Font Size"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:923
+msgid "Dropdown Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:934
+msgid "Reset Filters Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:945
+msgid "Filter Button Background"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:956
+msgid "Button Border Radius"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:967
+msgid "Filter Dropdown Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:978
+msgid "Short By Dropdown Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:989
+msgid "Short By Dropdown BG Color"
+msgstr ""
+
+#: app/Elementor/Elements/Cpt_Widget.php:1017
+#: app/Elementor/Elements/Data_Tabs.php:1708
+#: app/Elementor/Elements/Review_Widget.php:1709
+msgid "This widget only works for the product page. In order to achieve, follow the steps: this  Dashboard >  Template  > Theme Builder > Add New > Choose Template Type 'Single Product' > Create Template"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:41
+msgid "ReviewX Product Data Tabs"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:155
+#: app/Elementor/Elements/Review_Widget.php:156
+msgid "Tabs"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:164
+#: app/Elementor/Elements/Review_Widget.php:165
+msgid "The style of this widget is often affected by your theme and plugins. If you experience any such issue, try to switch to a basic theme and deactivate related plugins."
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:174
+#: app/Elementor/Elements/Review_Widget.php:175
+msgid "Normal"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:181
+#: app/Elementor/Elements/Data_Tabs.php:225
+#: app/Elementor/Elements/Data_Tabs.php:303
+#: app/Elementor/Elements/Data_Tabs.php:332
+#: app/Elementor/Elements/Review_Widget.php:182
+#: app/Elementor/Elements/Review_Widget.php:226
+#: app/Elementor/Elements/Review_Widget.php:304
+#: app/Elementor/Elements/Review_Widget.php:333
+msgid "Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:192
+#: app/Elementor/Elements/Data_Tabs.php:236
+#: app/Elementor/Elements/Review_Widget.php:193
+#: app/Elementor/Elements/Review_Widget.php:237
+msgid "Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:204
+#: app/Elementor/Elements/Data_Tabs.php:249
+#: app/Elementor/Elements/Review_Widget.php:205
+#: app/Elementor/Elements/Review_Widget.php:250
+msgid "Border Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:218
+#: app/Elementor/Elements/Review_Widget.php:219
+msgid "Active"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:274
+#: app/Elementor/Elements/Data_Tabs.php:315
+#: app/Elementor/Elements/Data_Tabs.php:344
+#: app/Elementor/Elements/Review_Widget.php:275
+#: app/Elementor/Elements/Review_Widget.php:316
+#: app/Elementor/Elements/Review_Widget.php:345
+msgid "Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:282
+#: app/Elementor/Elements/Data_Tabs.php:370
+#: app/Elementor/Elements/Review_Widget.php:283
+#: app/Elementor/Elements/Review_Widget.php:371
+msgid "Border Radius"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:295
+#: app/Elementor/Elements/Review_Widget.php:296
+msgid "Panel"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:324
+#: app/Elementor/Elements/Review_Widget.php:325
+msgid "Heading"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:359
+#: app/Elementor/Elements/Review_Widget.php:360
+msgid "Border Width"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:401
+#: app/Elementor/Elements/Review_Widget.php:402
+msgid "Review Summary"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:410
+#: app/Elementor/Elements/Review_Widget.php:411
+msgid "Average Rating Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:421
+#: app/Elementor/Elements/Review_Widget.php:422
+msgid "Max Rating Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:454
+#: app/Elementor/Elements/Review_Widget.php:455
+msgid "Average Rating Star Active Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:466
+#: app/Elementor/Elements/Review_Widget.php:467
+msgid "Average Rating Star inactive Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:478
+#: app/Elementor/Elements/Review_Widget.php:479
+msgid "Total Review Count Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:500
+#: app/Elementor/Elements/Review_Widget.php:501
+msgid "Summary Progress Bar Active Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:511
+#: app/Elementor/Elements/Review_Widget.php:512
+msgid "Summary Progress Bar Inactive Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:522
+#: app/Elementor/Elements/Review_Widget.php:523
+msgid "Multi Criteria Title Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:533
+#: app/Elementor/Elements/Review_Widget.php:534
+msgid "Multi Criteria Progress Bar Active Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:544
+#: app/Elementor/Elements/Review_Widget.php:545
+msgid "Multi Criteria Progress Bar Inactive Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:555
+#: app/Elementor/Elements/Review_Widget.php:556
+msgid "Multi Criteria Star Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:573
+#: app/Elementor/Elements/Review_Widget.php:574
+msgid "Review Card"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:591
+#: app/Elementor/Elements/Review_Widget.php:592
+msgid "Avatar Size"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:612
+#: app/Elementor/Elements/Review_Widget.php:613
+msgid "Avatar Fallback Typography"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:631
+#: app/Elementor/Elements/Review_Widget.php:632
+msgid "Avatar Fallback Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:644
+#: app/Elementor/Elements/Review_Widget.php:645
+msgid "Review Card Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:657
+#: app/Elementor/Elements/Review_Widget.php:657
+msgid "Name Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:670
+#: app/Elementor/Elements/Review_Widget.php:670
+msgid "Rating Star Active Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:688
+#: app/Elementor/Elements/Review_Widget.php:688
+msgid "Rating Star Inactive Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:737
+#: app/Elementor/Elements/Review_Widget.php:737
+msgid "Review Description Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:758
+#: app/Elementor/Elements/Review_Widget.php:758
+msgid "Review Date Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:779
+#: app/Elementor/Elements/Review_Widget.php:779
+msgid "Was This Helpful Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:791
+#: app/Elementor/Elements/Review_Widget.php:791
+msgid "Review Like Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:803
+#: app/Elementor/Elements/Review_Widget.php:847
+msgid "Review Dislike"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:815
+#: app/Elementor/Elements/Review_Widget.php:803
+msgid "Load More Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:826
+#: app/Elementor/Elements/Review_Widget.php:814
+msgid "Load More Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:837
+#: app/Elementor/Elements/Review_Widget.php:825
+msgid "Load More Hover Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:848
+#: app/Elementor/Elements/Review_Widget.php:836
+msgid "Load More Text Hover Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:879
+#: app/Elementor/Elements/Review_Widget.php:879
+msgid "Write Review Action Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:890
+#: app/Elementor/Elements/Review_Widget.php:890
+msgid "Write Review Action Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:939
+#: app/Elementor/Elements/Review_Widget.php:939
+msgid "Filter Dropdown Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:953
+#: app/Elementor/Elements/Review_Widget.php:953
+msgid "Dropdown Filter By Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:964
+#: app/Elementor/Elements/Review_Widget.php:964
+msgid "Dropdown Filter Options Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:984
+#: app/Elementor/Elements/Review_Widget.php:984
+msgid "Dropdown Filter Option Icon Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1015
+#: app/Elementor/Elements/Review_Widget.php:1015
+msgid "Filter Reset Button Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1026
+#: app/Elementor/Elements/Review_Widget.php:1026
+msgid "Filter Reset Button Background"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1037
+#: app/Elementor/Elements/Review_Widget.php:1037
+msgid "Filter Reset Button Border Radius"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1049
+#: app/Elementor/Elements/Review_Widget.php:1049
+msgid "Sort By Button Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1061
+#: app/Elementor/Elements/Review_Widget.php:1061
+msgid "Sort By Button Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1073
+#: app/Elementor/Elements/Review_Widget.php:1073
+msgid "Sort By Dropdown Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1085
+#: app/Elementor/Elements/Review_Widget.php:1085
+msgid "Sort By Dropdown Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1112
+#: app/Elementor/Elements/Review_Widget.php:1112
+#: app/Form/ReviewFormHelper.php:35
+msgid "Write a Review"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1125
+#: app/Elementor/Elements/Review_Widget.php:1125
+msgid "Rating (Text)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1138
+#: app/Elementor/Elements/Review_Widget.php:1138
+msgid "Review Title (Text)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1150
+#: app/Elementor/Elements/Review_Widget.php:1150
+msgid "Review Title (Placeholder)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1163
+#: app/Elementor/Elements/Review_Widget.php:1163
+msgid "Description (Text)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1175
+#: app/Elementor/Elements/Review_Widget.php:1175
+msgid "Description (Placeholder)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1188
+#: app/Elementor/Elements/Review_Widget.php:1188
+msgid "Full Name (Text)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1200
+#: app/Elementor/Elements/Review_Widget.php:1200
+msgid "Full Name (Placeholder)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1213
+#: app/Elementor/Elements/Review_Widget.php:1213
+msgid "Email Address (Text)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1225
+#: app/Elementor/Elements/Review_Widget.php:1225
+msgid "Email Address (Placeholder)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1238
+#: app/Elementor/Elements/Review_Widget.php:1238
+msgid "Attachment (Text)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1250
+msgid "Upload Photo / Video (Placeholder)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1262
+#: app/Elementor/Elements/Review_Widget.php:1262
+msgid "Mark as Anonymous (Text)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1274
+#: app/Elementor/Elements/Review_Widget.php:1274
+msgid "Recommended? (Text)"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1298
+#: app/Elementor/Elements/Review_Widget.php:1298
+msgid "Form Title Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1309
+#: app/Elementor/Elements/Review_Widget.php:1309
+msgid "Form Border Line Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1321
+#: app/Elementor/Elements/Review_Widget.php:1321
+msgid "Product Image Size"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1364
+#: app/Elementor/Elements/Review_Widget.php:1364
+msgid "Rating Active Star Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1375
+#: app/Elementor/Elements/Review_Widget.php:1375
+msgid "Rating Inactive Star Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1388
+#: app/Elementor/Elements/Review_Widget.php:1387
+msgid "Multi Criteria Active Star Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1399
+#: app/Elementor/Elements/Review_Widget.php:1398
+msgid "Multi Criteria Inactive Star Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1410
+#: app/Elementor/Elements/Review_Widget.php:1409
+msgid "Review Form Label Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1440
+#: app/Elementor/Elements/Review_Widget.php:1439
+msgid "Review Form Input Placeholder Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1453
+#: app/Elementor/Elements/Review_Widget.php:1452
+msgid "Review Form Input Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1467
+#: app/Elementor/Elements/Review_Widget.php:1467
+msgid "Review Attachment Icon Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1479
+#: app/Elementor/Elements/Review_Widget.php:1479
+msgid "Review Attachment Text Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1491
+#: app/Elementor/Elements/Review_Widget.php:1491
+msgid "Review Attachment Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1529
+#: app/Elementor/Elements/Review_Widget.php:1529
+msgid "Submit Button Hover Background Color"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1560
+#: app/Elementor/Elements/Review_Widget.php:1561
+msgid "Font size"
+msgstr ""
+
+#: app/Elementor/Elements/Data_Tabs.php:1697
+#: app/Elementor/Elements/Review_Widget.php:1701
+msgid "ReviewX: product reviews are disabled (Reviews → Custom post types)."
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:26
+#: app/Widgets/Blocks/ReviewXBlocks.php:66
+msgid "ReviewX Review List"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:46
+msgid "Source"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:47
+#: resources/js/reviewx-blocks.js:49 resources/js/reviewx-blocks.js:73
+#: resources/js/reviewx-blocks.js:79
+msgid "Title"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:47
+msgid "Leave empty to hide."
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:48
+msgid "Empty = every enabled post type."
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:49
+msgid "Single product ID"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:49
+msgid "Show one product's reviews instead of the site-wide feed."
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:50
+msgid "Single post ID (custom post type)"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:51
+#: resources/js/reviewx-blocks.js:58
+msgid "Reviews per page"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:52
+msgid "Automatic matches your theme (or uses the mode set for this post type in Widget settings)."
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:55
+msgid "Display"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:57
+#: resources/js/reviewx-blocks.js:62
+msgid "Rating summary & graph"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:59
+#: app/Widgets/Classic/ReviewListWidget.php:98
+#: app/Widgets/Classic/ReviewWithIdsWidget.php:61
+#: resources/js/reviewx-blocks.js:62 resources/js/reviewx-blocks.js:81
+msgid "Show reviewed product (link)"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:60
+#: resources/js/reviewx-blocks.js:54
+msgid "Filter bar"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:61
+#: resources/js/reviewx-blocks.js:55
+msgid "Sort options"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:62
+#: resources/js/reviewx-blocks.js:56
+msgid "Rating filter"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:63
+#: resources/js/reviewx-blocks.js:57
+msgid "Media filter"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:70
+msgid "On"
+msgstr ""
+
+#: app/Elementor/Elements/Review_List_Widget.php:71
+msgid "Off"
+msgstr ""
+
+#: app/Elementor/Elements/Review_Widget.php:40
+msgid "ReviewX Woo Review"
+msgstr ""
+
+#: app/Elementor/Elements/Review_Widget.php:1250
+msgid "Upload Photo / video (Placeholder)"
+msgstr ""
+
+#: app/Elementor/Traits/Addons.php:25
+msgid "ReviewX Addons"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:36
+msgid "Rating"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:37
+msgid "Review Title"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:38
+msgid "Write Review Title"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:39
+msgid "Description"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:40
+msgid "Write your description here"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:41
+msgid "Full name"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:42
+msgid "Full Name"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:43
+msgid "Email address"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:44
+msgid "Email Address"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:46
+msgid "Upload Photo / Video"
+msgstr ""
+
+#: app/Form/ReviewFormHelper.php:48
+msgid "Recommendation?"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:85
+msgid "Anonymous"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:86
+msgid "Shopper"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:87
+msgid "Please log in to rate reviews."
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:88
+msgid "Something went wrong. Please try again."
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:89
+msgid "Link copied to clipboard."
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:90
+msgid "Could not copy the link."
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:91
+msgid "Your review could not be submitted. Please try again."
+msgstr ""
+
+#. translators: %d: number of files a shopper may attach.
+#. translators: %d: maximum number of files
+#: app/Form/StorefrontConfig.php:93
+#: app/Services/StorefrontSubmissionGuard.php:335
+#, php-format
+msgid "You can attach up to %d files."
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:94
+msgid "That file type is not accepted."
+msgstr ""
+
+#. translators: %d: maximum size of one file, in MB.
+#: app/Form/StorefrontConfig.php:96
+#, php-format
+msgid "Each file must be under %d MB."
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:97
+msgid "Add photos or videos"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:98
+msgid "Add videos"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:99
+msgid "Add photos"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:100
+msgid "Sort"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:101
+msgid "Newest first"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:102
+msgid "Oldest first"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:103
+msgid "Highest rated"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:104
+msgid "Lowest rated"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:105
+msgid "Poor"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:106
+msgid "Fair"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:107
+msgid "Good"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:108
+msgid "Very good"
+msgstr ""
+
+#: app/Form/StorefrontConfig.php:109
+msgid "Excellent"
+msgstr ""
+
+#: app/Handlers/BulkAction/CustomBulkActionsForReviewsHandler.php:50
+msgid "Delete permanently"
+msgstr ""
+
+#: app/Handlers/CategoryCreateHandler.php:78
+#: app/Handlers/CategoryDeleteHandler.php:61
+#: app/Handlers/CategoryUpdateHandler.php:81
+#: app/Handlers/TaxonomyHandler.php:222
+msgid "API status: "
+msgstr ""
+
+#. translators: %s: coupon code
+#: app/Handlers/Coupon/CouponLinkHandler.php:54
+#, php-format
+msgid "Your coupon %s is saved. It is applied when you add something to your cart."
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:116
+msgid "ReviewX at a glance"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:141
+msgid "out of 5"
+msgstr ""
+
+#. translators: %s: number of published reviews.
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:146
+#, php-format
+msgid "Based on %s published review"
+msgid_plural "Based on %s published reviews"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: star rating, 1-5.
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:160
+#, php-format
+msgid "%s★"
+msgstr ""
+
+#. translators: %s: number of reviews submitted without a star rating.
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:176
+#, php-format
+msgid "%s review has no star rating."
+msgid_plural "%s reviews have no star rating."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:185
+msgid "No published reviews yet. They appear here as soon as customers start leaving feedback."
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:195
+msgid "review is waiting for approval"
+msgid_plural "reviews are waiting for approval"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:204
+msgid "You are on the free plan"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:205
+msgid "Unlock photo reviews, reminders, discounts and more."
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:207
+msgid "Upgrade"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:235
+msgid "All reviews"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:236 bootstrap/menu.php:23
+msgid "Dashboard"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:237
+msgid "Custom post reviews"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:238
+msgid "Review reminder"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:239
+msgid "Discount for review"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:240 bootstrap/menu.php:38
+msgid "Shortcodes"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:241 bootstrap/menu.php:40
+#: resources/js/reviewx-blocks.js:31
+msgid "Settings"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:242 bootstrap/menu.php:42
+msgid "Tools"
+msgstr ""
+
+#: app/Handlers/MigrationRollback/RollbackPrompt.php:15
+msgid "Rollback started."
+msgstr ""
+
+#: app/Handlers/MigrationRollback/RollbackPrompt.php:19
+msgid "Options data rollback completed."
+msgstr ""
+
+#: app/Handlers/MigrationRollback/RollbackPrompt.php:23
+msgid "Multi-criteria data rollback completed."
+msgstr ""
+
+#: app/Handlers/MigrationRollback/RollbackPrompt.php:27
+msgid "Reviews attachments data rollback completed."
+msgstr ""
+
+#: app/Handlers/MigrationRollback/RollbackPrompt.php:29
+msgid "Rollback done."
+msgstr ""
+
+#. translators: %d: Product ID
+#: app/Handlers/ProductStatusHandler.php:20
+#, php-format
+msgid "Product with ID %d published."
+msgstr ""
+
+#. translators: %d: Product ID
+#: app/Handlers/ProductStatusHandler.php:28
+#, php-format
+msgid "Product with ID %d unpublished."
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:75
+msgid "Product"
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:151
+msgid "You are not allowed to preview shortcodes."
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:160
+msgid "This is not a ReviewX shortcode."
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:295
+msgid "2 weeks ago"
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:295
+msgid "Friendly staff and quick delivery. The order arrived well packed and exactly as described."
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:296
+#: app/Handlers/ShortcodePreviewHandler.php:297
+msgid "a month ago"
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:296
+msgid "Great selection and fair prices. Support answered my sizing question within the hour."
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:297
+msgid "Good quality products. Shipping took a little longer than expected, but everything was fine."
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:298
+msgid "2 months ago"
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:298
+msgid "Second order here and just as happy as the first time. Will recommend to friends."
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:299
+msgid "3 months ago"
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:299
+msgid "Easy checkout and helpful follow-up emails. Would shop again."
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:300
+msgid "4 months ago"
+msgstr ""
+
+#: app/Handlers/ShortcodePreviewHandler.php:300
+msgid "Excellent service from start to finish. The team clearly cares about their customers and it shows in every detail of the experience."
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:41
+msgid "You are not allowed to preview the review widget."
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:52
+#: app/Handlers/StorefrontPreviewHandler.php:126
+#: app/Handlers/StorefrontPreviewHandler.php:164
+msgid "Sample product"
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:110
+msgid "Exactly as pictured"
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:110
+msgid "Fits true to size and the fabric feels premium. Washed it twice already and it still looks new."
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:111
+msgid "Great value"
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:111
+msgid "Good quality for the price. Delivery took a couple of days longer than expected, but the product itself is solid."
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:111
+msgid "Thanks for the feedback - we are working with our courier to speed things up."
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:112
+msgid "Would buy again"
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:112
+msgid "Second time ordering. Consistent quality and the colours match the photos."
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:113
+msgid "Decent, not perfect"
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:113
+msgid "Comfortable, but the stitching on one seam came loose after a month."
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:114
+msgid "Perfect gift"
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:114
+msgid "Bought this for my partner and they loved it. Packaging was lovely too."
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:115
+msgid "Nice everyday piece"
+msgstr ""
+
+#: app/Handlers/StorefrontPreviewHandler.php:115
+msgid "Lightweight and easy to style. Runs slightly large, so consider sizing down."
+msgstr ""
+
+#: app/Handlers/WcTemplates/WcEditAccountForm.php:21
+#: woocommerce/myaccount/orders.php:28
+msgid "Image"
+msgstr ""
+
+#: app/Handlers/WcTemplates/WcOrderTableRvxReviewHandler.php:24
+msgid "View Details"
+msgstr ""
+
+#: app/Handlers/WcTemplates/WcSendEmailPermissionHandler.php:11
+msgid "I want to subscribe email"
+msgstr ""
+
+#: app/Handlers/WcTemplates/WoocommerceCustomColumnsHandler.php:10
+msgid "Review"
+msgstr ""
+
+#: app/Providers/PluginServiceProvider.php:485
+msgid "You are not allowed to access pending review summary."
+msgstr ""
+
+#: app/Rest/Controllers/DataSyncController.php:104
+msgid "A sync is already running. It will finish on its own; try again in a few minutes."
+msgstr ""
+
+#: app/Rest/Controllers/LogController.php:73
+msgid "No log files found"
+msgstr ""
+
+#: app/Rest/Controllers/LogController.php:85
+msgid "File not found"
+msgstr ""
+
+#: app/Rest/Controllers/LogController.php:116
+msgid "Log folder does not exist"
+msgstr ""
+
+#: app/Rest/Controllers/LogController.php:128
+msgid "Log folder and files deleted successfully"
+msgstr ""
+
+#: app/Rest/Controllers/LogController.php:130
+msgid "Failed to delete the log folder"
+msgstr ""
+
+#: app/Rest/Controllers/LogController.php:182
+msgid "jsonl create done"
+msgstr ""
+
+#: app/Rest/Controllers/PingController.php:41
+msgid "Plugin Active"
+msgstr ""
+
+#: app/Rest/Controllers/PingController.php:45
+msgid "Plugin deactivated or uninstalled"
+msgstr ""
+
+#: app/Rest/Controllers/ReachabilityController.php:32
+msgid "Unknown challenge"
+msgstr ""
+
+#: app/Rest/Controllers/ReachabilityController.php:39
+msgid "Site reachable"
+msgstr ""
+
+#: app/Rest/Controllers/ReviewController.php:695
+msgid "Review Highlight"
+msgstr ""
+
+#: app/Rest/Controllers/ReviewController.php:705
+msgid "Latest ten reviews fails"
+msgstr ""
+
+#: app/Rest/Controllers/ReviewController.php:746
+msgid "Duplicate review report loaded successfully."
+msgstr ""
+
+#: app/Rest/Controllers/ReviewController.php:753
+msgid "Duplicate review scan completed successfully."
+msgstr ""
+
+#: app/Rest/Controllers/ReviewController.php:765
+msgid "Duplicate reviews removed successfully."
+msgstr ""
+
+#: app/Rest/Controllers/ReviewController.php:772
+msgid "Orphan review report loaded successfully."
+msgstr ""
+
+#: app/Rest/Controllers/ReviewController.php:779
+msgid "Orphan review scan completed successfully."
+msgstr ""
+
+#: app/Rest/Controllers/StoreFrontReviewController.php:487
+msgid "Failed reCAPTCHA validation."
+msgstr ""
+
+#: app/Services/DataSyncService.php:94
+msgid "The cloud is still processing the previous sync."
+msgstr ""
+
+#: app/Services/DataSyncService.php:141
+msgid "The export was interrupted before it reached the cloud."
+msgstr ""
+
+#: app/Services/DataSyncService.php:147
+msgid "No completion report arrived from the cloud."
+msgstr ""
+
+#: app/Services/DataSyncService.php:169
+msgid "The cloud has no record of this run."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:174
+#: app/Services/ImportExportServices.php:1629
+msgid "Review import completed and synced successfully."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:175
+#: app/Services/ImportExportServices.php:1630
+msgid "Review import completed, but starting the regular ReviewX sync process failed."
+msgstr ""
+
+#. translators: 1: imported review count, 2: duplicate review count
+#: app/Services/ImportExportServices.php:182
+#, php-format
+msgid "WordPress import success! Imported %1$d reviews and skipped %2$d duplicates. Initiating synchronization with ReviewX Cloud..."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:186
+msgid "WordPress import success! Initiating synchronization with ReviewX Cloud..."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:209
+#: app/Services/ImportExportServices.php:1515
+msgid "The uploaded CSV file is missing."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:248
+msgid "Preparing review import..."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:265
+msgid "Unable to open the CSV file for import."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:284
+msgid "The uploaded CSV file is empty or invalid."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:407
+#: app/Services/ImportExportServices.php:1604
+msgid "Review import completed. Starting the regular ReviewX sync process..."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:478
+msgid "The staged CSV file could not be found. Please upload the CSV again."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:495
+msgid "Unable to open the staged CSV file for import."
+msgstr ""
+
+#. translators: 1: processed review count, 2: total review count, 3: imported reply count
+#: app/Services/ImportExportServices.php:1260
+#, php-format
+msgid "Imported %1$d of %2$d review rows. Replies imported: %3$d."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:1521
+msgid "Unable to prepare the import staging directory."
+msgstr ""
+
+#: app/Services/ImportExportServices.php:1542
+msgid "Unable to stage the uploaded CSV file."
+msgstr ""
+
+#: app/Services/ReachabilityService.php:54
+msgid "Development build - site verification skipped."
+msgstr ""
+
+#: app/Services/ReachabilityService.php:79
+msgid "Could not contact ReviewX. Check your connection and try again."
+msgstr ""
+
+#: app/Services/ReviewDuplicateService.php:115
+#: app/Services/ReviewDuplicateService.php:142
+msgid "No duplicate reviews found."
+msgstr ""
+
+#: app/Services/ReviewDuplicateService.php:172
+msgid "ReviewX Cloud bulk delete failed."
+msgstr ""
+
+#: app/Services/ReviewDuplicateService.php:193
+msgid "Missing site UID for ReviewX Cloud sync."
+msgstr ""
+
+#. translators: %d: removed duplicate review count
+#: app/Services/ReviewDuplicateService.php:207
+#, php-format
+msgid "Removed %d duplicate reviews from WordPress and ReviewX Cloud."
+msgstr ""
+
+#. translators: %d: removed duplicate review count
+#: app/Services/ReviewDuplicateService.php:212
+#, php-format
+msgid "Removed %d duplicate reviews from WordPress. ReviewX Cloud sync needs retry."
+msgstr ""
+
+#: app/Services/ReviewDuplicateService.php:294
+msgid "(no title)"
+msgstr ""
+
+#: app/Services/ReviewDuplicateService.php:555
+msgid "(empty review feedback)"
+msgstr ""
+
+#. translators: %d: number of reviews removed from ReviewX Cloud.
+#: app/Services/ReviewOrphanService.php:121
+#, php-format
+msgid "%d orphan review removed."
+msgid_plural "%d orphan reviews removed."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Services/ReviewOrphanService.php:183
+msgid "Your ReviewX Cloud does not support the orphan check yet. Try again after it has been updated."
+msgstr ""
+
+#: app/Services/ReviewOrphanService.php:187
+msgid "ReviewX Cloud could not be reached. Try again in a moment."
+msgstr ""
+
+#: app/Services/ReviewService.php:125
+msgid "File size exceeds 100MB limit"
+msgstr ""
+
+#: app/Services/ReviewService.php:178
+msgid "Review Save field"
+msgstr ""
+
+#: app/Services/ReviewService.php:407
+msgid "Review Delete Fails"
+msgstr ""
+
+#: app/Services/ReviewService.php:433
+msgid "Review restore failed in WordPress"
+msgstr ""
+
+#: app/Services/ReviewService.php:469
+msgid "Bulk review restore failed in WordPress"
+msgstr ""
+
+#: app/Services/ReviewService.php:574
+msgid "Verify"
+msgstr ""
+
+#: app/Services/ReviewService.php:576
+msgid "Fail"
+msgstr ""
+
+#: app/Services/ReviewService.php:591
+msgid "Replies Fail"
+msgstr ""
+
+#: app/Services/ReviewService.php:597
+msgid "Reply submitted sucesfully."
+msgstr ""
+
+#: app/Services/ReviewService.php:1012
+msgid "Update Fail"
+msgstr ""
+
+#: app/Services/ReviewService.php:1056
+msgid "Delete Fail"
+msgstr ""
+
+#: app/Services/ReviewService.php:1111
+msgid "Fails"
+msgstr ""
+
+#: app/Services/ReviewService.php:2039
+msgid "Invalid product/post id for review."
+msgstr ""
+
+#: app/Services/ReviewService.php:2107
+msgid "Something went wrong!"
+msgstr ""
+
+#: app/Services/SettingService.php:449
+msgid "Verified Owner Active"
+msgstr ""
+
+#: app/Services/SettingService.php:457
+msgid "Verified Owner Deactive"
+msgstr ""
+
+#: app/Services/SettingService.php:469
+msgid "Reviews can only be left by verified owners active"
+msgstr ""
+
+#: app/Services/SettingService.php:477
+msgid "Reviews can only be left by verified owners deactive"
+msgstr ""
+
+#: app/Services/SettingService.php:543
+msgid "Settings saved successfully"
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:108
+msgid "Your review could not be submitted."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:113
+msgid "This product could not be found."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:120
+msgid "Reviews are not accepted for this item."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:129
+#: app/Services/StorefrontSubmissionGuard.php:147
+msgid "Please log in to submit a review."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:134
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:137
+msgid "Please enter your name."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:142
+msgid "Please write your review."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:150
+msgid "Only customers who have purchased this product can leave a review."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:155
+msgid "You have already reviewed this product."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:161
+msgid "Please accept the terms before submitting your review."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:330
+msgid "Attachments are not accepted for this product."
+msgstr ""
+
+#: app/Services/StorefrontSubmissionGuard.php:350
+msgid "One of the attached files is not an accepted type."
+msgstr ""
+
+#: app/Shortcodes/GoogleReviewLIst.php:43
+#: app/Shortcodes/Products/ReviewGraphShortcode.php:33
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:98
+#: app/Shortcodes/Products/ReviewListShortcode.php:52
+#: app/Shortcodes/Products/ReviewShowWIthIdsShortcode.php:32
+#: app/Shortcodes/Products/ReviewStarCountShortcode.php:31
+#: app/Shortcodes/Products/ReviewStatshortcode.php:34
+#: app/Shortcodes/Products/ReviewSummaryShortcode.php:33
+#: app/Shortcodes/Products/WooReviewsFormShortcode.php:33
+msgid "Please complete the synchronization process of ReviewX."
+msgstr ""
+
+#: app/Shortcodes/GoogleReviewLIst.php:54
+msgid "Please configure your Google API Key and Place ID/URL in ReviewX."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewGraphShortcode.php:38
+#: app/Shortcodes/Products/ReviewStarCountShortcode.php:39
+#: app/Shortcodes/Products/ReviewStatshortcode.php:39
+#: app/Shortcodes/Products/ReviewSummaryShortcode.php:38
+msgid "Please use only one of \"product_id\" or \"post_id\" in the shortcode."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:52
+#: app/Shortcodes/Products/ReviewListShortcode.php:86
+#: app/Shortcodes/Products/ReviewStarCountShortcode.php:75
+msgid "This post type isn't enabled in ReviewX."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:56
+msgid "Unable to determine the `post type` and `id`. Please provide one parameter `post_id` or `product_id`."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:101
+#: app/Shortcodes/Products/WooReviewsFormShortcode.php:37
+msgid "Please provide one parameter (graph, list, form) value as `on` in the shortcode."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:104
+msgid "Please provide either `post_id` or `product_id`. Both are not supported."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewListShortcode.php:58
+msgid "Please use only one of `product_id` or `post_id` in the shortcode."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewListShortcode.php:64
+msgid "Post type can't be used with `product_id` and/or `post_id` in the shortcode."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewListShortcode.php:114
+msgid "Please, make sure you have provided necessary parameter'(s) in the shortcode. Please, follow documentation."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewShowWIthIdsShortcode.php:37
+msgid "Please provide \"review_ids\" in the shortcode."
+msgstr ""
+
+#: app/Shortcodes/Products/ReviewStarCountShortcode.php:69
+msgid "No post or product found!"
+msgstr ""
+
+#: app/Shortcodes/Products/WooReviewsFormShortcode.php:41
+msgid "Please provide one parameter `post_id` or `product_id`. Both in the same shortcode isn't supported."
+msgstr ""
+
+#: app/Shortcodes/ShortcodeNotice.php:36
+msgid "ReviewX shortcode"
+msgstr ""
+
+#: app/Shortcodes/ShortcodeNotice.php:38
+msgid "Only visible to editors and administrators."
+msgstr ""
+
+#. translators: %s: error message
+#: app/Sync/Bulk/Reporter.php:95
+#, php-format
+msgid "ReviewX data sync failed: %s"
+msgstr ""
+
+#. translators: 1: post type, 2: status
+#: app/Sync/Bulk/Reporter.php:133
+#, php-format
+msgid "ReviewX data sync for \"%1$s\" did not complete (%2$s). See Tools → Data sync."
+msgstr ""
+
+#. translators: 1: number of failed lines, 2: post type
+#: app/Sync/Bulk/Reporter.php:140
+#, php-format
+msgid "%1$d record could not be synced for \"%2$s\". See Tools → Data sync."
+msgid_plural "%1$d records could not be synced for \"%2$s\". See Tools → Data sync."
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Utilities/BillingNotices.php:105
+msgid "Open"
+msgstr ""
+
+#. translators: %s: Template name
+#: app/Utilities/Helper.php:313
+#, php-format
+msgid "Template file not found: %s"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:67
+msgid "Display product or post review lists with customizable controls."
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:91
+msgid "ReviewX Review Form & List"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:92
+msgid "Display complete review form, criteria graph, and review list."
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:115
+msgid "ReviewX Criteria Graph"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:116
+msgid "Display criteria rating breakdown graph."
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:132
+msgid "ReviewX Rating Summary"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:133
+msgid "Display overall rating score and summary breakdown."
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:148
+msgid "ReviewX Review Statistics"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:149
+msgid "Display detailed star rating breakdown statistics."
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:165
+msgid "ReviewX Star Rating Count"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:166
+msgid "Display compact star rating and review count badge."
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:182
+msgid "ReviewX Google Reviews"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:183
+msgid "Display Google Place reviews in a grid layout."
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:201
+msgid "ReviewX Selected Reviews"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:202
+msgid "Display specific selected reviews by ID."
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:15
+msgid "ReviewX: Google Reviews"
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:16
+msgid "Display Google Place reviews in a grid with load more options and custom cache duration."
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:54
+msgid "Google Reviews"
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:62
+msgid "Widget Title:"
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:66
+msgid "Google Place ID or URL (Optional Override):"
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:70
+msgid "Reviews Limit:"
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:74
+msgid "Truncate Character Limit:"
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:78
+msgid "Cache Duration (Seconds):"
+msgstr ""
+
+#: app/Widgets/Classic/GoogleReviewsWidget.php:83
+msgid "Enable Load More Button"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:15
+msgid "ReviewX: Review Form & List"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:16
+msgid "Display complete review form, criteria graph, and review list with customizable controls."
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:58
+msgid "Submit a Review"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:71
+#: app/Widgets/Classic/ReviewGraphWidget.php:55
+#: app/Widgets/Classic/ReviewListWidget.php:73
+#: app/Widgets/Classic/ReviewStatsWidget.php:55
+#: app/Widgets/Classic/ReviewSummaryWidget.php:55
+#: app/Widgets/Classic/ReviewWithIdsWidget.php:52
+msgid "Title:"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:75
+#: app/Widgets/Classic/ReviewGraphWidget.php:59
+#: app/Widgets/Classic/ReviewListWidget.php:77
+#: app/Widgets/Classic/ReviewStarCountWidget.php:59
+#: app/Widgets/Classic/ReviewStatsWidget.php:59
+#: app/Widgets/Classic/ReviewSummaryWidget.php:59
+msgid "Product ID (Optional):"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:79
+#: app/Widgets/Classic/ReviewGraphWidget.php:63
+#: app/Widgets/Classic/ReviewListWidget.php:81
+#: app/Widgets/Classic/ReviewStarCountWidget.php:63
+#: app/Widgets/Classic/ReviewStatsWidget.php:63
+#: app/Widgets/Classic/ReviewSummaryWidget.php:63
+msgid "Post ID (Optional):"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:83
+#: app/Widgets/Classic/ReviewListWidget.php:89
+msgid "Reviews Per Page:"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:88
+msgid "Show Review Form"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:92
+msgid "Show Rating Graph"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:96
+msgid "Show Review List"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:100
+#: app/Widgets/Classic/ReviewListWidget.php:102
+msgid "Enable Filters Bar"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:104
+#: app/Widgets/Classic/ReviewListWidget.php:106
+msgid "Enable Sorting Dropdown"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:108
+#: app/Widgets/Classic/ReviewListWidget.php:110
+msgid "Enable Rating Filter"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewFormWidget.php:112
+#: app/Widgets/Classic/ReviewListWidget.php:114
+msgid "Enable Attachment Filter"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewGraphWidget.php:15
+msgid "ReviewX: Criteria Rating Graph"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewGraphWidget.php:16
+msgid "Display criteria rating bar graphs for product or post reviews."
+msgstr ""
+
+#: app/Widgets/Classic/ReviewGraphWidget.php:50
+msgid "Rating Breakdown"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewListWidget.php:15
+msgid "ReviewX: Review List"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewListWidget.php:16
+msgid "Display product or post review lists with customizable filters, sorting, ratings, and pagination."
+msgstr ""
+
+#: app/Widgets/Classic/ReviewListWidget.php:60
+msgid "Product Reviews"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewListWidget.php:85
+msgid "Post Type (Optional, e.g. product):"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewListWidget.php:94
+msgid "Show rating summary & graph"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewStarCountWidget.php:15
+msgid "ReviewX: Star Rating Count"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewStarCountWidget.php:16
+msgid "Display compact star rating stars and review count badge."
+msgstr ""
+
+#: app/Widgets/Classic/ReviewStarCountWidget.php:55
+msgid "Title (Optional):"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewStatsWidget.php:15
+msgid "ReviewX: Review Statistics"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewStatsWidget.php:16
+msgid "Display detailed star distribution percentages and counts."
+msgstr ""
+
+#: app/Widgets/Classic/ReviewStatsWidget.php:50
+msgid "Review Statistics"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewSummaryWidget.php:15
+msgid "ReviewX: Rating Summary"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewSummaryWidget.php:16
+msgid "Display overall average star rating and review summary breakdown."
+msgstr ""
+
+#: app/Widgets/Classic/ReviewSummaryWidget.php:50
+msgid "Customer Reviews Summary"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewWithIdsWidget.php:15
+msgid "ReviewX: Selected Reviews"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewWithIdsWidget.php:16
+msgid "Display specific selected reviews by Review ID list."
+msgstr ""
+
+#: app/Widgets/Classic/ReviewWithIdsWidget.php:47
+msgid "Featured Reviews"
+msgstr ""
+
+#: app/Widgets/Classic/ReviewWithIdsWidget.php:56
+msgid "Review IDs (Comma-separated, e.g. 1, 2, 3):"
+msgstr ""
+
+#: app/Widgets/Classic/ThemeField.php:22
+msgid "Light / dark mode:"
+msgstr ""
+
+#: bootstrap/menu.php:25 bootstrap/menu.php:95
+#: woocommerce/myaccount/orders.php:31
+msgid "Reviews"
+msgstr ""
+
+#: bootstrap/menu.php:27
+msgid "Review Reminder"
+msgstr ""
+
+#: bootstrap/menu.php:29
+msgid "Discount for Review"
+msgstr ""
+
+#: bootstrap/menu.php:31
+msgid "Google Review"
+msgstr ""
+
+#: bootstrap/menu.php:33
+msgid "Import / Export"
+msgstr ""
+
+#: bootstrap/menu.php:36
+msgid "Custom Post Reviews"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:74
+msgctxt "hash before order number"
+msgid "#"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:99
+msgid "Product Image"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:103
+msgid "Details"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:119
+msgid "Reviewed"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:130
+msgid "Add Review"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:155
+msgid "Previous"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:160
+msgid "Next"
+msgstr ""
+
+#: woocommerce/myaccount/orders.php:167
+msgid "No order has been made yet."
+msgstr ""
+
+#: woocommerce/myaccount/review-modal.php:18
+msgid "Back to orders"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:49
+msgid "Leave empty for the post title, or \"false\" to hide."
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:50
+msgid "Product ID"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:50
+msgid "Empty = current product/post."
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:51
+msgid "Post ID (custom post type)"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:62
+msgid "ReviewX: Review list"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:62
+msgid "Post type (site-wide list; \"all\" = every type)"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:63
+msgid "ReviewX: Reviews & form"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:64
+msgid "Rating summary"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:65
+msgid "Review list"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:68
+msgid "ReviewX: Criteria graph"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:68 resources/js/reviewx-blocks.js:70
+#: resources/js/reviewx-blocks.js:71
+msgid "Site-wide: post type (\"all\" = every type)"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:69
+msgid "ReviewX: Rating summary"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:70
+msgid "ReviewX: Rating stats"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:71
+msgid "ReviewX: Star count"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:72
+msgid "ReviewX: Google reviews"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:74
+msgid "Reviews to show"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:75
+msgid "Truncate text after (characters)"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:76
+msgid "Load more button"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:78
+msgid "ReviewX: Hand-picked reviews"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:80
+msgid "Review IDs (comma separated)"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:105
+msgid "Loading preview…"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:106
+msgid "Preview available on the front end."
+msgstr ""
+
+msgid "\"Highly rated\" badge will show on more than 4 star+ review"
+msgstr ""
+
+msgid "\"Remove all orphans\" removes every one."
+msgstr ""
+
+msgid "1 pending review needs approval"
+msgstr ""
+
+msgid "1 pending review needs your attention"
+msgstr ""
+
+msgid "587 for TLS, 465 for SSL, or 25"
+msgstr ""
+
+msgid "A label for this review setup."
+msgstr ""
+
+msgid "A queued sync was never picked up, so background tasks on this site look stalled. Sync now re-queues it and pings WP-Cron; if it keeps happening, check DISABLE_WP_CRON or your host's cron setup."
+msgstr ""
+
+msgid "A second request for customers who have not reviewed yet."
+msgstr ""
+
+msgid "A set number of days after the follow-up reminder, send a discount to customers who still haven’t left a review. It’s a great way to win reviews from buyers who haven’t responded yet."
+msgstr ""
+
+msgid "A shortcode can choose its own with theme=\"auto\", \"light\" or \"dark\"."
+msgstr ""
+
+msgid "A sync for %s is queued and starts within moments."
+msgstr ""
+
+msgid "Account name"
 msgstr ""
 
 msgid "Action"
 msgstr ""
 
+msgid "Add a post type to start collecting reviews on it."
+msgstr ""
+
 msgid "Add a reviews"
 msgstr ""
 
-msgid ""
-"Add a title field to reviews, allowing customers to summarize their feedback "
-"in a few words for quick insights."
+msgid "Add a title field to reviews, allowing customers to summarize their feedback in a few words for quick insights."
 msgstr ""
 
 msgid "Add another criteria"
 msgstr ""
 
-msgid "Add Multiple Review"
+msgid "Add multiple reviews"
 msgstr ""
 
-msgid "Add New Review"
+msgid "Add new review"
+msgstr ""
+
+msgid "Add post type"
+msgstr ""
+
+msgid "Admin API cache"
+msgstr ""
+
+msgid "Admin cache"
 msgstr ""
 
 msgid "Admin email"
@@ -50,13 +3115,10 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-msgid "All Rating"
+msgid "All ratings"
 msgstr ""
 
 msgid "All remainder settings"
-msgstr ""
-
-msgid "All Reviews"
 msgstr ""
 
 msgid "All reviews will be removed under this location"
@@ -77,9 +3139,7 @@ msgstr ""
 msgid "Allow customer to share review to the social media"
 msgstr ""
 
-msgid ""
-"Allow customers to like or dislike individual reviews. This helps highlight "
-"helpful feedback and engage your audience."
+msgid "Allow customers to like or dislike individual reviews. This helps highlight helpful feedback and engage your audience."
 msgstr ""
 
 msgid "Allow customers to recommend the products"
@@ -94,18 +3154,16 @@ msgstr ""
 msgid "Allow photo review"
 msgstr ""
 
-msgid ""
-"Allow reviewers to add a recommendation (yes or no) for the product, giving "
-"future customers a clear sense of overall satisfaction."
+msgid "Allow reviewers to add a recommendation (yes or no) for the product, giving future customers a clear sense of overall satisfaction."
 msgstr ""
 
-msgid ""
-"Allow reviews based on multiple criteria, such as quality, price, and ease "
-"of use. This gives customers a more comprehensive understanding of the "
-"product"
+msgid "Allow reviews based on multiple criteria, such as quality, price, and ease of use. This gives customers a more comprehensive understanding of the product"
 msgstr ""
 
 msgid "Allow Video review"
+msgstr ""
+
+msgid "Amount"
 msgstr ""
 
 msgid "Anyone"
@@ -114,7 +3172,19 @@ msgstr ""
 msgid "API key here"
 msgstr ""
 
+msgid "App-specific password or account token"
+msgstr ""
+
+msgid "Applies to customer emails sent by Review Reminder and Discount for Review."
+msgstr ""
+
 msgid "Approve"
+msgstr ""
+
+msgid "Approve all"
+msgstr ""
+
+msgid "Approve all pending reviews?"
 msgstr ""
 
 msgid "Archive"
@@ -123,13 +3193,28 @@ msgstr ""
 msgid "Are you sure that you want to disconnect this location?"
 msgstr ""
 
-msgid "Attachment"
+msgid "Are you sure you want to empty the trash? All reviews in the trash will be permanently deleted. This action cannot be undone."
+msgstr ""
+
+msgid "Are you sure you want to permanently delete all spam reviews? This action cannot be undone."
+msgstr ""
+
+msgid "Are you sure you want to permanently delete these reviews? This action cannot be undone."
+msgstr ""
+
+msgid "Are you sure you want to remove"
 msgstr ""
 
 msgid "Attachments"
 msgstr ""
 
 msgid "Auto publish"
+msgstr ""
+
+msgid "Automate coupon incentives for verified reviews, photos, videos and follow-ups."
+msgstr ""
+
+msgid "Automate email sequences to request, follow up and thank customers for verified reviews."
 msgstr ""
 
 msgid "Available on Growth plan"
@@ -141,31 +3226,46 @@ msgstr ""
 msgid "Available on the Pro plan and above"
 msgstr ""
 
+msgid "Back"
+msgstr ""
+
 msgid "Badge"
 msgstr ""
 
 msgid "Banner"
 msgstr ""
 
+msgid "Batch"
+msgstr ""
+
 msgid "Both"
 msgstr ""
 
-msgid "Brand Color"
+msgid "Brand color"
 msgstr ""
 
 msgid "Browse"
 msgstr ""
 
+msgid "Built-in"
+msgstr ""
+
+msgid "Bulk actions"
+msgstr ""
+
+msgid "Button links to your store. No button is shown if left blank."
+msgstr ""
+
 msgid "Button text"
 msgstr ""
 
-msgid "Button Text Color"
+msgid "Button text color"
 msgstr ""
 
 msgid "Buy more with [discount_amount] off for your review on [shop_name]!"
 msgstr ""
 
-msgid "By Attachments"
+msgid "By attachments"
 msgstr ""
 
 msgid "By rating"
@@ -174,10 +3274,22 @@ msgstr ""
 msgid "By time"
 msgstr ""
 
+msgid "Cache"
+msgstr ""
+
+msgid "Cache management"
+msgstr ""
+
+msgid "Campaign performance overview."
+msgstr ""
+
 msgid "Cancel"
 msgstr ""
 
 msgid "Cancelled"
+msgstr ""
+
+msgid "Check each review before removing it. Removing deletes it from ReviewX Cloud and updates the product rating; WordPress is not changed."
 msgstr ""
 
 msgid "Check this box if the coupon cannot be used with other coupons."
@@ -186,28 +3298,157 @@ msgstr ""
 msgid "Check this box if the coupon grants free shipping."
 msgstr ""
 
+msgid "Clear admin cache"
+msgstr ""
+
+msgid "Clear all product caches"
+msgstr ""
+
+msgid "Clear cache"
+msgstr ""
+
+msgid "Clear everything"
+msgstr ""
+
+msgid "Clear frontend transients generated by ReviewX shortcodes and Elementor widgets."
+msgstr ""
+
+msgid "Clear history"
+msgstr ""
+
+msgid "Clear rating calculations and review lists for one product, or purge every product at once."
+msgstr ""
+
+msgid "Clear ReviewX cache"
+msgstr ""
+
+msgid "Clear selected cache"
+msgstr ""
+
+msgid "Clear transient calculations, product review summaries and shortcode caches so WordPress and ReviewX Cloud serve the freshest review data."
+msgstr ""
+
+msgid "Clears cached review aggregations for every product in the store."
+msgstr ""
+
+msgid "Clears every ReviewX cache (admin, storefront reviews, shortcodes) and asks your page cache / CDN to rebuild its copies of the pages that show reviews."
+msgstr ""
+
 msgid "Clicked"
+msgstr ""
+
+msgid "Client portal"
+msgstr ""
+
+msgid "Cloud sync"
 msgstr ""
 
 msgid "Color"
 msgstr ""
 
+msgid "Compared with WordPress in the last scan"
+msgstr ""
+
 msgid "Completed"
+msgstr ""
+
+msgid "Configuration"
+msgstr ""
+
+msgid "Confirm delete"
+msgstr ""
+
+msgid "Confirm duplicate removal"
 msgstr ""
 
 msgid "Connect"
 msgstr ""
 
+msgid "Connect your business profile to preview reviews here."
+msgstr ""
+
 msgid "Connected"
+msgstr ""
+
+msgid "Connected account details and cloud synchronization status."
+msgstr ""
+
+msgid "Connected business profile"
+msgstr ""
+
+msgid "Connected email"
+msgstr ""
+
+msgid "Connected site"
 msgstr ""
 
 msgid "Content"
 msgstr ""
 
+msgid "Continue"
+msgstr ""
+
+msgid "Copied!"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy shortcode"
+msgstr ""
+
+msgid "Could not clear the history."
+msgstr ""
+
+msgid "Could not load"
+msgstr ""
+
+msgid "Could not save security settings"
+msgstr ""
+
+msgid "Could not schedule the sync."
+msgstr ""
+
+msgid "Could not send the test email."
+msgstr ""
+
+msgid "Coupon code"
+msgstr ""
+
+msgid "Coupon codes"
+msgstr ""
+
+msgid "Coupon type"
+msgstr ""
+
 msgid "Create"
 msgstr ""
 
+msgid "Create a review discount or let ReviewX generate a coupon after a review request completes."
+msgstr ""
+
+msgid "Criteria"
+msgstr ""
+
 msgid "CSV files only"
+msgstr ""
+
+msgid "Current plan"
+msgstr ""
+
+msgid "Custom post type"
+msgstr ""
+
+msgid "Custom post types"
+msgstr ""
+
+msgid "Custom SMTP"
+msgstr ""
+
+msgid "Custom SMTP is active - unlimited monthly delivery."
+msgstr ""
+
+msgid "Custom SMTP is disabled"
 msgstr ""
 
 msgid "Customer"
@@ -225,31 +3466,52 @@ msgstr ""
 msgid "Customer can view review lists by applying filtered and short"
 msgstr ""
 
-msgid "Customer Reviews"
+msgid "Customer feedback is waiting for admin attention."
 msgstr ""
 
-msgid ""
-"Customers will receive an email with the discount codes upon submitting "
-"their reviews. In this section below, you can edit the content of the "
-"discount email."
+msgid "Customer feedback is waiting for approval."
 msgstr ""
 
-msgid "Dark Background"
+msgid "Customer reviews"
 msgstr ""
 
-msgid "Dashboard"
+msgid "Customers will receive an email with the discount codes upon submitting their reviews. In this section below, you can edit the content of the discount email."
 msgstr ""
 
-msgid "Date Range"
+msgid "Customise light and dark colours"
+msgstr ""
+
+msgid "Dark background"
+msgstr ""
+
+msgid "Dark mode selector"
+msgstr ""
+
+msgid "Dark page"
+msgstr ""
+
+msgid "Data sync"
+msgstr ""
+
+msgid "Date range"
 msgstr ""
 
 msgid "days"
 msgstr ""
 
-msgid "Default"
+msgid "Delete"
 msgstr ""
 
-msgid "Description"
+msgid "Delete permanently?"
+msgstr ""
+
+msgid "Desktop layout, scaled to fit."
+msgstr ""
+
+msgid "Detected cache layers"
+msgstr ""
+
+msgid "Disable"
 msgstr ""
 
 msgid "Disable Default product schema"
@@ -258,43 +3520,58 @@ msgstr ""
 msgid "Disable product schema markup for reviews."
 msgstr ""
 
+msgid "Disabled"
+msgstr ""
+
 msgid "Disconnect"
 msgstr ""
 
 msgid "Disconnect this Location?"
 msgstr ""
 
-msgid "Discount Code"
+msgid "Discount code"
 msgstr ""
 
-msgid "Discount Email"
+msgid "Discount codes"
 msgstr ""
 
-msgid "Discount for First Review Request"
+msgid "Discount email"
 msgstr ""
 
-msgid "Discount for Follow Up Review"
+msgid "Discount for first review request"
 msgstr ""
 
-msgid "Discount for On-store Review"
+msgid "Discount for follow-up review"
 msgstr ""
 
-msgid "Discount for Photo/Video Review Request"
+msgid "Discount for on-store review"
 msgstr ""
 
-msgid "Discount Message"
+msgid "Discount for photo / video review request"
 msgstr ""
 
-msgid "Discount Message for Review Reminder Email"
+msgid "Discount message"
+msgstr ""
+
+msgid "Discount message for review reminder email"
 msgstr ""
 
 msgid "discount on your next purchase."
 msgstr ""
 
-msgid "Discount Type"
+msgid "Discount settings"
 msgstr ""
 
-msgid "Discount Value *"
+msgid "Discount type"
+msgstr ""
+
+msgid "Discount value *"
+msgstr ""
+
+msgid "Dismiss"
+msgstr ""
+
+msgid "Display name in customer inboxes"
 msgstr ""
 
 msgid "Display reviewer's country with review"
@@ -306,9 +3583,16 @@ msgstr ""
 msgid "Display reviewer's name censor"
 msgstr ""
 
-msgid ""
-"Display the reviewer's country with their review. It adds more context and "
-"credibility to the feedback."
+msgid "Display the reviewer's country with their review. It adds more context and credibility to the feedback."
+msgstr ""
+
+msgid "Do you want to unsubscribe?"
+msgstr ""
+
+msgid "Documentation"
+msgstr ""
+
+msgid "Download"
 msgstr ""
 
 msgid "Download the sample CSV template"
@@ -320,6 +3604,30 @@ msgstr ""
 msgid "Drag & drop here."
 msgstr ""
 
+msgid "Drag to reorder"
+msgstr ""
+
+msgid "Duplicate & orphan reviews"
+msgstr ""
+
+msgid "Duplicate groups"
+msgstr ""
+
+msgid "Duplicate review report"
+msgstr ""
+
+msgid "Duplicates"
+msgstr ""
+
+msgid "Duplicates are matched per product or post using normalized reviewer identity and feedback. The oldest valid review in each group is kept; only the extras are removed."
+msgstr ""
+
+msgid "Each post type keeps its own review settings."
+msgstr ""
+
+msgid "Edit"
+msgstr ""
+
 msgid "Edit condition"
 msgstr ""
 
@@ -329,52 +3637,112 @@ msgstr ""
 msgid "Eligibility for send reviews"
 msgstr ""
 
-msgid "Email Address"
+msgid "Email content"
 msgstr ""
 
-msgid "Email content"
+msgid "Email quota & SMTP guide"
+msgstr ""
+
+msgid "Email status"
 msgstr ""
 
 msgid "Email subject"
 msgstr ""
 
-msgid ""
-"Enable anonymous reviews, allowing customers to provide feedback without "
-"revealing their identity, which may encourage more honest opinions."
+msgid "Email subject is required"
 msgstr ""
 
-msgid ""
-"Enable customers to attach photos to their reviews, adding visual proof and "
-"enhancing the credibility of their feedback."
+msgid "Empty spam"
 msgstr ""
 
-msgid ""
-"Enable customers to submit video reviews, providing a more detailed and "
-"engaging way to showcase their experiences."
+msgid "Empty spam?"
+msgstr ""
+
+msgid "Empty trash"
+msgstr ""
+
+msgid "Empty trash?"
+msgstr ""
+
+msgid "Enable"
+msgstr ""
+
+msgid "Enable anonymous reviews, allowing customers to provide feedback without revealing their identity, which may encourage more honest opinions."
+msgstr ""
+
+msgid "Enable custom SMTP"
+msgstr ""
+
+msgid "Enable custom SMTP to improve deliverability and send from your own domain."
+msgstr ""
+
+msgid "Enable customers to attach photos to their reviews, adding visual proof and enhancing the credibility of their feedback."
+msgstr ""
+
+msgid "Enable customers to submit video reviews, providing a more detailed and engaging way to showcase their experiences."
 msgstr ""
 
 msgid "Enable google reCAPTCHA"
 msgstr ""
 
-msgid ""
-"Enable Google reCAPTCHA to prevent spam and ensure that reviews are "
-"submitted by real users, enhancing the integrity of your customer reviews."
+msgid "Enable Google reCAPTCHA to prevent spam and ensure that reviews are submitted by real users, enhancing the integrity of your customer reviews."
 msgstr ""
 
 msgid "Enable like/dislike"
 msgstr ""
 
-msgid ""
-"Enable sharing options for reviews, allowing customers to share them on "
-"social media or other platforms, increasing your product's visibility."
+msgid "Enable ReviewX reviews on any WordPress post type."
 msgstr ""
 
-msgid ""
-"Encourage customers to enhance their review by adding a photo or video. This "
-"follow-up request goes to those who haven’t included media with their review."
+msgid "Enable sharing options for reviews, allowing customers to share them on social media or other platforms, increasing your product's visibility."
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Encourage customers to enhance their review by adding a photo or video. This follow-up request goes to those who haven’t included media with their review."
+msgstr ""
+
+msgid "Encryption"
+msgstr ""
+
+msgid "Enter a valid email address"
+msgstr ""
+
+msgid "Enter secret key"
+msgstr ""
+
+msgid "Enter site key"
 msgstr ""
 
 msgid "entries"
+msgstr ""
+
+msgid "Entries that can be removed"
+msgstr ""
+
+msgid "Errors"
+msgstr ""
+
+msgid "Every record was accepted by the cloud."
+msgstr ""
+
+msgid "Every review in ReviewX Cloud has its review in WordPress."
+msgstr ""
+
+msgid "Every review waiting for approval will be published on your store."
+msgstr ""
+
+msgid "everything"
+msgstr ""
+
+msgid "Everything (all post types)"
+msgstr ""
+
+msgid "Exactly what shoppers see - with sample reviews."
+msgstr ""
+
+msgid "Examples"
 msgstr ""
 
 msgid "Expire in"
@@ -386,31 +3754,76 @@ msgstr ""
 msgid "Export history"
 msgstr ""
 
-msgid "Export Reviews"
+msgid "Export reviews"
+msgstr ""
+
+msgid "Exported"
+msgstr ""
+
+msgid "Exported CSV files will be available for download here."
+msgstr ""
+
+msgid "Exporting %s right now. It continues in the background; the button unlocks as soon as the export is handed to the cloud."
+msgstr ""
+
+msgid "Exports the selected data and uploads it to the cloud. Safe to run any time; existing records are updated, nothing is deleted."
+msgstr ""
+
+msgid "extra"
+msgstr ""
+
+msgid "Extra reviews"
 msgstr ""
 
 msgid "Facebook"
 msgstr ""
 
+msgid "failed"
+msgstr ""
+
 msgid "Failed"
+msgstr ""
+
+msgid "Failed to approve all reviews"
+msgstr ""
+
+msgid "Failed to remove orphan reviews."
+msgstr ""
+
+msgid "Failed to scan for orphan reviews."
+msgstr ""
+
+msgid "Feedback"
+msgstr ""
+
+msgid "File name"
 msgstr ""
 
 msgid "Filter"
 msgstr ""
 
-msgid "Filter & sort"
+msgid "Filter by"
 msgstr ""
 
-msgid "Filter by"
+msgid "Filter by post type"
 msgstr ""
 
 msgid "Filter options"
 msgstr ""
 
-msgid "First Review Request"
+msgid "Finished"
 msgstr ""
 
-msgid "Follow up Review Request"
+msgid "First review request"
+msgstr ""
+
+msgid "Flush the admin API cache to resynchronize review counts, status flags and charts."
+msgstr ""
+
+msgid "Flushes admin transients: review status aggregations, dashboard statistics and cloud sync flags."
+msgstr ""
+
+msgid "Follow-up review request"
 msgstr ""
 
 msgid "for all rating"
@@ -425,30 +3838,52 @@ msgstr ""
 msgid "form here"
 msgstr ""
 
-msgid "Full Name"
+msgid "Format"
 msgstr ""
 
-msgid "General Settings"
+msgid "Format %s"
 msgstr ""
 
-msgid "Get notification, when customer send reviews"
+msgid "From email"
 msgstr ""
 
-msgid ""
-"Give customers a discount after they leave their first review from your "
-"review request email. This reward thanks them for their feedback."
+msgid "From name"
+msgstr ""
+
+msgid "General settings"
+msgstr ""
+
+msgid "Get an email when customers submit reviews."
+msgstr ""
+
+msgid "Give customers a discount after they leave their first review from your review request email. This reward thanks them for their feedback."
 msgstr ""
 
 msgid "Google API Key"
 msgstr ""
 
+msgid "Google Business reviews"
+msgstr ""
+
 msgid "Google Place ID or URL"
+msgstr ""
+
+msgid "Google reCAPTCHA protection"
+msgstr ""
+
+msgid "Google reviews"
 msgstr ""
 
 msgid "Greater then"
 msgstr ""
 
 msgid "Grid"
+msgstr ""
+
+msgid "groups"
+msgstr ""
+
+msgid "Guest"
 msgstr ""
 
 msgid "Help center"
@@ -466,15 +3901,13 @@ msgstr ""
 msgid "How the reviews should look on your site?"
 msgstr ""
 
-msgid "How to import reviews from CSV file"
-msgstr ""
-
-msgid ""
-"If any user submit review in your product, it will appear here. Or you can "
-"import your existing reviews"
+msgid "If any user submit review in your product, it will appear here. Or you can import your existing reviews"
 msgstr ""
 
 msgid "Import"
+msgstr ""
+
+msgid "Import date"
 msgstr ""
 
 msgid "Import history"
@@ -486,10 +3919,34 @@ msgstr ""
 msgid "Import reviews"
 msgstr ""
 
+msgid "Import reviews from CSV file"
+msgstr ""
+
+msgid "Imported CSV batches will be listed here with their results."
+msgstr ""
+
+msgid "In progress"
+msgstr ""
+
+msgid "In ReviewX Cloud, missing in WordPress"
+msgstr ""
+
 msgid "In which order status your customer will be able to send reviews?"
 msgstr ""
 
+msgid "Inherit from"
+msgstr ""
+
+msgid "Inherit from default"
+msgstr ""
+
 msgid "Input key here"
+msgstr ""
+
+msgid "Interactive checkbox (v2) or background score (v3)."
+msgstr ""
+
+msgid "Irreversible action"
 msgstr ""
 
 msgid "It will impact on your public view site"
@@ -498,29 +3955,61 @@ msgstr ""
 msgid "Keep as Default"
 msgstr ""
 
+msgid "Keep review"
+msgstr ""
+
+msgid "Kept in sync with coupon activity from the cloud and WooCommerce. New codes appear after sync, creation, edits or deletion."
+msgstr ""
+
+msgid "Last found"
+msgstr ""
+
+msgid "Last scan"
+msgstr ""
+
+msgid "Last sync reported a problem"
+msgstr ""
+
+msgid "Last updated"
+msgstr ""
+
+msgid "Last verified"
+msgstr ""
+
+msgid "Leave a review and get 10% off your next order"
+msgstr ""
+
+msgid "Leave empty to send to your own admin email."
+msgstr ""
+
 msgid "Less then"
 msgstr ""
 
-msgid "Light Background"
+msgid "Light background"
 msgstr ""
 
-msgid "Light Border"
+msgid "Light border"
+msgstr ""
+
+msgid "Light page"
 msgstr ""
 
 msgid "List"
 msgstr ""
 
-msgid "Mail Opened"
+msgid "Live preview"
 msgstr ""
 
-msgid ""
-"Make sure your customers can unsubscribe from emails when you send them."
+msgid "Mail opened"
 msgstr ""
 
-msgid "Mark as Anonymous"
+msgid "Make sure your customers can unsubscribe from emails when you send them."
 msgstr ""
 
 msgid "Mark as Completed"
+msgstr ""
+
+msgid "Mark as spam"
 msgstr ""
 
 msgid "Mark as verified"
@@ -529,16 +4018,28 @@ msgstr ""
 msgid "Masonry"
 msgstr ""
 
-msgid "Maximum Spend"
+msgid "Match the theme's light and dark mode"
 msgstr ""
 
-msgid "Minimum Spend"
+msgid "Matched clusters ready for review"
+msgstr ""
+
+msgid "Maximum spend"
+msgstr ""
+
+msgid "Message"
+msgstr ""
+
+msgid "Minimum spend"
 msgstr ""
 
 msgid "Month"
 msgstr ""
 
-msgid "More Available on Growth plan"
+msgid "Monthly email usage"
+msgstr ""
+
+msgid "More available on Growth plan"
 msgstr ""
 
 msgid "Move to archive"
@@ -556,18 +4057,76 @@ msgstr ""
 msgid "Need help?"
 msgstr ""
 
-msgid "Newest first"
+msgid "New criteria"
+msgstr ""
+
+msgid "New custom post type"
+msgstr ""
+
+msgid "No coupon codes yet"
+msgstr ""
+
+msgid "No custom post types yet"
 msgstr ""
 
 msgid "No data found"
 msgstr ""
 
+msgid "No duplicate reviews found"
+msgstr ""
+
+msgid "No duplicate scan has been run yet"
+msgstr ""
+
+msgid "No email"
+msgstr ""
+
+msgid "No exports yet"
+msgstr ""
+
+msgid "No Google reviews yet"
+msgstr ""
+
+msgid "No imports yet"
+msgstr ""
+
+msgid "No orders found"
+msgstr ""
+
+msgid "No orphan reviews found"
+msgstr ""
+
+msgid "No orphan scan has been run yet"
+msgstr ""
+
+msgid "No page cache, CDN or object cache plugin detected."
+msgstr ""
+
 msgid "No reviews found"
 msgstr ""
 
-msgid ""
-"Note: if you already have a csv file prepared, please ensure it is organized "
-"in the same format as our sample file before uploading."
+msgid "No scan history yet"
+msgstr ""
+
+msgid "No syncs yet"
+msgstr ""
+
+msgid "Not available"
+msgstr ""
+
+msgid "Not spam"
+msgstr ""
+
+msgid "Not verified"
+msgstr ""
+
+msgid "Not verified yet"
+msgstr ""
+
+msgid "Note: if you already have a csv file prepared, please ensure it is organized in the same format as our sample file before uploading."
+msgstr ""
+
+msgid "Notify me when a customer sends a review"
 msgstr ""
 
 msgid "of"
@@ -582,11 +4141,10 @@ msgstr ""
 msgid "off your next purchase at"
 msgstr ""
 
-msgid ""
-"Offer a discount for customers who submit reviews directly from your store"
+msgid "Offer a discount for customers who submit reviews directly from your store"
 msgstr ""
 
-msgid "Oldest first"
+msgid "ok"
 msgstr ""
 
 msgid "On hold"
@@ -601,25 +4159,61 @@ msgstr ""
 msgid "Only for "
 msgstr ""
 
+msgid "Open reviews"
+msgstr ""
+
 msgid "Opened"
+msgstr ""
+
+msgid "optional"
+msgstr ""
+
+msgid "Optional. Where customer replies go."
 msgstr ""
 
 msgid "or"
 msgstr ""
 
+msgid "Order"
+msgstr ""
+
 msgid "Order ID"
+msgstr ""
+
+msgid "Orders"
 msgstr ""
 
 msgid "Organize your reviews in relative sections"
 msgstr ""
 
+msgid "Orphan review report"
+msgstr ""
+
+msgid "Orphan review scan completed."
+msgstr ""
+
+msgid "orphan reviews"
+msgstr ""
+
+msgid "Orphan reviews"
+msgstr ""
+
+msgid "Orphan reviews removed."
+msgstr ""
+
+msgid "orphans"
+msgstr ""
+
 msgid "out of"
 msgstr ""
 
-msgid "out of 5"
+msgid "Outgoing mail server, e.g. smtp.gmail.com"
 msgstr ""
 
-msgid "Overview of Review Request Emails"
+msgid "Overview of review request emails"
+msgstr ""
+
+msgid "Password"
 msgstr ""
 
 msgid "Pending"
@@ -628,16 +4222,64 @@ msgstr ""
 msgid "Pending payment"
 msgstr ""
 
+msgid "pending reviews need approval"
+msgstr ""
+
+msgid "pending reviews need your attention"
+msgstr ""
+
+msgid "Per post type widget settings need a newer ReviewX Cloud"
+msgstr ""
+
+msgid "Permanent action"
+msgstr ""
+
 msgid "Place ID or URL here"
+msgstr ""
+
+msgid "Placed"
 msgstr ""
 
 msgid "Please redeem the discount code to get a"
 msgstr ""
 
+msgid "Post"
+msgstr ""
+
+msgid "Post / product review cache"
+msgstr ""
+
+msgid "Post type name"
+msgstr ""
+
+msgid "Posts affected"
+msgstr ""
+
+msgid "Preview"
+msgstr ""
+
+msgid "Preview image"
+msgstr ""
+
+msgid "Preview on a dark theme page"
+msgstr ""
+
+msgid "Preview on a light page"
+msgstr ""
+
+msgid "Preview video"
+msgstr ""
+
 msgid "Processing"
 msgstr ""
 
+msgid "Product is the default look. Other post types inherit it or keep their own."
+msgstr ""
+
 msgid "Product Name & ID"
+msgstr ""
+
+msgid "Product review cache"
 msgstr ""
 
 msgid "Product/Post"
@@ -646,46 +4288,115 @@ msgstr ""
 msgid "Products"
 msgstr ""
 
+msgid "Products or posts touched by duplicates"
+msgstr ""
+
+msgid "Products or posts whose rating includes them"
+msgstr ""
+
+msgid "Products, orders, customers, coupons, reviews"
+msgstr ""
+
+msgid "Protect review forms from automated spam and fraudulent submissions."
+msgstr ""
+
+msgid "published"
+msgstr ""
+
 msgid "Published"
 msgstr ""
 
-msgid "Rating"
+msgid "Published, Pending and Spam reviews combined. Trashed reviews are not counted."
+msgstr ""
+
+msgid "Purge a specific product"
+msgstr ""
+
+msgid "Purge all store products"
+msgstr ""
+
+msgid "Quick purge"
+msgstr ""
+
+msgid "Quota resets on the 1st of each month."
 msgstr ""
 
 msgid "Rating :all"
 msgstr ""
 
-msgid "Rating Ascending"
+msgid "Rating ascending"
 msgstr ""
 
-msgid "Rating Descending"
+msgid "Rating descending"
 msgstr ""
 
-msgid "Read Documentation"
+msgid "Read documentation"
 msgstr ""
 
-msgid "reCAPTCHA Secret key"
+msgid "reCAPTCHA version"
 msgstr ""
 
-msgid "reCAPTCHA Site key"
+msgid "Recent syncs"
 msgstr ""
 
 msgid "Recipient"
 msgstr ""
 
-msgid "Recommendation?"
+msgid "records"
 msgstr ""
 
 msgid "Refunded"
 msgstr ""
 
-msgid "Reminder Settings"
+msgid "Reminder email"
 msgstr ""
 
-msgid "Request Emails"
+msgid "Reminder settings"
 msgstr ""
 
-msgid "Request for Photo/Video Review"
+msgid "Remove"
+msgstr ""
+
+msgid "Remove all duplicates"
+msgstr ""
+
+msgid "Remove all orphans"
+msgstr ""
+
+msgid "Remove all sync history from this site? Records already synced to ReviewX Cloud are not affected, and a stuck sync is unblocked."
+msgstr ""
+
+msgid "Remove duplicate reviews"
+msgstr ""
+
+msgid "Remove orphan reviews"
+msgstr ""
+
+msgid "Replies"
+msgstr ""
+
+msgid "Reply"
+msgstr ""
+
+msgid "Reply-to email"
+msgstr ""
+
+msgid "Request email"
+msgstr ""
+
+msgid "Request emails"
+msgstr ""
+
+msgid "Request for photo / video review"
+msgstr ""
+
+msgid "Requires the Places API enabled in Google Cloud Console."
+msgstr ""
+
+msgid "Rescan duplicates"
+msgstr ""
+
+msgid "Rescan for orphans"
 msgstr ""
 
 msgid "Resend"
@@ -694,10 +4405,19 @@ msgstr ""
 msgid "Reset filters"
 msgstr ""
 
-msgid "Review"
+msgid "Restore"
+msgstr ""
+
+msgid "Retry"
 msgstr ""
 
 msgid "Review auto approval"
+msgstr ""
+
+msgid "Review discount incentives"
+msgstr ""
+
+msgid "Review each matched group before permanently deleting the extras."
 msgstr ""
 
 msgid "Review ID"
@@ -709,16 +4429,22 @@ msgstr ""
 msgid "Review on multi-criteria"
 msgstr ""
 
-msgid "Review Reminder"
+msgid "Review reminder schedules"
 msgstr ""
 
-msgid "Review Settings"
+msgid "Review request emails"
+msgstr ""
+
+msgid "Review request emails will appear here once orders qualify."
+msgstr ""
+
+msgid "Review settings"
 msgstr ""
 
 msgid "Review share"
 msgstr ""
 
-msgid "Review Title"
+msgid "Review status"
 msgstr ""
 
 msgid "Review title field"
@@ -727,25 +4453,82 @@ msgstr ""
 msgid "Review will be auto publish on your site after submission"
 msgstr ""
 
+msgid "reviewed"
+msgstr ""
+
 msgid "Reviewer"
 msgstr ""
 
 msgid "reviews"
 msgstr ""
 
-msgid ""
-"Reward customers with a discount when they add a photo or video to their "
-"review after receiving this request. This encourages them to share more "
-"detailed feedback."
+msgid "Reviews checked"
+msgstr ""
+
+msgid "Reviews keep one look on every page. On a page of the other mode they bring their own background, so they stay readable."
+msgstr ""
+
+msgid "Reviews submitted by customers will appear here. You can also import existing reviews."
+msgstr ""
+
+msgid "Reviews that ReviewX Cloud still has but WordPress no longer does, left behind by failed saves in earlier versions. They still count in the product rating on your storefront. Reviews in the WordPress trash or spam are not orphans."
+msgstr ""
+
+msgid "Reviews turn dark on dark pages and when visitors switch your theme to dark."
+msgstr ""
+
+msgid "ReviewX account information"
+msgstr ""
+
+msgid "ReviewX already recognises the usual dark mode classes and attributes (such as .dark, .dark-mode, data-theme=\"dark\") and the page background. If your theme uses its own, switch it to dark, find the class, ID or attribute it adds (for example with your browser's inspector) and enter it as a CSS selector. It decides before everything else."
+msgstr ""
+
+msgid "ReviewX Cloud did not answer the current sync API when this run started, so the older upload format was used. This is about the cloud API, not your ReviewX version. Running a sync now re-checks the cloud."
+msgstr ""
+
+msgid "ReviewX keeps a copy of your products, reviews, orders, customers and coupons in ReviewX Cloud. Changes sync live; a full sync rebuilds that copy from WordPress."
+msgstr ""
+
+msgid "ReviewX purges these automatically when reviews or settings change."
+msgstr ""
+
+msgid "Reward customers with a discount when they add a photo or video to their review after receiving this request. This encourages them to share more detailed feedback."
+msgstr ""
+
+msgid "Run"
+msgstr ""
+
+msgid "Run a scan to compare ReviewX Cloud with the reviews in WordPress."
+msgstr ""
+
+msgid "Run a scan to generate a fresh report from the current review data."
+msgstr ""
+
+msgid "Runs appear here as soon as the first sync starts."
 msgstr ""
 
 msgid "Save"
 msgstr ""
 
-msgid "Save Changes"
+msgid "Save & verify"
+msgstr ""
+
+msgid "Save changes"
+msgstr ""
+
+msgid "Saving already verifies these settings by emailing you. Use this to send one more, to any inbox."
+msgstr ""
+
+msgid "Scan duplicate reviews"
+msgstr ""
+
+msgid "Scan for orphan reviews"
 msgstr ""
 
 msgid "Scheduled"
+msgstr ""
+
+msgid "Search and select a product…"
 msgstr ""
 
 msgid "Search name, email & order id"
@@ -760,10 +4543,19 @@ msgstr ""
 msgid "Secondary text will place here, below the image"
 msgstr ""
 
-msgid "Section Preview"
+msgid "Secret key"
+msgstr ""
+
+msgid "Section preview"
+msgstr ""
+
+msgid "Security"
 msgstr ""
 
 msgid "See all reviews"
+msgstr ""
+
+msgid "See pricing"
 msgstr ""
 
 msgid "See where will get the key"
@@ -781,58 +4573,91 @@ msgstr ""
 msgid "Select dates"
 msgstr ""
 
-msgid "Select Style:"
+msgid "Select the WordPress post type to enable reviews on."
+msgstr ""
+
+msgid "selected"
 msgstr ""
 
 msgid "Send"
 msgstr ""
 
-msgid ""
-"Send a discount to customers who submit a review after receiving a follow-up "
-"reminder. It’s a great way to encourage reviews from those who haven’t "
-"responded yet."
+msgid "Send a second request to customers who haven’t left a review yet. This helps remind them to share their feedback."
 msgstr ""
 
-msgid ""
-"Send a second request to customers who haven’t left a review yet. This helps "
-"remind them to share their feedback."
+msgid "Send a second request to customers who haven’t left a review yet. This helps remind them to share their feedback. Change email content."
 msgstr ""
 
-msgid ""
-"Send a second request to customers who haven’t left a review yet. This helps "
-"remind them to share their feedback. Change email content."
+msgid "Send a thank-you email right after a customer submits a review."
 msgstr ""
 
-msgid ""
-"Send another email to ask customers to add a photo or video to their review "
-"if they haven't already."
+msgid "Send another email to ask customers to add a photo or video to their review if they haven't already."
 msgstr ""
 
-msgid "Send Now"
+msgid "Send another test email"
+msgstr ""
+
+msgid "Send email"
+msgstr ""
+
+msgid "Send now"
+msgstr ""
+
+msgid "Send review requests and notifications through your own authenticated mail server."
+msgstr ""
+
+msgid "Send test email"
 msgstr ""
 
 msgid "Send test mail"
 msgstr ""
 
+msgid "Sender address shown to recipients"
+msgstr ""
+
+msgid "Sender identity"
+msgstr ""
+
 msgid "Sending date"
 msgstr ""
 
-msgid "Sending Status"
+msgid "Sending status"
 msgstr ""
 
 msgid "Sent"
 msgstr ""
 
-msgid "Settings"
+msgid "Sent right after a customer submits a review."
 msgstr ""
 
-msgid "Shop Icon"
+msgid "Server configuration"
 msgstr ""
 
-msgid "Shop Now"
+msgid "Settings by post type"
 msgstr ""
 
-msgid "Shortcode:"
+msgid "Setup guide"
+msgstr ""
+
+msgid "Shop icon"
+msgstr ""
+
+msgid "Shop logo"
+msgstr ""
+
+msgid "Shop logo for email header"
+msgstr ""
+
+msgid "Shop now"
+msgstr ""
+
+msgid "Shortcode"
+msgstr ""
+
+msgid "Shortcode API cache"
+msgstr ""
+
+msgid "Shortcode cache"
 msgstr ""
 
 msgid "Show \"Verified owner\" label on customer reviews"
@@ -841,21 +4666,58 @@ msgstr ""
 msgid "Show badge on review section"
 msgstr ""
 
-msgid ""
-"Show or hide the reviewer's name alongside their review. This helps build "
-"trust and authenticity for your product reviews."
+msgid "Show or hide the reviewer's name alongside their review. This helps build trust and authenticity for your product reviews."
+msgstr ""
+
+msgid "Show shop logo in emails"
 msgstr ""
 
 msgid "Showing"
 msgstr ""
 
-msgid "Single Code for All"
+msgid "Showing the first"
+msgstr ""
+
+msgid "Shown as your store avatar next to owner replies on the storefront."
+msgstr ""
+
+msgid "Single code for all"
+msgstr ""
+
+msgid "Site key"
+msgstr ""
+
+msgid "SMTP"
+msgstr ""
+
+msgid "SMTP could not be verified"
+msgstr ""
+
+msgid "SMTP guide"
+msgstr ""
+
+msgid "SMTP host"
+msgstr ""
+
+msgid "SMTP port"
+msgstr ""
+
+msgid "SMTP settings saved"
+msgstr ""
+
+msgid "SMTP verification failed. Check the settings below."
+msgstr ""
+
+msgid "SMTP verified"
+msgstr ""
+
+msgid "SMTP verified."
+msgstr ""
+
+msgid "Something went wrong"
 msgstr ""
 
 msgid "Sort by"
-msgstr ""
-
-msgid "Sort options"
 msgstr ""
 
 msgid "Spam"
@@ -867,7 +4729,10 @@ msgstr ""
 msgid "Star & above"
 msgstr ""
 
-msgid "Star Color"
+msgid "Star color"
+msgstr ""
+
+msgid "Started"
 msgstr ""
 
 msgid "Status"
@@ -876,32 +4741,103 @@ msgstr ""
 msgid "Stuck with something? Get help from live chat or support ticket."
 msgstr ""
 
+msgid "Style"
+msgstr ""
+
 msgid "Submit review"
 msgstr ""
 
 msgid "Submitted at"
 msgstr ""
 
-msgid ""
-"The review request email will include this discount message. Make sure the "
-"discount is enabled."
+msgid "Success"
 msgstr ""
 
-msgid ""
-"This additional message will included in the review reminder emails to "
-"motivate the customer for leaving reviews."
+msgid "Sync and showcase verified Google reviews on your store."
 msgstr ""
 
-msgid ""
-"This is the first mail you send to ask a customer for a review. You can set "
-"it to send after a certain number of days from purchase, depending on the "
-"order status."
+msgid "Sync history cleared."
 msgstr ""
 
-msgid ""
-"This is the first mail you send to ask a customer for a review. You can set "
-"it to send after a certain number of days from purchase, depending on the "
-"order status. Change email content"
+msgid "Sync now"
+msgstr ""
+
+msgid "Sync pending"
+msgstr ""
+
+msgid "Sync scheduled. It runs in the background; this list updates as it progresses."
+msgstr ""
+
+msgid "Syncing data to ReviewX Cloud"
+msgstr ""
+
+msgid "Test email sent."
+msgstr ""
+
+msgid "Thank you email"
+msgstr ""
+
+msgid "The export could not be generated. Please try again."
+msgstr ""
+
+msgid "The extra duplicate reviews are permanently deleted from WordPress and ReviewX Cloud. The oldest review in each group is preserved."
+msgstr ""
+
+msgid "The first email asking a customer for a review."
+msgstr ""
+
+msgid "The last 20 runs, newest first. Open a run to see why records were skipped."
+msgstr ""
+
+msgid "The latest scan did not find any duplicate groups."
+msgstr ""
+
+msgid "The preview could not be loaded."
+msgstr ""
+
+msgid "The request failed. Try again."
+msgstr ""
+
+msgid "the review by"
+msgstr ""
+
+msgid "The review request email will include this discount message. Make sure the discount is enabled."
+msgstr ""
+
+msgid "Theme not detected? Add its dark mode marker"
+msgstr ""
+
+msgid "They are deleted from ReviewX Cloud and stop counting in the product rating. WordPress is checked again first, so a review that is back in WordPress is kept."
+msgstr ""
+
+msgid "This additional message will included in the review reminder emails to motivate the customer for leaving reviews."
+msgstr ""
+
+msgid "This is the first mail you send to ask a customer for a review. You can set it to send after a certain number of days from purchase, depending on the order status."
+msgstr ""
+
+msgid "This is the first mail you send to ask a customer for a review. You can set it to send after a certain number of days from purchase, depending on the order status. Change email content"
+msgstr ""
+
+msgid "This month"
+msgstr ""
+
+msgid "This post type follows the default widget settings. Switch off to customise it."
+msgstr ""
+
+msgid "This post type has its own widget settings. Use Default to go back to inheriting."
+msgstr ""
+
+msgid "This usually takes a few minutes. You can keep this tab open."
+msgstr ""
+
+msgid "This week"
+msgstr ""
+
+msgid "This year"
+msgstr ""
+
+msgid "Tip: on your store, the reviews block shows what decided its mode in its data-rvx-mode-reason attribute."
 msgstr ""
 
 msgid "to"
@@ -910,19 +4846,31 @@ msgstr ""
 msgid "Total"
 msgstr ""
 
-msgid "Total Clicked"
+msgid "Total clicked"
 msgstr ""
 
-msgid "Total Request Sent"
+msgid "Total requests sent"
 msgstr ""
 
-msgid "Total Reviews Collected"
+msgid "Total reviews collected"
 msgstr ""
 
 msgid "Trash"
 msgstr ""
 
 msgid "Twitter"
+msgstr ""
+
+msgid "Type a name"
+msgstr ""
+
+msgid "Unapprove"
+msgstr ""
+
+msgid "Unlimited"
+msgstr ""
+
+msgid "Unlimited delivery"
 msgstr ""
 
 msgid "Unpublished"
@@ -934,27 +4882,34 @@ msgstr ""
 msgid "Unsubscribed"
 msgstr ""
 
+msgid "Until then every post type uses the default widget settings."
+msgstr ""
+
 msgid "Unverified"
 msgstr ""
 
-msgid "Update Banner"
+msgid "Update banner"
 msgstr ""
 
-msgid "Upgrade"
+msgid "Update ReviewX Cloud to switch product reviews off"
 msgstr ""
 
-msgid ""
-"Upload a JPG, PNG, or GIF image that's up to 1200px wide and less than 5MB "
-"in size."
+msgid "Upgrade plan"
 msgstr ""
 
-msgid "Upload Banner"
+msgid "Upload a JPG, PNG, or GIF image that's up to 1200px wide and less than 5MB in size."
 msgstr ""
 
-msgid "Upload Icon"
+msgid "Upload banner"
 msgstr ""
 
-msgid "Upload Photo / Video"
+msgid "Upload icon"
+msgstr ""
+
+msgid "Upload logo"
+msgstr ""
+
+msgid "Upload photo / video"
 msgstr ""
 
 msgid "Upload the CSV file below"
@@ -966,13 +4921,25 @@ msgstr ""
 msgid "Usage limit per user"
 msgstr ""
 
-msgid "Usage Limits"
+msgid "Usage limits"
 msgstr ""
 
-msgid "Usage Restriction"
+msgid "Usage restriction"
 msgstr ""
 
-msgid "User Name"
+msgid "Use default"
+msgstr ""
+
+msgid "Use this if new or updated reviews are not showing in the admin dashboard or review totals."
+msgstr ""
+
+msgid "User name"
+msgstr ""
+
+msgid "Username"
+msgstr ""
+
+msgid "Uses the content currently in the editor, including unsaved changes."
 msgstr ""
 
 msgid "Verified"
@@ -984,7 +4951,10 @@ msgstr ""
 msgid "View details"
 msgstr ""
 
-msgid "Was this helpful"
+msgid "View on Google Maps"
+msgstr ""
+
+msgid "View pending reviews"
 msgstr ""
 
 msgid "We are really grateful for your valuable feedback!"
@@ -993,28 +4963,31 @@ msgstr ""
 msgid "Week"
 msgstr ""
 
-msgid "When to notify?"
+msgid "When to notify"
 msgstr ""
 
 msgid "Who can send reviews on your shop?"
 msgstr ""
 
-msgid "Widget Settings"
+msgid "Why records were skipped"
 msgstr ""
 
-msgid "With Attachment"
+msgid "Widget settings"
 msgstr ""
 
-msgid "Without Attachment"
+msgid "With attachment"
+msgstr ""
+
+msgid "Without attachment"
+msgstr ""
+
+msgid "WP-Cron did not run a scheduled sync"
 msgstr ""
 
 msgid "Write a review"
 msgstr ""
 
-msgid "Write Review Title"
-msgstr ""
-
-msgid "Write your description here"
+msgid "Write review title"
 msgstr ""
 
 msgid "Write your reply here"
@@ -1035,1808 +5008,17 @@ msgstr ""
 msgid "You will get"
 msgstr ""
 
-msgid ""
-"Your customers can sent there review on your product based on multiple "
-"criteria"
+msgid "you@example.com"
 msgstr ""
 
-msgid "Full name"
+msgid "Your customers can sent there review on your product based on multiple criteria"
 msgstr ""
 
-msgid "Email address"
+msgid "Your Place ID or Google Maps business URL."
 msgstr ""
 
-#. Plugin Name of the plugin
-#: reviewx.php
-msgid "ReviewX – Multi-Criteria Rating & Reviews"
+msgid "Your private Google reCAPTCHA secret key."
 msgstr ""
 
-#. Plugin URI of the plugin
-#. Author URI of the plugin
-#: reviewx.php
-msgid "https://reviewx.io"
-msgstr ""
-
-#. Description of the plugin
-#: reviewx.php
-msgid ""
-"Advanced Multi-Criteria Rating & Reviews for WooCommerce. Turn customer "
-"reviews into sales by leveraging reviews with multiple criteria, reminder "
-"emails, Google reviews, review schemas, and incentives like discounts."
-msgstr ""
-
-#. Author of the plugin
-#: reviewx.php app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:42
-#: bootstrap/menu.php:11 bootstrap/menu.php:35
-msgid "ReviewX"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:267
-#: app/Elementor/Elements/Data_Tabs.php:619
-#: app/Elementor/Elements/Review_Widget.php:620
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:424
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:425
-msgid "Avatar Fallback Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:276
-msgid "Avatar Fallback BG Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:285
-#: app/Elementor/Elements/Data_Tabs.php:645
-#: app/Elementor/Elements/Review_Widget.php:645
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:435
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:436
-msgid "Name Text Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:294
-#: app/Elementor/Elements/Data_Tabs.php:632
-#: app/Elementor/Elements/Review_Widget.php:633
-msgid "Review Card Background Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:303
-#: app/Elementor/Elements/Data_Tabs.php:658
-#: app/Elementor/Elements/Review_Widget.php:658
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:446
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:447
-msgid "Rating Star Active Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:312
-#: app/Elementor/Elements/Data_Tabs.php:676
-#: app/Elementor/Elements/Review_Widget.php:676
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:457
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:458
-msgid "Rating Star Inactive Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:321
-#: app/Elementor/Elements/Cpt_Widget.php:315
-#: app/Elementor/Elements/Data_Tabs.php:703
-#: app/Elementor/Elements/Review_Widget.php:703
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:468
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:469
-msgid "Review Title Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:330
-#: app/Elementor/Elements/Data_Tabs.php:725
-#: app/Elementor/Elements/Review_Widget.php:725
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:523
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:524
-msgid "Review Description Text Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:339
-#: app/Elementor/Elements/Data_Tabs.php:746
-#: app/Elementor/Elements/Review_Widget.php:746
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:479
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:480
-msgid "Review Date Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:348
-#: app/Elementor/Elements/Data_Tabs.php:767
-#: app/Elementor/Elements/Review_Widget.php:767
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:490
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:491
-msgid "Was This Helpful Text Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:357
-#: app/Elementor/Elements/Data_Tabs.php:779
-#: app/Elementor/Elements/Review_Widget.php:779
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:501
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:502
-msgid "Review Like Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:366
-#: app/Elementor/Elements/Data_Tabs.php:791
-#: app/Elementor/Elements/Review_Widget.php:835
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:512
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:513
-msgid "Review Dislike"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:375
-#: app/Elementor/Elements/Data_Tabs.php:803
-#: app/Elementor/Elements/Review_Widget.php:791
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:917
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:919
-msgid "Load More Background Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:384
-#: app/Elementor/Elements/Data_Tabs.php:814
-#: app/Elementor/Elements/Review_Widget.php:802
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:928
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:930
-msgid "Load More Text Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:393
-#: app/Elementor/Elements/Data_Tabs.php:825
-#: app/Elementor/Elements/Review_Widget.php:813
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:939
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:941
-msgid "Load More Hover Background Color"
-msgstr ""
-
-#: app/Builder/Support/OxygenBuilder.php:402
-#: app/Elementor/Elements/Data_Tabs.php:836
-#: app/Elementor/Elements/Review_Widget.php:824
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:950
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:952
-msgid "Load More Text Hover Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:38
-msgid "ReviewX CPT Review"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:91
-#: app/Elementor/Elements/Data_Tabs.php:94
-#: app/Elementor/Elements/Review_Widget.php:93
-msgid "Line"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:93
-#: app/Elementor/Elements/Data_Tabs.php:96
-#: app/Elementor/Elements/Review_Widget.php:95
-msgid "Solid"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:94
-#: app/Elementor/Elements/Data_Tabs.php:97
-#: app/Elementor/Elements/Review_Widget.php:96
-msgid "Double"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:95
-#: app/Elementor/Elements/Data_Tabs.php:98
-#: app/Elementor/Elements/Review_Widget.php:97
-msgid "Dotted"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:96
-#: app/Elementor/Elements/Data_Tabs.php:99
-#: app/Elementor/Elements/Review_Widget.php:98
-msgid "Dashed"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:151
-msgid "Graph of Review Criteria"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:160
-msgid "Rating Out Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:171
-msgid "Rating Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:182
-msgid "Badge Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:193
-msgid "Badge Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:204
-#: app/Elementor/Elements/Data_Tabs.php:477
-#: app/Elementor/Elements/Review_Widget.php:478
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:286
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:287
-msgid "Summary Star Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:215
-msgid "Summary Criteria Star Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:226
-msgid "Aggregation Multicriteria Bar"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:237
-msgid "Progressbar Active Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:248
-msgid "Total Reviews Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:259
-msgid "Total Criteria Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:276
-msgid "Review Item"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:286
-#: app/Elementor/Elements/Data_Tabs.php:571
-#: app/Elementor/Elements/Review_Widget.php:572
-msgid "Reviewer Information"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:294
-msgid "Reviewer Name Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:307
-#: app/Elementor/Elements/Data_Tabs.php:695
-#: app/Elementor/Elements/Review_Widget.php:695
-msgid "Main Content"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:328
-msgid "Review Title Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:336
-msgid "Review Comments Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:349
-msgid "Review Comments Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:362
-msgid "Meta Information"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:369
-msgid "Write Review"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:380
-msgid "Write Review Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:391
-msgid "Reviewed Date Icon Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:404
-msgid "Reviewed Date Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:422
-msgid "Review Item Like"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:433
-msgid "Review Item Disike"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:444
-msgid "User Name Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:455
-msgid "User Name Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:472
-#: app/Elementor/Elements/Data_Tabs.php:1092
-#: app/Elementor/Elements/Review_Widget.php:1092
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:79
-#: app/Oxygen/elements/rvx-product-tabs.php:252
-#: app/Oxygen/elements/rvx-woo-reviews.php:52
-#: app/RvxDivi/includes/modules/RvxTabs/DiviDesignTrait.php:22
-msgid "Review Form"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:481
-#: app/Elementor/Elements/Data_Tabs.php:1274
-#: app/Elementor/Elements/Review_Widget.php:1274
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:548
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:549
-msgid "Form Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:492
-msgid "Criteria star color active"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:503
-#: app/Elementor/Elements/Cpt_Widget.php:514
-#: app/Elementor/Elements/Cpt_Widget.php:525
-msgid "Criteria star color inactive"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:536
-msgid "Placeholder text color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:548
-#: app/Elementor/Elements/Cpt_Widget.php:575
-msgid "Product image radius"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:564
-msgid "Hide product image"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:587
-#: app/Elementor/Elements/Data_Tabs.php:1340
-#: app/Elementor/Elements/Review_Widget.php:1340
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:629
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:630
-msgid "Product Title Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:605
-msgid "Criteria Title Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:617
-msgid "Review Input Title Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:636
-msgid "Review Description Title"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:647
-msgid "Review Attachment Title"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:658
-msgid "Review Recommended Title"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:677
-#: app/Elementor/Elements/Data_Tabs.php:1504
-#: app/Elementor/Elements/Review_Widget.php:1504
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:750
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:751
-msgid "Submit Button Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:691
-msgid "Submit Button Text Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:700
-#: app/Elementor/Elements/Data_Tabs.php:1491
-#: app/Elementor/Elements/Review_Widget.php:1491
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:739
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:740
-msgid "Submit Button Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:713
-#: app/Elementor/Elements/Data_Tabs.php:1530
-#: app/Elementor/Elements/Review_Widget.php:1530
-msgid "Submit Button Border Radius"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:725
-msgid "Anonymous Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:742
-msgid "Front size"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:750
-#: app/Elementor/Elements/Data_Tabs.php:1556
-#: app/Elementor/Elements/Review_Widget.php:1557
-msgid "Review Criteria Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:758
-#: app/Elementor/Elements/Data_Tabs.php:1564
-#: app/Elementor/Elements/Review_Widget.php:1565
-#: app/Oxygen/elements/rvx-product-tabs.php:468
-#: app/Oxygen/elements/rvx-woo-reviews.php:128
-msgid "Criteria Label Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:766
-#: app/Elementor/Elements/Data_Tabs.php:1572
-#: app/Elementor/Elements/Review_Widget.php:1573
-#: app/Oxygen/elements/rvx-product-tabs.php:473
-#: app/Oxygen/elements/rvx-woo-reviews.php:133
-msgid "Criteria Value Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:775
-#: app/Elementor/Elements/Data_Tabs.php:1581
-#: app/Elementor/Elements/Review_Widget.php:1582
-msgid "Title lable"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:784
-#: app/Elementor/Elements/Data_Tabs.php:1590
-#: app/Elementor/Elements/Review_Widget.php:1591
-#: app/Oxygen/elements/rvx-product-tabs.php:483
-#: app/Oxygen/elements/rvx-woo-reviews.php:143
-msgid "Title Value"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:793
-#: app/Elementor/Elements/Data_Tabs.php:1599
-#: app/Elementor/Elements/Review_Widget.php:1600
-#: app/Oxygen/elements/rvx-product-tabs.php:488
-#: app/Oxygen/elements/rvx-woo-reviews.php:148
-msgid "Description label"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:802
-#: app/Elementor/Elements/Data_Tabs.php:1608
-#: app/Elementor/Elements/Review_Widget.php:1609
-#: app/Oxygen/elements/rvx-product-tabs.php:493
-#: app/Oxygen/elements/rvx-woo-reviews.php:153
-msgid "Description Value"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:818
-#: app/Elementor/Elements/Data_Tabs.php:1624
-#: app/Elementor/Elements/Review_Widget.php:1625
-#: app/Oxygen/elements/rvx-product-tabs.php:503
-#: app/Oxygen/elements/rvx-woo-reviews.php:173
-msgid "Recommended"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:839
-#: app/Elementor/Elements/Data_Tabs.php:859
-#: app/Elementor/Elements/Review_Widget.php:859
-#: app/Oxygen/elements/rvx-product-tabs.php:251
-#: app/Oxygen/elements/rvx-woo-reviews.php:51
-#: app/RvxDivi/includes/modules/RvxTabs/DiviDesignTrait.php:30
-msgid "Filter Options"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:846
-#: app/Elementor/Elements/Data_Tabs.php:889
-#: app/Elementor/Elements/Review_Widget.php:889
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:785
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:787
-msgid "Filter Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:857
-#: app/Elementor/Elements/Data_Tabs.php:900
-#: app/Elementor/Elements/Review_Widget.php:900
-msgid "Filter Button Background color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:869
-msgid "Filter Button Font Size"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:884
-msgid "Filter By Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:896
-msgid "Filter By Font Size"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:911
-msgid "Dropdown Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:922
-msgid "Reset Filters Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:933
-msgid "Filter Button Background"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:944
-msgid "Button Border Radius"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:955
-msgid "Filter Dropdown Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:966
-msgid "Short By Dropdown Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:977
-msgid "Short By Dropdown BG Color"
-msgstr ""
-
-#: app/Elementor/Elements/Cpt_Widget.php:1002
-msgid ""
-"This widget only works for the post page. In order to achieve, follow the "
-"steps: this  Dashboard >  Template  > Theme Builder > Add New > Choose "
-"Template Type 'Single Post' > Create Template"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:40
-msgid "ReviewX Product Data Tabs"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:143
-#: app/Elementor/Elements/Review_Widget.php:144
-#: app/Oxygen/elements/rvx-product-tabs.php:56
-msgid "Tabs"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:152
-#: app/Elementor/Elements/Review_Widget.php:153
-msgid ""
-"The style of this widget is often affected by your theme and plugins. If you "
-"experience any such issue, try to switch to a basic theme and deactivate "
-"related plugins."
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:162
-#: app/Elementor/Elements/Review_Widget.php:163
-msgid "Normal"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:169
-#: app/Elementor/Elements/Data_Tabs.php:213
-#: app/Elementor/Elements/Data_Tabs.php:291
-#: app/Elementor/Elements/Data_Tabs.php:320
-#: app/Elementor/Elements/Review_Widget.php:170
-#: app/Elementor/Elements/Review_Widget.php:214
-#: app/Elementor/Elements/Review_Widget.php:292
-#: app/Elementor/Elements/Review_Widget.php:321
-msgid "Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:180
-#: app/Elementor/Elements/Data_Tabs.php:224
-#: app/Elementor/Elements/Review_Widget.php:181
-#: app/Elementor/Elements/Review_Widget.php:225
-msgid "Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:192
-#: app/Elementor/Elements/Data_Tabs.php:237
-#: app/Elementor/Elements/Review_Widget.php:193
-#: app/Elementor/Elements/Review_Widget.php:238
-msgid "Border Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:206
-#: app/Elementor/Elements/Review_Widget.php:207
-msgid "Active"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:262
-#: app/Elementor/Elements/Data_Tabs.php:303
-#: app/Elementor/Elements/Data_Tabs.php:332
-#: app/Elementor/Elements/Review_Widget.php:263
-#: app/Elementor/Elements/Review_Widget.php:304
-#: app/Elementor/Elements/Review_Widget.php:333
-msgid "Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:270
-#: app/Elementor/Elements/Data_Tabs.php:358
-#: app/Elementor/Elements/Review_Widget.php:271
-#: app/Elementor/Elements/Review_Widget.php:359
-msgid "Border Radius"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:283
-#: app/Elementor/Elements/Review_Widget.php:284
-msgid "Panel"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:312
-#: app/Elementor/Elements/Review_Widget.php:313
-msgid "Heading"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:347
-#: app/Elementor/Elements/Review_Widget.php:348
-msgid "Border Width"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:389
-#: app/Elementor/Elements/Review_Widget.php:390
-#: app/Oxygen/elements/rvx-product-tabs.php:248
-#: app/Oxygen/elements/rvx-woo-reviews.php:48
-#: app/RvxDivi/includes/modules/RvxTabs/DiviDesignTrait.php:14
-msgid "Review Summary"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:398
-#: app/Elementor/Elements/Review_Widget.php:399
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:209
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:210
-msgid "Average Rating Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:409
-#: app/Elementor/Elements/Review_Widget.php:410
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:220
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:221
-msgid "Max Rating Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:420
-#: app/Elementor/Elements/Review_Widget.php:421
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:231
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:232
-msgid "Badge Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:431
-#: app/Elementor/Elements/Review_Widget.php:432
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:242
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:243
-msgid "Badge Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:442
-#: app/Elementor/Elements/Review_Widget.php:443
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:253
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:254
-msgid "Average Rating Star Active Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:454
-#: app/Elementor/Elements/Review_Widget.php:455
-msgid "Average Rating Star inactive Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:466
-#: app/Elementor/Elements/Review_Widget.php:467
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:275
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:276
-msgid "Total Review Count Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:488
-#: app/Elementor/Elements/Review_Widget.php:489
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:297
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:298
-msgid "Summary Progress Bar Active Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:499
-#: app/Elementor/Elements/Review_Widget.php:500
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:308
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:309
-msgid "Summary Progress Bar Inactive Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:510
-#: app/Elementor/Elements/Review_Widget.php:511
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:319
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:320
-msgid "Multi Criteria Title Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:521
-#: app/Elementor/Elements/Review_Widget.php:522
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:330
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:331
-msgid "Multi Criteria Progress Bar Active Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:532
-#: app/Elementor/Elements/Review_Widget.php:533
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:341
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:342
-msgid "Multi Criteria Progress Bar Inactive Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:543
-#: app/Elementor/Elements/Review_Widget.php:544
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:352
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:353
-msgid "Multi Criteria Star Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:561
-#: app/Elementor/Elements/Review_Widget.php:562
-#: app/Oxygen/elements/rvx-product-tabs.php:250
-#: app/Oxygen/elements/rvx-woo-reviews.php:50
-#: app/RvxDivi/includes/modules/RvxTabs/DiviDesignTrait.php:18
-msgid "Review Card"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:579
-#: app/Elementor/Elements/Review_Widget.php:580
-msgid "Avatar Size"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:600
-#: app/Elementor/Elements/Review_Widget.php:601
-msgid "Avatar Fallback Typography"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:867
-#: app/Elementor/Elements/Review_Widget.php:867
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:763
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:765
-msgid "Write Review Action Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:878
-#: app/Elementor/Elements/Review_Widget.php:878
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:774
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:776
-msgid "Write Review Action Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:927
-#: app/Elementor/Elements/Review_Widget.php:927
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:807
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:809
-msgid "Filter Dropdown Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:941
-#: app/Elementor/Elements/Review_Widget.php:941
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:818
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:820
-msgid "Dropdown Filter By Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:952
-#: app/Elementor/Elements/Review_Widget.php:952
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:829
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:831
-msgid "Dropdown Filter Options Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:972
-#: app/Elementor/Elements/Review_Widget.php:972
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:840
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:842
-msgid "Dropdown Filter Option Icon Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1003
-#: app/Elementor/Elements/Review_Widget.php:1003
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:851
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:853
-msgid "Filter Reset Button Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1014
-#: app/Elementor/Elements/Review_Widget.php:1014
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:862
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:864
-msgid "Filter Reset Button Background"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1025
-#: app/Elementor/Elements/Review_Widget.php:1025
-msgid "Filter Reset Button Border Radius"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1037
-#: app/Elementor/Elements/Review_Widget.php:1037
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:873
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:875
-msgid "Sort By Button Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1049
-#: app/Elementor/Elements/Review_Widget.php:1049
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:884
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:886
-msgid "Sort By Button Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1061
-#: app/Elementor/Elements/Review_Widget.php:1061
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:895
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:897
-msgid "Sort By Dropdown Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1073
-#: app/Elementor/Elements/Review_Widget.php:1073
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:906
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:908
-msgid "Sort By Dropdown Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1100
-#: app/Elementor/Elements/Review_Widget.php:1100
-#: app/Handlers/CommentBoxHandle.php:222
-#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:94
-msgid "Write a Review"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1113
-#: app/Elementor/Elements/Review_Widget.php:1113
-msgid "Rating (Text)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1126
-#: app/Elementor/Elements/Review_Widget.php:1126
-msgid "Review Title (Text)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1138
-#: app/Elementor/Elements/Review_Widget.php:1138
-msgid "Review Title (Placeholder)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1151
-#: app/Elementor/Elements/Review_Widget.php:1151
-msgid "Description (Text)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1163
-#: app/Elementor/Elements/Review_Widget.php:1163
-msgid "Description (Placeholder)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1176
-#: app/Elementor/Elements/Review_Widget.php:1176
-msgid "Full Name (Text)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1188
-#: app/Elementor/Elements/Review_Widget.php:1188
-msgid "Full Name (Placeholder)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1201
-#: app/Elementor/Elements/Review_Widget.php:1201
-msgid "Email Address (Text)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1213
-#: app/Elementor/Elements/Review_Widget.php:1213
-msgid "Email Address (Placeholder)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1226
-#: app/Elementor/Elements/Review_Widget.php:1226
-msgid "Attachment (Text)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1238
-msgid "Upload Photo / Video (Placeholder)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1250
-#: app/Elementor/Elements/Review_Widget.php:1250
-msgid "Mark as Anonymous (Text)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1262
-#: app/Elementor/Elements/Review_Widget.php:1262
-msgid "Recommended? (Text)"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1286
-#: app/Elementor/Elements/Review_Widget.php:1286
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:607
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:608
-msgid "Form Title Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1297
-#: app/Elementor/Elements/Review_Widget.php:1297
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:618
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:619
-msgid "Form Border Line Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1309
-#: app/Elementor/Elements/Review_Widget.php:1309
-msgid "Product Image Size"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1352
-#: app/Elementor/Elements/Review_Widget.php:1352
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:640
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:641
-msgid "Rating Active Star Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1363
-#: app/Elementor/Elements/Review_Widget.php:1363
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:651
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:652
-msgid "Rating Inactive Star Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1376
-#: app/Elementor/Elements/Review_Widget.php:1375
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:662
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:663
-msgid "Multi Criteria Active Star Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1387
-#: app/Elementor/Elements/Review_Widget.php:1386
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:673
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:674
-msgid "Multi Criteria Inactive Star Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1398
-#: app/Elementor/Elements/Review_Widget.php:1397
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:684
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:685
-msgid "Review Form Label Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1428
-#: app/Elementor/Elements/Review_Widget.php:1427
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:695
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:696
-msgid "Review Form Input Placeholder Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1441
-#: app/Elementor/Elements/Review_Widget.php:1440
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:706
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:707
-msgid "Review Form Input Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1455
-#: app/Elementor/Elements/Review_Widget.php:1455
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:717
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:718
-msgid "Review Attachment Icon Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1467
-#: app/Elementor/Elements/Review_Widget.php:1467
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:728
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:729
-msgid "Review Attachment Text Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1479
-#: app/Elementor/Elements/Review_Widget.php:1479
-msgid "Review Attachment Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1517
-#: app/Elementor/Elements/Review_Widget.php:1517
-msgid "Submit Button Hover Background Color"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1548
-#: app/Elementor/Elements/Review_Widget.php:1549
-msgid "Font size"
-msgstr ""
-
-#: app/Elementor/Elements/Data_Tabs.php:1686
-#: app/Elementor/Elements/Review_Widget.php:1687
-msgid ""
-"This widget only works for the product page. In order to achieve, follow the "
-"steps: this  Dashboard >  Template  > Theme Builder > Add New > Choose "
-"Template Type 'Single Product' > Create Template"
-msgstr ""
-
-#: app/Elementor/Elements/Review_Widget.php:39
-msgid "ReviewX Woo Review"
-msgstr ""
-
-#: app/Elementor/Elements/Review_Widget.php:1238
-msgid "Upload Photo / video (Placeholder)"
-msgstr ""
-
-#: app/Elementor/Traits/Addons.php:25
-msgid "ReviewX Addons"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:43
-msgid "Customize ReviewX Settings"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:58
-msgid "Reviews Overview"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:65
-msgid "Filter Buttons"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:72
-msgid "Review Items"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:112
-msgid "Rating out of: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:124
-msgid "Rating out of: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:142
-msgid "Rating out of Total: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:153
-msgid "Rating out of Total: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:171
-msgid "Rating Badge: [Background Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:182
-msgid "Rating Badge: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:194
-msgid "Total Reviews Count: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:205
-msgid "Total Reviews Count: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:224
-msgid "Rating Overview Chart: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:235
-msgid "Rating Overview Chart: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:254
-msgid "Product Recommendation: [Background Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:265
-msgid "Product Recommendation: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:276
-msgid "Product Recommendation: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:293
-msgid "Product Recommendation Text: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:304
-msgid "Product Recommendation Text: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:323
-msgid "Review Criteria Text: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:334
-msgid "Review Criteria Text: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:358
-msgid "Filter Button: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:370
-msgid "Filter Button: [Background Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:382
-msgid "Filter Button: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:394
-msgid "Filter Button: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:412
-msgid "Filter by: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:424
-msgid "Filter by: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:442
-msgid "Filter Dropdown Menu: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:453
-msgid "Filter Dropdown Menu: [Background Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:464
-msgid "Filter Dropdown Menu: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:475
-msgid "Filter Dropdown Menu: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:492
-msgid "Filter Dropdown Menu: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:510
-msgid "Reset filters button: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:522
-msgid "Reset filters button: [Background Color]]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:534
-msgid "Reset filters button: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:546
-msgid "Reset filters button: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:564
-msgid "Apply filters button: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:576
-msgid "Apply filters button: [Background Color]]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:588
-msgid "Apply filters button: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:600
-msgid "Apply filters button: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:619
-msgid "Sort Button: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:631
-msgid "Sort Button: [Background Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:642
-msgid "Sort Button: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:654
-msgid "Sort Button: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:673
-msgid "Sort Dropdown Menu: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:684
-msgid "Sort Dropdown Menu: [Background Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:695
-msgid "Sort Dropdown Menu: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:706
-msgid "Sort Dropdown Menu: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:725
-msgid "Sort Dropdown Menu: [Font Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:769
-msgid "Write a Review Button: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:781
-msgid "Write a Review Button: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:804
-msgid "Review Items: Card - [Background Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:816
-msgid "Review Card: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:827
-msgid "Review Card: [Padding]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:844
-msgid "Review Card: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:862
-msgid "Reviewer Name: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:873
-msgid "Reviewer Name: [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:891
-msgid "Review Title: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:902
-msgid "Review Title: [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:920
-msgid "Review Date: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:931
-msgid "Review Date: [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:949
-msgid "Review Description: [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:960
-msgid "Review Description: [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:983
-msgid "Form: Background Color"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:995
-msgid "Form: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1007
-msgid "Form: Border Radius"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1025
-msgid "Form: Title [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1036
-msgid "Form: Title [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1054
-msgid "Form: Product Name [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1065
-msgid "Form: Product Name [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1083
-msgid "Form: Criteria Title [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1094
-msgid "Form: Criteria Title [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1112
-msgid "Form: Review Title [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1123
-msgid "Form: Review Title [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1141
-msgid "Form: Description [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1152
-msgid "Form: Description [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1170
-msgid "Form: Full Name [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1181
-msgid "Form: Full Name [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1199
-msgid "Form: Email Address [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1210
-msgid "Form: Email Address [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1228
-msgid "Form: Attachment [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1239
-msgid "Form: Attachment [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1257
-msgid "Form: Mark as Anonymous [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1268
-msgid "Form: Mark as Anonymous [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1286
-msgid "Form: Recommended? [Text Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1297
-msgid "Form: Recommended? [Text Size]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1342
-msgid "Submit Review Button: [Border Color]"
-msgstr ""
-
-#: app/Handlers/Customize/WidgetCustomizeOptionsHandler.php:1354
-msgid "Submit Review Button: [Border Radius]"
-msgstr ""
-
-#: app/Handlers/WcTemplates/WcSendEmailPermissionHandler.php:14
-msgid "I want to subscribe email"
-msgstr ""
-
-#: app/Handlers/WoocommerceSettingsSaveHandler.php:26
-msgid "An error occurred: "
-msgstr ""
-
-#: app/Oxygen/elements/rvx-criteria-graph.class.php:102
-msgid "ReviewX Criteria Graph"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-criteria-graph.class.php:109
-#: app/Oxygen/elements/rvx-review-list.class.php:112
-#: app/Oxygen/elements/rvx-stats.class.php:146
-#: app/Oxygen/elements/rvx-summary.class.php:111
-msgid "Product Id"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:61
-msgid "Review Section Title"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:67
-msgid "Review Section Title Color"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:74
-msgid "Review Section Titles Font Size"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:91
-msgid "Tabs Layout"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:136
-msgid "Tab Background Color"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:142
-msgid "Tab Border Color"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:161
-msgid "Tab Spacing"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:182
-msgid "Active Tab"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:187
-msgid "Active Tab Text Color"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:192
-msgid "Active Tab Background Color"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:200
-msgid "Show Active Tab Arrow"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:222
-msgid "Active Tab Arrow Color"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:231
-msgid "Hovered Tab"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:236
-msgid "Hover Tab Text Color"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:241
-msgid "Hover Tab Background Color"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:433
-msgid "Button Border"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:466
-#: app/Oxygen/elements/rvx-woo-reviews.php:126
-msgid "Review Fonts"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-product-tabs.php:478
-#: app/Oxygen/elements/rvx-woo-reviews.php:138
-msgid "Title lable Typography"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-review-list.class.php:105
-msgid "ReviewX Review List"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-stats.class.php:139
-msgid "ReviewX Stats"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-summary.class.php:104
-msgid "ReviewX Summary"
-msgstr ""
-
-#: app/Oxygen/elements/rvx-woo-reviews.php:163
-msgid "Email"
-msgstr ""
-
-#: app/Rest/Controllers/ReviewController.php:340
-#: app/Rest/Controllers/ReviewController.php:349
-msgid "Review Highlight"
-msgstr ""
-
-#: app/RvxDivi/includes/loader.php:24
-msgid ""
-"Preview Unavailable. After saving the settings, please check the frontend to "
-"see the changes."
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:23
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:24
-msgid "ReviewX Woo Reviews"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:60
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:61
-msgid "Divi WooCommerce Modules"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:136
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:137 bootstrap/menu.php:16
-#: woocommerce/myaccount/orders.php:27
-msgid "Reviews"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:264
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:265
-msgid "Average Rating Star Inactive Color"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:366
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:367
-msgid "Avatar Size Height"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:382
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:383
-msgid "Avatar Size width"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:398
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:399
-msgid "Card Font Size"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:413
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:414
-msgid "Card Background Color"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:534
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:535
-msgid "Avatar Fallback Color"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:559
-msgid "Product Height"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:575
-msgid "Product Width"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:591
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:592
-msgid "Font Size"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxReviews/RvxReviews.php:796
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:798
-msgid "Filter Button Background Color"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxTabs/DiviDesignTrait.php:26
-msgid "Fonts"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxTabs/DiviDesignTrait.php:79
-msgid "Section Title Text Color"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:24
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:25
-msgid "ReviewX Woo Tabs"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:560
-msgid "Product Size Height"
-msgstr ""
-
-#: app/RvxDivi/includes/modules/RvxTabs/RvxTabs.php:576
-msgid "Product  Width"
-msgstr ""
-
-#: app/Services/GoogleReviewService.php:59
-#: app/Services/GoogleReviewService.php:66
-msgid "Recaptch Data Save Successfully"
-msgstr ""
-
-#: app/Services/GoogleReviewService.php:74
-msgid "Review Rich Schema Disable"
-msgstr ""
-
-#: app/Services/ReviewService.php:245
-msgid "Review Delete Fails"
-msgstr ""
-
-#: app/Services/ReviewService.php:311
-msgid "Verify Fail"
-msgstr ""
-
-#: app/Services/ReviewService.php:348
-msgid "Verify"
-msgstr ""
-
-#: app/Services/ReviewService.php:350
-msgid "Fail"
-msgstr ""
-
-#: app/Services/ReviewService.php:366
-msgid "Replies Fail"
-msgstr ""
-
-#: app/Services/ReviewService.php:420
-msgid "Update Fail"
-msgstr ""
-
-#: app/Services/ReviewService.php:443
-msgid "Delete Fail"
-msgstr ""
-
-#: bootstrap/menu.php:20
-msgid "Discount for Review"
-msgstr ""
-
-#: bootstrap/menu.php:22
-msgid "Google Review"
-msgstr ""
-
-#: bootstrap/menu.php:24
-msgid "Import / Export"
-msgstr ""
-
-#: bootstrap/menu.php:26
-msgid "Custom Post Reviews"
-msgstr ""
-
-#: bootstrap/menu.php:30
-msgid "Rollback to v1"
-msgstr ""
-
-#: woocommerce/myaccount/orders.php:24
-msgid "Image"
-msgstr ""
-
-#: woocommerce/myaccount/orders.php:88
-msgid "Product Image"
-msgstr ""
-
-#: woocommerce/myaccount/orders.php:92
-msgid "Details"
-msgstr ""
-
-#: woocommerce/myaccount/orders.php:110
-msgid "Add Review"
-msgstr ""
-
-#: resources/views/storefront/widget/Components/EmptyPlaceholder.twig:3
-msgid "There are no reviews yet."
-msgstr ""
-
-#: resources/views/storefront/widget/Components/EmptyPlaceholder.twig:5
-msgid "Be the first to review "
-msgstr ""
-
-#: resources/views/storefront/widget/Components/RecommendedBanner.twig:15
-msgid "Persons recommended this product"
-msgstr ""
-
-#: resources/views/storefront/widget/Components/UnVerifyUserPlaceholder.twig:3
-msgid ""
-"Only logged in customers who have purchased this product may leave a review"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Aggregations/index.twig:25
-msgid "grade"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/ReviewForm/index.twig:220
-msgid "Yes"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/ReviewForm/index.twig:224
-msgid "No"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/ReviewForm/index.twig:258
-msgid "Submit Review"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/ReviewForm/MediaUpload.twig:12
-msgid "backup"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/ReviewForm/MediaUpload.twig:20
-msgid "Upload Photo"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/ReviewForm/MediaUpload.twig:39
-msgid "delete"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:9
-msgid "filter_alt"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:11
-msgid "10"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:26
-msgid "star"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:41
-msgid "attach_file"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:59
-msgid "Apply"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:68
-msgid "swap_vert"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:68
-msgid "Sort By"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:31
-msgid "gallery_thumbnail"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:72
-#: resources/views/storefront/widget/Features/Reviews/ReviewerInfo.twig:35
-msgid "Anonymous"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:87
-#: resources/views/storefront/widget/Features/Reviews/ReviewerInfo.twig:41
-msgid "Shopper"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:93
-#: resources/views/storefront/widget/Features/Reviews/ReviewerInfo.twig:47
-msgid "check_circle"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:248
-#: resources/views/storefront/widget/Features/Reviews/OwnerReply.twig:4
-msgid "reply"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:251
-#: resources/views/storefront/widget/Features/Reviews/OwnerReply.twig:7
-msgid "Shop owner"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:252
-#: resources/views/storefront/widget/Features/Reviews/OwnerReply.twig:8
-msgid "replied"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:321
-#: resources/views/storefront/widget/Features/Reviews/ReviewHelpInfo.twig:85
-msgid "X (Twitter)"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:331
-#: resources/views/storefront/widget/Features/Reviews/ReviewHelpInfo.twig:95
-msgid "LinkedIn"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:339
-#: resources/views/storefront/widget/Features/Reviews/ReviewHelpInfo.twig:103
-msgid "Reddit"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:346
-#: resources/views/storefront/widget/Features/Reviews/ReviewHelpInfo.twig:110
-msgid "Copy Link"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:357
-msgid "close"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewSuccessModal.twig:40
-msgid "Thanks for your review!"
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewSuccessModal.twig:42
-msgid "Your feedback helps us improve our service."
-msgstr ""
-
-#: resources/views/storefront/widget/Features/Reviews/ReviewsLayout.twig:26
-msgid "Load More Reviews"
-msgstr ""
-
-msgid "4 Star & above"
-msgstr ""
-
-msgid "3 Star & above"
-msgstr ""
-
-msgid "2 Star & above"
-msgstr ""
-
-msgid "1 Star & above"
-msgstr ""
-
-msgid "Sort By"
+msgid "Your public Google reCAPTCHA site key."
 msgstr ""

@@ -3,9 +3,12 @@
 namespace ReviewX\Rest\Controllers;
 
 \defined("ABSPATH") || exit;
+use ReviewX\Cache\Freshness;
+use ReviewX\Cache\Store;
 use Exception;
 use Throwable;
 use ReviewX\Services\ReviewDuplicateService;
+use ReviewX\Services\ReviewOrphanService;
 use ReviewX\Services\ReviewService;
 use ReviewX\Services\SaasReviewApplyService;
 use ReviewX\Utilities\Helper;
@@ -14,6 +17,11 @@ use ReviewX\WPDrill\Contracts\InvokableContract;
 use ReviewX\WPDrill\Response;
 class ReviewController implements InvokableContract
 {
+    /**
+     * How long a copy of the cloud's review lists is served. Changes the plugin knows about clear
+     * it at once (Cache\Freshness); this is the net for the ones it can not see.
+     */
+    private const LIST_TTL = 900;
     protected ReviewService $reviewService;
     protected CacheServices $cacheServices;
     protected ReviewDuplicateService $reviewDuplicateService;
@@ -60,31 +68,33 @@ class ReviewController implements InvokableContract
     public function index($request)
     {
         $aggregation = \get_transient('rvx_admin_aggregation');
-        if (empty($request->get_params()) && $aggregation) {
-            $response = ['aggregations' => $aggregation['aggregations'], 'count' => $aggregation['count'], 'reviews' => $aggregation['reviews'], 'meta' => $aggregation['meta']];
-            return Helper::rest($response)->success("Success");
+        if (empty($request->get_params()) && $aggregation && !$this->cacheServices->cloudChangedRecently()) {
+            $response = ['aggregations' => $aggregation['aggregations'], 'count' => $aggregation['count'], 'reviews' => $aggregation['reviews'], 'meta' => $aggregation['meta'], 'post_types' => $aggregation['post_types'] ?? []];
+            return Helper::rest($this->labelPostTypes($response))->success("Success");
         } else {
             $resp = $this->reviewService->getReviews($request->get_params());
             if ($resp->getStatusCode() === Response::HTTP_OK) {
+                // The list response already carries `aggregations`, computed by the cloud
+                // with the same self-healing query as the dashboard. A second request to
+                // reviews/get/aggregation used to follow here: it always failed with a
+                // TypeError on the cloud, and even a success would have been written to
+                // `data.data.aggregations`, a key the admin app never reads. One round trip
+                // per Reviews page load, for nothing.
                 $data = $resp->getApiData();
-                // Fetch fresh aggregation data as SaaS products table may be stale
-                $aggResp = $this->reviewService->reviewAggregation(['isVisible' => 'published']);
-                if ($aggResp->getStatusCode() === Response::HTTP_OK) {
-                    $freshAgg = $aggResp->getApiData();
-                    if (isset($freshAgg['data'])) {
-                        $data['data']['aggregations'] = $freshAgg['data'];
-                    }
-                }
                 $this->aggregationDataStore($data);
-                return Helper::rest($data)->success("Success");
+                return Helper::rest($this->labelPostTypes($data))->success("Success");
             }
             return Helper::getApiResponse($resp);
         }
     }
     public function aggregationDataStore($data)
     {
+        // While a change is settling the cloud may not have applied it yet: serve it, do not keep it.
+        if (!Freshness::mayStore(Freshness::REVIEWS)) {
+            return;
+        }
         \delete_transient('rvx_admin_aggregation');
-        \set_transient('rvx_admin_aggregation', $data, 3600);
+        \set_transient('rvx_admin_aggregation', $data, self::LIST_TTL);
     }
     public function adminAllReviewSaasCall($data)
     {
@@ -95,10 +105,28 @@ class ReviewController implements InvokableContract
         }
         return $this->enrichReviewList($resp);
     }
+    /**
+     * The post type filter's options come from the cloud; WordPress has the proper names
+     * ("Posts", "Courses") for the ones registered here.
+     */
+    private function labelPostTypes(array $data) : array
+    {
+        if (empty($data['post_types']) || !\is_array($data['post_types'])) {
+            return $data;
+        }
+        foreach ($data['post_types'] as &$type) {
+            $object = isset($type['value']) ? \get_post_type_object((string) $type['value']) : null;
+            if ($object && !empty($object->labels->name)) {
+                $type['label'] = $object->labels->name;
+            }
+        }
+        unset($type);
+        return $data;
+    }
     private function enrichReviewList($resp)
     {
         if ($resp->getStatusCode() === Response::HTTP_OK) {
-            $data = $resp->getApiData();
+            $data = $this->labelPostTypes($resp->getApiData());
             if (isset($data['reviews']) && \is_array($data['reviews'])) {
                 foreach ($data['reviews'] as &$review) {
                     if (isset($review['wp_post_id'])) {
@@ -113,6 +141,13 @@ class ReviewController implements InvokableContract
     public function reviewList($request)
     {
         try {
+            // A change is still reaching the cloud: show what it says now and keep nothing, so the
+            // first copy made afterwards is made from settled data (see Cache\Freshness). This is
+            // also what every branch below ends in when it has no copy, minus the three extra
+            // cloud calls and the count queries it makes first.
+            if ($this->cacheServices->cloudChangedRecently()) {
+                return $this->enrichReviewList($this->reviewService->reviewList($request->get_params()));
+            }
             $differentReview = $this->cacheServices->makeSaaSCallDecision();
             $this->visibilityPaginationSaasCall($request, $differentReview);
             $isVisible = $request->get_params()['isVisible'] ?? '';
@@ -120,22 +155,23 @@ class ReviewController implements InvokableContract
             if (\array_key_exists($isVisible, $transientKeys)) {
                 $approve = \get_transient($transientKeys[$isVisible]);
                 $params = $request->get_params();
-                $filterParams = ['page', 'rating', 'date', 'reviewer', 'search', 'product', 'category', 'oldest_first', 'newest_first'];
+                // Any filter (the post type too) skips the cached unfiltered tab.
+                $filterParams = ['page', 'rating', 'date', 'reviewer', 'search', 'product', 'category', 'post_type', 'oldest_first', 'newest_first'];
                 if (\array_intersect_key(\array_flip($filterParams), $params)) {
                     $resp = $this->reviewService->reviewList($params);
                     return $this->enrichReviewList($resp);
-                } elseif ($approve) {
-                    $response = ['count' => $approve['count'], 'reviews' => $approve['reviews'], 'meta' => $approve['meta']];
-                    return Helper::rest($response)->success("Success");
+                } elseif ($approve && !$this->cacheServices->cloudChangedRecently()) {
+                    $response = ['count' => $approve['count'], 'reviews' => $approve['reviews'], 'meta' => $approve['meta'], 'post_types' => $approve['post_types'] ?? []];
+                    return Helper::rest($this->labelPostTypes($response))->success("Success");
                 } else {
                     $this->adminAllReviewSaasCall($params);
                 }
             }
             if (empty($request->get_params())) {
                 $data = \get_transient('rvx_reviews_data_list');
-                if ($data) {
-                    $response = ['count' => $data['count'], 'reviews' => $data['reviews'], 'meta' => $data['meta']];
-                    return Helper::rest($response)->success("Success");
+                if ($data && !$this->cacheServices->cloudChangedRecently()) {
+                    $response = ['count' => $data['count'], 'reviews' => $data['reviews'], 'meta' => $data['meta'], 'post_types' => $data['post_types'] ?? []];
+                    return Helper::rest($this->labelPostTypes($response))->success("Success");
                 } else {
                     $resp = $this->reviewService->reviewList($request->get_params());
                     if ($resp->getStatusCode() === Response::HTTP_OK && empty($request->get_params())) {
@@ -159,26 +195,32 @@ class ReviewController implements InvokableContract
     }
     public function reviewListStoreInDB($reviewData)
     {
+        if (!Freshness::mayStore(Freshness::REVIEWS)) {
+            return;
+        }
         \delete_transient('rvx_reviews_data_list');
-        \set_transient('rvx_reviews_data_list', $reviewData, 3600);
+        \set_transient('rvx_reviews_data_list', $reviewData, self::LIST_TTL);
     }
     public function storeVisibilityReview($data, $visibility)
     {
+        if (!Freshness::mayStore(Freshness::REVIEWS)) {
+            return;
+        }
         if ($visibility === 'published') {
             \delete_transient('rvx_review_approve_data');
-            \set_transient('rvx_review_approve_data', $data, 3600);
+            \set_transient('rvx_review_approve_data', $data, self::LIST_TTL);
         }
         if ($visibility === 'pending') {
             \delete_transient('rvx_review_pending_data');
-            \set_transient('rvx_review_pending_data', $data, 3600);
+            \set_transient('rvx_review_pending_data', $data, self::LIST_TTL);
         }
         if ($visibility === 'spam') {
             \delete_transient('rvx_review_spam_data');
-            \set_transient('rvx_review_spam_data', $data, 3600);
+            \set_transient('rvx_review_spam_data', $data, self::LIST_TTL);
         }
         if ($visibility === 'trash') {
             \delete_transient('rvx_review_trash_data');
-            \set_transient('rvx_review_trash_data', $data, 3600);
+            \set_transient('rvx_review_trash_data', $data, self::LIST_TTL);
         }
     }
     /**
@@ -233,8 +275,8 @@ class ReviewController implements InvokableContract
                 // 2. Clear product-specific caches (Insight & Latest Reviews)
                 $postId = $request->get_param('wp_post_id');
                 if ($postId) {
-                    \delete_transient("rvx_{$postId}_latest_reviews_insight");
-                    \delete_transient("rvx_{$postId}_latest_reviews");
+                    Store::forget("{$postId}_latest_reviews_insight");
+                    Store::forget("{$postId}_latest_reviews");
                 }
                 $this->refreshPendingReviewSummary();
                 return Helper::rest([])->success('Review updated successfully');
@@ -248,8 +290,8 @@ class ReviewController implements InvokableContract
                 // 2. Clear product-specific caches (Insight & Latest Reviews)
                 $postId = $request->get_param('wp_post_id');
                 if ($postId) {
-                    \delete_transient("rvx_{$postId}_latest_reviews_insight");
-                    \delete_transient("rvx_{$postId}_latest_reviews");
+                    Store::forget("{$postId}_latest_reviews_insight");
+                    Store::forget("{$postId}_latest_reviews");
                 }
                 $this->refreshPendingReviewSummary();
             }
@@ -297,7 +339,13 @@ class ReviewController implements InvokableContract
         try {
             $resp = $this->reviewService->isVerify($request);
             $this->cacheServices->removeCache();
-            return $resp;
+            // isVerify() hands back the Cloud's response object (or false when the review is
+            // not here). Returned as is, WordPress serialised it to an empty {}, so a caller
+            // could not tell success from failure.
+            if ($resp === \false) {
+                return Helper::rest([])->fails('Review not found');
+            }
+            return Helper::saasResponse($resp);
         } catch (Throwable $e) {
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review Visibility Not Change', $e->getCode());
         }
@@ -366,9 +414,12 @@ class ReviewController implements InvokableContract
     public function replyDelete($request)
     {
         try {
+            // reviewRepliesDelete() already returns a finished REST response; passing it
+            // through getApiResponse() (meant for raw cloud responses) called autoParse()
+            // on it, so every deletion reported an error although it had succeeded.
             $resp = $this->reviewService->reviewRepliesDelete($request);
             $this->cacheServices->removeCache();
-            return Helper::getApiResponse($resp);
+            return $resp;
         } catch (Throwable $e) {
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review Bulk Fails', $e->getCode());
         }
@@ -474,6 +525,27 @@ class ReviewController implements InvokableContract
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review Empty Fails', $e->getCode());
         }
     }
+    /**
+     * Approve every pending review of the store in one go (the "Approve all" button on the
+     * Pending tab).
+     */
+    public function reviewApproveAll($request)
+    {
+        try {
+            $result = $this->reviewService->reviewApproveAll();
+            $this->cacheServices->removeCache();
+            $this->refreshPendingReviewSummary();
+            if ($result['response'] !== null) {
+                $status = $result['response']->getStatusCode();
+                if ($status < 200 || $status >= 300) {
+                    return Helper::saasResponse($result['response']);
+                }
+            }
+            return Helper::rest(['approved_count' => $result['approved']])->success($result['approved'] > 0 ? 'All pending reviews approved successfully.' : 'There are no pending reviews to approve.');
+        } catch (Throwable $e) {
+            return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review Approve All Fails', $e->getCode());
+        }
+    }
     public function reviewEmptySpam($request)
     {
         try {
@@ -557,16 +629,18 @@ class ReviewController implements InvokableContract
     public function bulkActionProductMeta($request)
     {
         try {
+            // The cloud sends one entry per product it touched. Only the first one used to be read
+            // (the return sat inside the loop), so every other product of a bulk action kept its old
+            // reviews on the storefront; and the copy that was written was a JSON string, which the
+            // storefront treats as no copy at all. Same shape as singleActionProductMata stores.
             foreach ($request->get_params() as $item) {
-                if (!Helper::arrayGet($item, 'product_wp_id')) {
-                    return "No product found";
+                $productId = Helper::arrayGet($item, 'product_wp_id');
+                if (!$productId) {
+                    continue;
                 }
-                $reviewAndMeta = ['reviews' => Helper::arrayGet($item, 'reviews'), 'meta' => Helper::arrayGet($item, 'meta')];
-                $latest_ten_review = \json_encode($reviewAndMeta, \true);
-                \set_transient("rvx_{$item['product_wp_id']}_latest_reviews", $latest_ten_review, 604800);
-                // Expires in 7 days
-                return Helper::rest()->success("Success");
+                $this->reviewService->postMetaReviewInsert($productId, ['reviews' => Helper::arrayGet($item, 'reviews'), 'meta' => Helper::arrayGet($item, 'meta')], \true);
             }
+            return Helper::rest()->success("Success");
         } catch (Exception $e) {
             return Helper::rest($e->getMessage())->fails("Fail");
         }
@@ -602,6 +676,29 @@ class ReviewController implements InvokableContract
             return Helper::rest($response)->success($response['message'] ?? \__('Duplicate reviews removed successfully.', 'reviewx'));
         } catch (Throwable $e) {
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('Duplicate Review Removal Failed', $e->getCode());
+        }
+    }
+    public function orphanReviewList()
+    {
+        return Helper::rest((new ReviewOrphanService())->getReport())->success(\__('Orphan review report loaded successfully.', 'reviewx'));
+    }
+    public function scanOrphanReviews()
+    {
+        try {
+            $response = (new ReviewOrphanService())->scan();
+            return Helper::rest($response)->success(\__('Orphan review scan completed successfully.', 'reviewx'));
+        } catch (Throwable $e) {
+            return Helper::rvxApi(['error' => $e->getMessage()])->fails($e->getMessage(), $e->getCode() ?: 500);
+        }
+    }
+    public function removeOrphanReviews($request)
+    {
+        try {
+            $wpIds = $request->get_param('wp_ids');
+            $response = (new ReviewOrphanService())->remove(\is_array($wpIds) ? $wpIds : []);
+            return Helper::rest($response)->success($response['message']);
+        } catch (Throwable $e) {
+            return Helper::rvxApi(['error' => $e->getMessage()])->fails($e->getMessage(), $e->getCode() ?: 500);
         }
     }
     /**

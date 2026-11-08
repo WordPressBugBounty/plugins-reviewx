@@ -11,7 +11,7 @@ class ApiResponse extends Response
     public function getApiData() : array
     {
         $response = $this->autoParse();
-        return $response['data'] ?? [];
+        return \is_array($response) && isset($response['data']) && \is_array($response['data']) ? $response['data'] : [];
     }
     public function statusCode()
     {

@@ -12,7 +12,7 @@ class GoogleReviewsWidget extends WP_Widget
     }
     public function widget($args, $instance) : void
     {
-        echo $args['before_widget'];
+        echo \wp_kses_post($args['before_widget']);
         $title = !empty($instance['title']) ? \apply_filters('widget_title', $instance['title']) : '';
         $placeId = !empty($instance['id']) ? \esc_attr($instance['id']) : '';
         $limit = !empty($instance['limit']) ? \absint($instance['limit']) : 3;
@@ -20,11 +20,14 @@ class GoogleReviewsWidget extends WP_Widget
         $loadmore = !empty($instance['loadmore']) ? 'true' : 'false';
         $cache = !empty($instance['cache']) ? \absint($instance['cache']) : 86400;
         if (!empty($title)) {
-            echo $args['before_title'] . \esc_html($title) . $args['after_title'];
+            echo \wp_kses_post($args['before_title']) . \esc_html($title) . \wp_kses_post($args['after_title']);
         }
         $shortcode = \sprintf('[rvx-google-review title="false"%s limit="%d" truncate="%d" loadmore="%s" cache="%d"]', $placeId ? ' id="' . $placeId . '"' : '', $limit, $truncate, $loadmore, $cache);
-        echo do_shortcode($shortcode);
-        echo $args['after_widget'];
+        // The shortcode returns the review widget's own markup, which its templates
+        // already escape; running it through an escaper here would strip it.
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo \do_shortcode(\ReviewX\Widgets\Classic\ThemeField::apply($shortcode, (array) $instance));
+        echo \wp_kses_post($args['after_widget']);
     }
     public function form($instance) : void
     {
@@ -39,7 +42,7 @@ class GoogleReviewsWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('title'));
         ?>"><?php 
-        _e('Widget Title:', 'reviewx');
+        \esc_html_e('Widget Title:', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('title'));
@@ -53,7 +56,7 @@ class GoogleReviewsWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('id'));
         ?>"><?php 
-        _e('Google Place ID or URL (Optional Override):', 'reviewx');
+        \esc_html_e('Google Place ID or URL (Optional Override):', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('id'));
@@ -67,7 +70,7 @@ class GoogleReviewsWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('limit'));
         ?>"><?php 
-        _e('Reviews Limit:', 'reviewx');
+        \esc_html_e('Reviews Limit:', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('limit'));
@@ -81,7 +84,7 @@ class GoogleReviewsWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('truncate'));
         ?>"><?php 
-        _e('Truncate Character Limit:', 'reviewx');
+        \esc_html_e('Truncate Character Limit:', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('truncate'));
@@ -95,7 +98,7 @@ class GoogleReviewsWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('cache'));
         ?>"><?php 
-        _e('Cache Duration (Seconds):', 'reviewx');
+        \esc_html_e('Cache Duration (Seconds):', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('cache'));
@@ -107,7 +110,7 @@ class GoogleReviewsWidget extends WP_Widget
         </p>
         <p>
             <input class="checkbox" type="checkbox" <?php 
-        checked($loadmore);
+        \checked($loadmore);
         ?> id="<?php 
         echo \esc_attr($this->get_field_id('loadmore'));
         ?>" name="<?php 
@@ -116,10 +119,11 @@ class GoogleReviewsWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('loadmore'));
         ?>"><?php 
-        _e('Enable Load More Button', 'reviewx');
+        \esc_html_e('Enable Load More Button', 'reviewx');
         ?></label>
         </p>
         <?php 
+        \ReviewX\Widgets\Classic\ThemeField::render($this, (array) $instance);
     }
     public function update($new_instance, $old_instance) : array
     {
@@ -130,6 +134,7 @@ class GoogleReviewsWidget extends WP_Widget
         $instance['truncate'] = !empty($new_instance['truncate']) ? \absint($new_instance['truncate']) : 300;
         $instance['cache'] = !empty($new_instance['cache']) ? \absint($new_instance['cache']) : 86400;
         $instance['loadmore'] = !empty($new_instance['loadmore']) ? 1 : 0;
+        $instance['theme'] = \ReviewX\Widgets\Classic\ThemeField::sanitize((array) $new_instance);
         return $instance;
     }
 }

@@ -1,0 +1,24 @@
+{#
+  Reviewer avatar: initial letter, anonymous mask, or generic shopper glyph.
+  Params: review (Alpine expr), size ('sm' 36px | 'md' 40px | 'lg' 56px).
+#}
+{% set sizes = { sm: 'rvx-size-9 rvx-text-base', md: 'rvx-size-10 rvx-text-lg', lg: 'rvx-size-14 rvx-text-xl' } %}
+{% set review = review|default('review') %}
+<div class="rvx-review-user__avatar rvx-grid rvx-place-items-center rvx-shrink-0 rvx-overflow-hidden rvx-rounded-pill rvx-bg-surface rvx-border rvx-border-line rvx-text-fg-muted rvx-font-semibold {{ sizes[size|default('md')] }}" aria-hidden="true">
+  <template x-if="{{ review }}?.customer?.avatar && !{{ review }}?.is_anonymous && reviewSettings.show_reviewer_name">
+    <img :src="{{ review }}.customer.avatar" alt="" class="rvx-size-full rvx-object-cover rvx-review-user__avatar-img" loading="lazy" @error="$el.remove()" />
+  </template>
+  <template x-if="initial({{ review }})">
+    <span class="rvx-review-user__avatar-fallback rvx-leading-none"><span x-text="initial({{ review }})"></span></span>
+  </template>
+  <template x-if="!initial({{ review }})">
+    <span class="rvx-review-user__avatar-fallback rvx-leading-none rvx-text-fg-subtle">
+      <template x-if="{{ review }}?.is_anonymous">
+        {% include 'storefront/ui/icon.twig' with { name: 'incognito', size: 20 } %}
+      </template>
+      <template x-if="!{{ review }}?.is_anonymous">
+        {% include 'storefront/ui/icon.twig' with { name: 'person', size: 22 } %}
+      </template>
+    </span>
+  </template>
+</div>

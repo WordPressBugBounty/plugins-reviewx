@@ -62,6 +62,25 @@ class SettingApi extends \ReviewX\Api\BaseApi
         }
         return $this->withJson($data)->post($url);
     }
+    /** v2: widget settings for one post type (effective + default + inherit state). 404 on an old SaaS. */
+    public function getWidgetSettingsForPostType(string $postType) : Response
+    {
+        return $this->v2()->get('settings/widget?post_type=' . \rawurlencode($postType));
+    }
+    /** v2: save an override (or `inherit: true` to reset) for one post type. */
+    public function saveWidgetSettingsForPostType(array $data) : Response
+    {
+        return $this->v2()->withJson($data)->post('settings/widget');
+    }
+    /** v2: back up Appearance → Customize values for one post type (opaque to the cloud). 404 on an old SaaS. */
+    public function saveAppearance(string $postType, array $appearance, ?bool $inherit = null) : Response
+    {
+        $payload = ['post_type' => $postType, 'appearance' => $appearance];
+        if ($inherit !== null) {
+            $payload['inherit'] = $inherit;
+        }
+        return $this->v2()->withJson($payload)->post('settings/appearance');
+    }
     public function saveApiWidgetSettings($data) : Response
     {
         $url = 'settings/widget/save';

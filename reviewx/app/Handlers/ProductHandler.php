@@ -36,9 +36,9 @@ class ProductHandler
         $title = $currentProduct->get_name();
         return [
             "wp_id" => $currentProduct->get_id(),
-            "title" => isset($title) ? \htmlspecialchars($title, \ENT_QUOTES, 'UTF-8') : null,
-            "url" => get_permalink($currentProduct->get_id()),
-            "description" => isset($currentProduct->short_description) ? \htmlspecialchars($currentProduct->short_description, \ENT_QUOTES, 'UTF-8') : null,
+            "title" => isset($title) ? \htmlspecialchars((string) $title, \ENT_QUOTES, 'UTF-8') : null,
+            "url" => \get_permalink($currentProduct->get_id()),
+            "description" => isset($currentProduct->short_description) ? \htmlspecialchars((string) $currentProduct->short_description, \ENT_QUOTES, 'UTF-8') : null,
             "price" => (float) $currentProduct->get_regular_price(),
             "discounted_price" => (float) $currentProduct->get_sale_price(),
             "slug" => $currentProduct->get_slug(),
@@ -86,8 +86,8 @@ class ProductHandler
     }
     public function customPost($post)
     {
-        $image_url = get_the_post_thumbnail_url($post->ID, 'full');
-        $data = ["wp_id" => $post->ID, "title" => isset($post->post_title) ? \htmlspecialchars($post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => get_permalink($post->ID), "description" => isset($post->post_excerpt) ? \htmlspecialchars($post->post_excerpt, \ENT_QUOTES, 'UTF-8') : null, "price" => 0, "discounted_price" => 0, "slug" => $post->post_name, "image" => $image_url ?? '', "status" => $this->productStatus($post->post_status), "post_type" => \get_post_type($post->ID), "total_reviews" => (int) get_comments_number($post->ID) ?? 0, "avg_rating" => 0.0, "stars" => ["one" => 0, "two" => 0, "three" => 0, "four" => 0, "five" => 0], "one_stars" => 0, "two_stars" => 0, "three_stars" => 0, "four_stars" => 0, "five_stars" => 0, "category_wp_unique_ids" => [\ReviewX\Utilities\Auth\Client::getUid() . '-' . 0]];
+        $image_url = \get_the_post_thumbnail_url($post->ID, 'full');
+        $data = ["wp_id" => $post->ID, "title" => isset($post->post_title) ? \htmlspecialchars((string) $post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => \get_permalink($post->ID), "description" => isset($post->post_excerpt) ? \htmlspecialchars((string) $post->post_excerpt, \ENT_QUOTES, 'UTF-8') : null, "price" => 0, "discounted_price" => 0, "slug" => $post->post_name, "image" => $image_url ?? '', "status" => $this->productStatus($post->post_status), "post_type" => \get_post_type($post->ID), "total_reviews" => (int) \get_comments_number($post->ID) ?? 0, "avg_rating" => 0.0, "stars" => ["one" => 0, "two" => 0, "three" => 0, "four" => 0, "five" => 0], "one_stars" => 0, "two_stars" => 0, "three_stars" => 0, "four_stars" => 0, "five_stars" => 0, "category_wp_unique_ids" => [\ReviewX\Utilities\Auth\Client::getUid() . '-' . 0]];
         return $data;
     }
     public function getPostCategoryIds($post_ids)

@@ -29,115 +29,16 @@ if (!function_exists('humbug_phpscoper_expose_class')) {
     }
 }
 humbug_phpscoper_expose_class('Cpt_Widgets', 'ReviewX\Cpt_Widgets');
-humbug_phpscoper_expose_class('create_sites_table', 'ReviewX\create_sites_table');
-humbug_phpscoper_expose_class('FlattedString', 'ReviewX\FlattedString');
-humbug_phpscoper_expose_class('Flatted', 'ReviewX\Flatted');
-humbug_phpscoper_expose_class('__TwigTemplate_12894092601dfca7d770f133edf2821f', 'ReviewX\__TwigTemplate_12894092601dfca7d770f133edf2821f');
-humbug_phpscoper_expose_class('__TwigTemplate_0cbbea313432d26c9b480dd999adfbde', 'ReviewX\__TwigTemplate_0cbbea313432d26c9b480dd999adfbde');
-humbug_phpscoper_expose_class('__TwigTemplate_25f225c388157e5ebb4b62f34f7dc74c', 'ReviewX\__TwigTemplate_25f225c388157e5ebb4b62f34f7dc74c');
-humbug_phpscoper_expose_class('__TwigTemplate_78f5af6019c3e48491059a04bb5c7a7e', 'ReviewX\__TwigTemplate_78f5af6019c3e48491059a04bb5c7a7e');
-humbug_phpscoper_expose_class('__TwigTemplate_5b31cdd4c37422cf04e167d2f125bce0', 'ReviewX\__TwigTemplate_5b31cdd4c37422cf04e167d2f125bce0');
-humbug_phpscoper_expose_class('__TwigTemplate_608bfdfdb9908c025e4f66df7ecb2915', 'ReviewX\__TwigTemplate_608bfdfdb9908c025e4f66df7ecb2915');
-humbug_phpscoper_expose_class('__TwigTemplate_0394e4b483ab6510739643bee4750374', 'ReviewX\__TwigTemplate_0394e4b483ab6510739643bee4750374');
-humbug_phpscoper_expose_class('__TwigTemplate_1952b686a44134ddbe3504307c5f1dd2', 'ReviewX\__TwigTemplate_1952b686a44134ddbe3504307c5f1dd2');
-humbug_phpscoper_expose_class('__TwigTemplate_e074aa52d6cfe8ce240f716159a46da6', 'ReviewX\__TwigTemplate_e074aa52d6cfe8ce240f716159a46da6');
-humbug_phpscoper_expose_class('__TwigTemplate_1b15d44a668cbeaca6ceac715e84bc7c', 'ReviewX\__TwigTemplate_1b15d44a668cbeaca6ceac715e84bc7c');
-humbug_phpscoper_expose_class('__TwigTemplate_54a8d8233af1ddf71eb4c7130104089b', 'ReviewX\__TwigTemplate_54a8d8233af1ddf71eb4c7130104089b');
-humbug_phpscoper_expose_class('__TwigTemplate_a95425a4849e20c31c0c69f98ded3e6f', 'ReviewX\__TwigTemplate_a95425a4849e20c31c0c69f98ded3e6f');
-humbug_phpscoper_expose_class('__TwigTemplate_3cac02e8f1f5359a8353412fb7a20061', 'ReviewX\__TwigTemplate_3cac02e8f1f5359a8353412fb7a20061');
-humbug_phpscoper_expose_class('__TwigTemplate_3b89707d60ed72699fba7c2207eccdc4', 'ReviewX\__TwigTemplate_3b89707d60ed72699fba7c2207eccdc4');
-humbug_phpscoper_expose_class('__TwigTemplate_8faac5b4f74e15948603f918368cbf1c', 'ReviewX\__TwigTemplate_8faac5b4f74e15948603f918368cbf1c');
-humbug_phpscoper_expose_class('__TwigTemplate_813f38329e41dbe578409fbf36eb7b54', 'ReviewX\__TwigTemplate_813f38329e41dbe578409fbf36eb7b54');
-humbug_phpscoper_expose_class('__TwigTemplate_a7a18e9ab5a49693dec567c48ac63938', 'ReviewX\__TwigTemplate_a7a18e9ab5a49693dec567c48ac63938');
-humbug_phpscoper_expose_class('__TwigTemplate_7459cbec3da8da47475db55b73bf2343', 'ReviewX\__TwigTemplate_7459cbec3da8da47475db55b73bf2343');
-humbug_phpscoper_expose_class('__TwigTemplate_d7369879e07eb9542b6586b391407c3a', 'ReviewX\__TwigTemplate_d7369879e07eb9542b6586b391407c3a');
-humbug_phpscoper_expose_class('__TwigTemplate_64a0e12f6382bb7d06d34c58995a9b3a', 'ReviewX\__TwigTemplate_64a0e12f6382bb7d06d34c58995a9b3a');
-humbug_phpscoper_expose_class('__TwigTemplate_a094b67e4ca50f22e1f9655b17e51088', 'ReviewX\__TwigTemplate_a094b67e4ca50f22e1f9655b17e51088');
-humbug_phpscoper_expose_class('__TwigTemplate_132c709430a7c708f07540927d9554de', 'ReviewX\__TwigTemplate_132c709430a7c708f07540927d9554de');
-humbug_phpscoper_expose_class('__TwigTemplate_761b9a96eb5519844feb9ef1daf181a0', 'ReviewX\__TwigTemplate_761b9a96eb5519844feb9ef1daf181a0');
-humbug_phpscoper_expose_class('__TwigTemplate_4c49fb0fcf76669b820bd1c7f1cedfda', 'ReviewX\__TwigTemplate_4c49fb0fcf76669b820bd1c7f1cedfda');
-humbug_phpscoper_expose_class('__TwigTemplate_c1d92319eda09969a9e4f5d9cfaf1bb6', 'ReviewX\__TwigTemplate_c1d92319eda09969a9e4f5d9cfaf1bb6');
-humbug_phpscoper_expose_class('__TwigTemplate_575128a4ef2700265db746d9f73c1a27', 'ReviewX\__TwigTemplate_575128a4ef2700265db746d9f73c1a27');
-humbug_phpscoper_expose_class('__TwigTemplate_6e2539ece5cf133753cc97004db146ee', 'ReviewX\__TwigTemplate_6e2539ece5cf133753cc97004db146ee');
-humbug_phpscoper_expose_class('__TwigTemplate_86daa88fbbb91fba50976835e8932d77', 'ReviewX\__TwigTemplate_86daa88fbbb91fba50976835e8932d77');
-humbug_phpscoper_expose_class('__TwigTemplate_cf99d0b5712128124b019edb300a6648', 'ReviewX\__TwigTemplate_cf99d0b5712128124b019edb300a6648');
-humbug_phpscoper_expose_class('__TwigTemplate_15c5a365fb58e87a1ecfb335b10a1431', 'ReviewX\__TwigTemplate_15c5a365fb58e87a1ecfb335b10a1431');
-humbug_phpscoper_expose_class('__TwigTemplate_cb368c1cbceaed981e38d778ff3d25f6', 'ReviewX\__TwigTemplate_cb368c1cbceaed981e38d778ff3d25f6');
-humbug_phpscoper_expose_class('__TwigTemplate_f303b4935c3ca6f113f9e7a39e80187a', 'ReviewX\__TwigTemplate_f303b4935c3ca6f113f9e7a39e80187a');
-humbug_phpscoper_expose_class('__TwigTemplate_52ee22f3ac7eecbe54258c8640824065', 'ReviewX\__TwigTemplate_52ee22f3ac7eecbe54258c8640824065');
-humbug_phpscoper_expose_class('__TwigTemplate_040684a9e0220f3fbb203532d26bf153', 'ReviewX\__TwigTemplate_040684a9e0220f3fbb203532d26bf153');
-humbug_phpscoper_expose_class('__TwigTemplate_fcd0810052d7a182e67e299a34dcb55b', 'ReviewX\__TwigTemplate_fcd0810052d7a182e67e299a34dcb55b');
-humbug_phpscoper_expose_class('__TwigTemplate_9e6a706a961e49bd05651afd2a82d487', 'ReviewX\__TwigTemplate_9e6a706a961e49bd05651afd2a82d487');
-humbug_phpscoper_expose_class('__TwigTemplate_de759c7ccad785887be1485b8d1503ee', 'ReviewX\__TwigTemplate_de759c7ccad785887be1485b8d1503ee');
-humbug_phpscoper_expose_class('__TwigTemplate_3b76f70a8992198c675f5b85109e3b9c', 'ReviewX\__TwigTemplate_3b76f70a8992198c675f5b85109e3b9c');
-humbug_phpscoper_expose_class('__TwigTemplate_376e9df67da1bc4d090982defc8d1ab5', 'ReviewX\__TwigTemplate_376e9df67da1bc4d090982defc8d1ab5');
-humbug_phpscoper_expose_class('__TwigTemplate_cf3d3b9e5c02890f31ba06c4055fa442', 'ReviewX\__TwigTemplate_cf3d3b9e5c02890f31ba06c4055fa442');
-humbug_phpscoper_expose_class('__TwigTemplate_23747b082d0c293be0efc7b00d17b32f', 'ReviewX\__TwigTemplate_23747b082d0c293be0efc7b00d17b32f');
-humbug_phpscoper_expose_class('__TwigTemplate_b0512815251e6e6b382bb582b24c8a1c', 'ReviewX\__TwigTemplate_b0512815251e6e6b382bb582b24c8a1c');
-humbug_phpscoper_expose_class('__TwigTemplate_259c18d7dc3e032db8c1ba69e5fcfa5f', 'ReviewX\__TwigTemplate_259c18d7dc3e032db8c1ba69e5fcfa5f');
-humbug_phpscoper_expose_class('__TwigTemplate_82f55c788f6b10e164c034bf03c14208', 'ReviewX\__TwigTemplate_82f55c788f6b10e164c034bf03c14208');
-humbug_phpscoper_expose_class('__TwigTemplate_f5845ad74d9a7219d9003940b1cf0738', 'ReviewX\__TwigTemplate_f5845ad74d9a7219d9003940b1cf0738');
-humbug_phpscoper_expose_class('__TwigTemplate_71c6a88cd3cfdf1ab287d90e6af9fce0', 'ReviewX\__TwigTemplate_71c6a88cd3cfdf1ab287d90e6af9fce0');
-humbug_phpscoper_expose_class('__TwigTemplate_b0e43ee95fc6ce07968e06801eba29c9', 'ReviewX\__TwigTemplate_b0e43ee95fc6ce07968e06801eba29c9');
-humbug_phpscoper_expose_class('__TwigTemplate_af96a9686cbaa0156ed7f19a7cc52604', 'ReviewX\__TwigTemplate_af96a9686cbaa0156ed7f19a7cc52604');
-humbug_phpscoper_expose_class('__TwigTemplate_6b9250a159965807fe2fc2170b821390', 'ReviewX\__TwigTemplate_6b9250a159965807fe2fc2170b821390');
-humbug_phpscoper_expose_class('__TwigTemplate_8fd4c00939c2a919e6ad2ac89b2cdb7d', 'ReviewX\__TwigTemplate_8fd4c00939c2a919e6ad2ac89b2cdb7d');
-humbug_phpscoper_expose_class('__TwigTemplate_ada44aba73411aeea0812b9823ed92c4', 'ReviewX\__TwigTemplate_ada44aba73411aeea0812b9823ed92c4');
-humbug_phpscoper_expose_class('__TwigTemplate_e9e4b60a0ccad10a91c480f3e0597f80', 'ReviewX\__TwigTemplate_e9e4b60a0ccad10a91c480f3e0597f80');
-humbug_phpscoper_expose_class('__TwigTemplate_aff0300e1f1b6fce2c247c59d20a4203', 'ReviewX\__TwigTemplate_aff0300e1f1b6fce2c247c59d20a4203');
-humbug_phpscoper_expose_class('__TwigTemplate_b11c373b0d0259aa7a3a1274c2105e74', 'ReviewX\__TwigTemplate_b11c373b0d0259aa7a3a1274c2105e74');
-humbug_phpscoper_expose_class('__TwigTemplate_19910337e8cc401ec089fb6f8a56c697', 'ReviewX\__TwigTemplate_19910337e8cc401ec089fb6f8a56c697');
-humbug_phpscoper_expose_class('__TwigTemplate_cc8cdfa56dc16ba0f4ffce52e89913cc', 'ReviewX\__TwigTemplate_cc8cdfa56dc16ba0f4ffce52e89913cc');
-humbug_phpscoper_expose_class('__TwigTemplate_5f6d4d0e061fcfc8094db3a3bdd8e9d1', 'ReviewX\__TwigTemplate_5f6d4d0e061fcfc8094db3a3bdd8e9d1');
-humbug_phpscoper_expose_class('__TwigTemplate_21075080a37eac220c1124e44a554a3d', 'ReviewX\__TwigTemplate_21075080a37eac220c1124e44a554a3d');
-humbug_phpscoper_expose_class('__TwigTemplate_a901d32f490a8ab34ccec852389b8053', 'ReviewX\__TwigTemplate_a901d32f490a8ab34ccec852389b8053');
-humbug_phpscoper_expose_class('__TwigTemplate_8fc00558a427d7ea70aa43a8e47774c2', 'ReviewX\__TwigTemplate_8fc00558a427d7ea70aa43a8e47774c2');
-humbug_phpscoper_expose_class('__TwigTemplate_ef8057f568d7d7f6aa7cf2ad5a70891e', 'ReviewX\__TwigTemplate_ef8057f568d7d7f6aa7cf2ad5a70891e');
-humbug_phpscoper_expose_class('__TwigTemplate_c6278972dd7e9381aa62c89e0f133f98', 'ReviewX\__TwigTemplate_c6278972dd7e9381aa62c89e0f133f98');
-humbug_phpscoper_expose_class('__TwigTemplate_21e4265371e69e04a5816e5f92476e96', 'ReviewX\__TwigTemplate_21e4265371e69e04a5816e5f92476e96');
-humbug_phpscoper_expose_class('__TwigTemplate_bc902d1bf6e48f5073f2285ccad0ba4f', 'ReviewX\__TwigTemplate_bc902d1bf6e48f5073f2285ccad0ba4f');
-humbug_phpscoper_expose_class('__TwigTemplate_66adc5b21a0a386b7f56dfa32c9d934e', 'ReviewX\__TwigTemplate_66adc5b21a0a386b7f56dfa32c9d934e');
-humbug_phpscoper_expose_class('__TwigTemplate_1f897b402b1782de2332623d9ef3fd66', 'ReviewX\__TwigTemplate_1f897b402b1782de2332623d9ef3fd66');
-humbug_phpscoper_expose_class('__TwigTemplate_f0ea36ae5237295fdbf104e6897f7740', 'ReviewX\__TwigTemplate_f0ea36ae5237295fdbf104e6897f7740');
-humbug_phpscoper_expose_class('__TwigTemplate_7d54f31da43864330c3ee696808fc609', 'ReviewX\__TwigTemplate_7d54f31da43864330c3ee696808fc609');
-humbug_phpscoper_expose_class('__TwigTemplate_0fda7a98092ef155a00d7e757ed36947', 'ReviewX\__TwigTemplate_0fda7a98092ef155a00d7e757ed36947');
-humbug_phpscoper_expose_class('__TwigTemplate_d674b392b23e2f9c8a9127b9ffe1e140', 'ReviewX\__TwigTemplate_d674b392b23e2f9c8a9127b9ffe1e140');
-humbug_phpscoper_expose_class('__TwigTemplate_30f22d978d0908c5b7daf2f83e08d8cb', 'ReviewX\__TwigTemplate_30f22d978d0908c5b7daf2f83e08d8cb');
-humbug_phpscoper_expose_class('__TwigTemplate_d68e02fccedef7e3748339e56aeebb8f', 'ReviewX\__TwigTemplate_d68e02fccedef7e3748339e56aeebb8f');
-humbug_phpscoper_expose_class('__TwigTemplate_c98839acba476eb02b000bce1f7ac509', 'ReviewX\__TwigTemplate_c98839acba476eb02b000bce1f7ac509');
-humbug_phpscoper_expose_class('__TwigTemplate_b91f78584712ab1d818124437638e5bd', 'ReviewX\__TwigTemplate_b91f78584712ab1d818124437638e5bd');
-humbug_phpscoper_expose_class('__TwigTemplate_cb12ddc890c5f9e18a223a471709c5fa', 'ReviewX\__TwigTemplate_cb12ddc890c5f9e18a223a471709c5fa');
-humbug_phpscoper_expose_class('__TwigTemplate_485bae6480a114abdda9e874f48d4c47', 'ReviewX\__TwigTemplate_485bae6480a114abdda9e874f48d4c47');
-humbug_phpscoper_expose_class('__TwigTemplate_ec004d8aefeeb23b63ae34980fbebe39', 'ReviewX\__TwigTemplate_ec004d8aefeeb23b63ae34980fbebe39');
-humbug_phpscoper_expose_class('__TwigTemplate_f2f8f3d4f24516e8398fee3b8f7af9be', 'ReviewX\__TwigTemplate_f2f8f3d4f24516e8398fee3b8f7af9be');
-humbug_phpscoper_expose_class('__TwigTemplate_826a7570b4d47715289bcefe1d514ac7', 'ReviewX\__TwigTemplate_826a7570b4d47715289bcefe1d514ac7');
-humbug_phpscoper_expose_class('__TwigTemplate_5459b9d275f7e5b02a85bce3829bb239', 'ReviewX\__TwigTemplate_5459b9d275f7e5b02a85bce3829bb239');
-humbug_phpscoper_expose_class('__TwigTemplate_3a5187264d2e2d6bea7f79caa45bde2b', 'ReviewX\__TwigTemplate_3a5187264d2e2d6bea7f79caa45bde2b');
-humbug_phpscoper_expose_class('__TwigTemplate_69134a5fb11b30b3a20910ce32e16394', 'ReviewX\__TwigTemplate_69134a5fb11b30b3a20910ce32e16394');
-humbug_phpscoper_expose_class('__TwigTemplate_33ee4092da1f56e9701ae0e1647bb68f', 'ReviewX\__TwigTemplate_33ee4092da1f56e9701ae0e1647bb68f');
-humbug_phpscoper_expose_class('__TwigTemplate_9017fc8781592194c6a67c888f7de305', 'ReviewX\__TwigTemplate_9017fc8781592194c6a67c888f7de305');
-humbug_phpscoper_expose_class('__TwigTemplate_7b22f3b50b0d8042288f271ede25c8ad', 'ReviewX\__TwigTemplate_7b22f3b50b0d8042288f271ede25c8ad');
-humbug_phpscoper_expose_class('__TwigTemplate_289a2801a2c64dc519628fef81f8431e', 'ReviewX\__TwigTemplate_289a2801a2c64dc519628fef81f8431e');
-humbug_phpscoper_expose_class('__TwigTemplate_4d88586a500fda0a54e69ba75bfe5191', 'ReviewX\__TwigTemplate_4d88586a500fda0a54e69ba75bfe5191');
-humbug_phpscoper_expose_class('__TwigTemplate_4df98b15450c3174aed76f6ad8b038c7', 'ReviewX\__TwigTemplate_4df98b15450c3174aed76f6ad8b038c7');
-humbug_phpscoper_expose_class('__TwigTemplate_32bdf51779606dc379aac327af581811', 'ReviewX\__TwigTemplate_32bdf51779606dc379aac327af581811');
-humbug_phpscoper_expose_class('__TwigTemplate_2d17c45b68d8e8ef792d97e9dc2c1b74', 'ReviewX\__TwigTemplate_2d17c45b68d8e8ef792d97e9dc2c1b74');
-humbug_phpscoper_expose_class('__TwigTemplate_3ab2e5b3082e0e048755f5d7315fc010', 'ReviewX\__TwigTemplate_3ab2e5b3082e0e048755f5d7315fc010');
-humbug_phpscoper_expose_class('__TwigTemplate_f70a923b7b65e7893fb7f1299a4eb543', 'ReviewX\__TwigTemplate_f70a923b7b65e7893fb7f1299a4eb543');
-humbug_phpscoper_expose_class('__TwigTemplate_5190e97440e2b43e2d6f85f2b462f29f', 'ReviewX\__TwigTemplate_5190e97440e2b43e2d6f85f2b462f29f');
-humbug_phpscoper_expose_class('__TwigTemplate_bf7a745f2729ceacc1500f38597c2adb', 'ReviewX\__TwigTemplate_bf7a745f2729ceacc1500f38597c2adb');
-humbug_phpscoper_expose_class('__TwigTemplate_1c884c248cf783643f1566b35112915a', 'ReviewX\__TwigTemplate_1c884c248cf783643f1566b35112915a');
-humbug_phpscoper_expose_class('__TwigTemplate_7ab305a6242f9fb37e430ea96e0a5770', 'ReviewX\__TwigTemplate_7ab305a6242f9fb37e430ea96e0a5770');
-humbug_phpscoper_expose_class('__TwigTemplate_93752dc5e0dd6924b7e56b36d18f1e481567f11f702a05915a5453d6dc40bd6a', 'ReviewX\__TwigTemplate_93752dc5e0dd6924b7e56b36d18f1e481567f11f702a05915a5453d6dc40bd6a');
-humbug_phpscoper_expose_class('__TwigTemplate_4aac69bd0c15a9565461218d9448e1e4', 'ReviewX\__TwigTemplate_4aac69bd0c15a9565461218d9448e1e4');
-humbug_phpscoper_expose_class('ComposerAutoloaderInit6a69e101ef296441eeb61e17ef37bd50', 'ReviewX\ComposerAutoloaderInit6a69e101ef296441eeb61e17ef37bd50');
+humbug_phpscoper_expose_class('Rvx_Review_List_Widget', 'ReviewX\Rvx_Review_List_Widget');
 humbug_phpscoper_expose_class('Normalizer', 'ReviewX\Normalizer');
-humbug_phpscoper_expose_class('JsonException', 'ReviewX\JsonException');
-humbug_phpscoper_expose_class('Attribute', 'ReviewX\Attribute');
-humbug_phpscoper_expose_class('PhpToken', 'ReviewX\PhpToken');
-humbug_phpscoper_expose_class('Stringable', 'ReviewX\Stringable');
 humbug_phpscoper_expose_class('UnhandledMatchError', 'ReviewX\UnhandledMatchError');
 humbug_phpscoper_expose_class('ValueError', 'ReviewX\ValueError');
+humbug_phpscoper_expose_class('Stringable', 'ReviewX\Stringable');
+humbug_phpscoper_expose_class('Attribute', 'ReviewX\Attribute');
+humbug_phpscoper_expose_class('PhpToken', 'ReviewX\PhpToken');
+humbug_phpscoper_expose_class('JsonException', 'ReviewX\JsonException');
+humbug_phpscoper_expose_class('ComposerAutoloaderInit6a69e101ef296441eeb61e17ef37bd50', 'ReviewX\ComposerAutoloaderInit6a69e101ef296441eeb61e17ef37bd50');
+humbug_phpscoper_expose_class('create_sites_table', 'ReviewX\create_sites_table');
 
 // Function aliases. For more information see:
 // https://github.com/humbug/php-scoper/blob/master/docs/further-reading.md#function-aliases
@@ -172,9 +73,9 @@ if (!function_exists('grapheme_strripos')) { function grapheme_strripos() { retu
 if (!function_exists('grapheme_strrpos')) { function grapheme_strrpos() { return \ReviewX\grapheme_strrpos(...func_get_args()); } }
 if (!function_exists('grapheme_strstr')) { function grapheme_strstr() { return \ReviewX\grapheme_strstr(...func_get_args()); } }
 if (!function_exists('grapheme_substr')) { function grapheme_substr() { return \ReviewX\grapheme_substr(...func_get_args()); } }
+if (!function_exists('has_block')) { function has_block() { return \ReviewX\has_block(...func_get_args()); } }
 if (!function_exists('hrtime')) { function hrtime() { return \ReviewX\hrtime(...func_get_args()); } }
 if (!function_exists('is_countable')) { function is_countable() { return \ReviewX\is_countable(...func_get_args()); } }
-if (!function_exists('maybe_unserialize')) { function maybe_unserialize() { return \ReviewX\maybe_unserialize(...func_get_args()); } }
 if (!function_exists('mb_check_encoding')) { function mb_check_encoding() { return \ReviewX\mb_check_encoding(...func_get_args()); } }
 if (!function_exists('mb_chr')) { function mb_chr() { return \ReviewX\mb_chr(...func_get_args()); } }
 if (!function_exists('mb_convert_case')) { function mb_convert_case() { return \ReviewX\mb_convert_case(...func_get_args()); } }
@@ -221,11 +122,14 @@ if (!function_exists('mb_trim')) { function mb_trim() { return \ReviewX\mb_trim(
 if (!function_exists('mb_ucfirst')) { function mb_ucfirst() { return \ReviewX\mb_ucfirst(...func_get_args()); } }
 if (!function_exists('normalizer_is_normalized')) { function normalizer_is_normalized() { return \ReviewX\normalizer_is_normalized(...func_get_args()); } }
 if (!function_exists('normalizer_normalize')) { function normalizer_normalize() { return \ReviewX\normalizer_normalize(...func_get_args()); } }
+if (!function_exists('pantheon_wp_clear_edge_all')) { function pantheon_wp_clear_edge_all() { return \ReviewX\pantheon_wp_clear_edge_all(...func_get_args()); } }
+if (!function_exists('pantheon_wp_clear_edge_paths')) { function pantheon_wp_clear_edge_paths() { return \ReviewX\pantheon_wp_clear_edge_paths(...func_get_args()); } }
 if (!function_exists('preg_last_error_msg')) { function preg_last_error_msg() { return \ReviewX\preg_last_error_msg(...func_get_args()); } }
 if (!function_exists('qarray')) { function qarray() { return \ReviewX\qarray(...func_get_args()); } }
-if (!function_exists('register_block_type')) { function register_block_type() { return \ReviewX\register_block_type(...func_get_args()); } }
+if (!function_exists('rocket_clean_domain')) { function rocket_clean_domain() { return \ReviewX\rocket_clean_domain(...func_get_args()); } }
+if (!function_exists('rocket_clean_post')) { function rocket_clean_post() { return \ReviewX\rocket_clean_post(...func_get_args()); } }
 if (!function_exists('setproctitle')) { function setproctitle() { return \ReviewX\setproctitle(...func_get_args()); } }
-if (!function_exists('spawn_cron')) { function spawn_cron() { return \ReviewX\spawn_cron(...func_get_args()); } }
+if (!function_exists('sg_cachepress_purge_cache')) { function sg_cachepress_purge_cache() { return \ReviewX\sg_cachepress_purge_cache(...func_get_args()); } }
 if (!function_exists('str_contains')) { function str_contains() { return \ReviewX\str_contains(...func_get_args()); } }
 if (!function_exists('str_ends_with')) { function str_ends_with() { return \ReviewX\str_ends_with(...func_get_args()); } }
 if (!function_exists('str_starts_with')) { function str_starts_with() { return \ReviewX\str_starts_with(...func_get_args()); } }
@@ -285,5 +189,7 @@ if (!function_exists('twig_trim_filter')) { function twig_trim_filter() { return
 if (!function_exists('twig_upper_filter')) { function twig_upper_filter() { return \ReviewX\twig_upper_filter(...func_get_args()); } }
 if (!function_exists('twig_urlencode_filter')) { function twig_urlencode_filter() { return \ReviewX\twig_urlencode_filter(...func_get_args()); } }
 if (!function_exists('twig_var_dump')) { function twig_var_dump() { return \ReviewX\twig_var_dump(...func_get_args()); } }
+if (!function_exists('w3tc_flush_all')) { function w3tc_flush_all() { return \ReviewX\w3tc_flush_all(...func_get_args()); } }
+if (!function_exists('w3tc_flush_post')) { function w3tc_flush_post() { return \ReviewX\w3tc_flush_post(...func_get_args()); } }
 
 return $loader;

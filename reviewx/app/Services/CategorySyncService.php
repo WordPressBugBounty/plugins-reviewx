@@ -27,7 +27,8 @@ class CategorySyncService extends \ReviewX\Services\Service
         $catCount = 0;
         $this->syncTermTaxonomy();
         $this->syncTermTaxonomyRelation();
-        DB::table('terms')->chunk(100, function ($allTerms) use(&$buffer, &$catCount) {
+        // Unique order so LIMIT/OFFSET paging cannot skip a term.
+        DB::table('terms')->orderBy('term_id')->chunk(100, function ($allTerms) use(&$buffer, &$catCount) {
             foreach ($allTerms as $term) {
                 if (\in_array((int) $term->term_id, $this->selectedTerms, \true)) {
                     $formatedTerm = $this->formatCategoryData($term);
@@ -68,7 +69,8 @@ class CategorySyncService extends \ReviewX\Services\Service
         if (!empty($objectIds)) {
             $query->whereIn('object_id', $objectIds);
         }
-        $query->chunk(100, function ($allTermTaxonomyRelations) {
+        // Unique order (the table's composite key) so paging cannot skip a relation.
+        $query->orderBy(['object_id', 'term_taxonomy_id'])->chunk(100, function ($allTermTaxonomyRelations) {
             foreach ($allTermTaxonomyRelations as $termTaxonomyRelation) {
                 $objectId = (int) $termTaxonomyRelation->object_id;
                 $ttId = (int) $termTaxonomyRelation->term_taxonomy_id;
@@ -84,7 +86,7 @@ class CategorySyncService extends \ReviewX\Services\Service
     }
     public function syncTermTaxonomy() : void
     {
-        DB::table('term_taxonomy')->select(['term_taxonomy_id', 'term_id', 'taxonomy', 'parent'])->whereIn('taxonomy', $this->dataSyncHandler->getProductTaxonomies())->chunk(100, function ($allTermTaxonomy) {
+        DB::table('term_taxonomy')->select(['term_taxonomy_id', 'term_id', 'taxonomy', 'parent'])->whereIn('taxonomy', $this->dataSyncHandler->getProductTaxonomies())->orderBy('term_taxonomy_id')->chunk(100, function ($allTermTaxonomy) {
             foreach ($allTermTaxonomy as $termTaxonomy) {
                 $this->taxonomyTerm[$termTaxonomy->term_taxonomy_id] = (int) $termTaxonomy->term_id;
                 $this->selectedTerms[] = (int) $termTaxonomy->term_id;

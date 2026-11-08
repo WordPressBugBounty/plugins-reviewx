@@ -11,9 +11,18 @@ class CptService
     /**
      * @return Response
      */
+    /** v2 index (synthetic product row + toggle) with v1 fallback on an old SaaS. */
     public function cptGet()
     {
-        return (new CptApi())->cptGet();
+        $response = (new CptApi())->cptGetV2();
+        if (\ReviewX\Api\BaseApi::isV2Missing($response)) {
+            return (new CptApi())->cptGet();
+        }
+        return $response;
+    }
+    public function productStatusChange(array $data)
+    {
+        return (new CptApi())->productStatusChange($data);
     }
     public function cptStore($request)
     {

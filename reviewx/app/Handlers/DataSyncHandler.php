@@ -35,7 +35,7 @@ class DataSyncHandler
         }
         global $wpdb;
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- result is cached above
-        $row = $wpdb->get_row($wpdb->prepare("SELECT \n                    (EXISTS(SELECT 1 FROM {$wpdb->posts} WHERE post_type = %s LIMIT 1)) AS has_product,\n                    (EXISTS(SELECT 1 FROM {$wpdb->posts} WHERE post_type = %s LIMIT 1)) AS has_order,\n                    (EXISTS(SELECT 1 FROM {$wpdb->term_taxonomy} WHERE taxonomy IN (%s, %s) LIMIT 1)) AS has_taxonomy", 'product', 'shop_order', 'product_cat', 'product_tag'), ARRAY_A);
+        $row = $wpdb->get_row($wpdb->prepare("SELECT \n                    (EXISTS(SELECT 1 FROM {$wpdb->posts} WHERE post_type = %s LIMIT 1)) AS has_product,\n                    (EXISTS(SELECT 1 FROM {$wpdb->posts} WHERE post_type = %s LIMIT 1)) AS has_order,\n                    (EXISTS(SELECT 1 FROM {$wpdb->term_taxonomy} WHERE taxonomy IN (%s, %s) LIMIT 1)) AS has_taxonomy", 'product', 'shop_order', 'product_cat', 'product_tag'), \ARRAY_A);
         $exists = \in_array(1, $row, \true);
         // error_log('[ReviewX Debug] wc_data_exists_in_db Result: ' . ($exists ? 'true' : 'false'));
         // if (!$exists) {
@@ -48,8 +48,8 @@ class DataSyncHandler
     public function getProductTaxonomies() : array
     {
         // Try to get taxonomies via WP API if possible
-        if (post_type_exists('product')) {
-            $taxonomies = get_object_taxonomies('product', 'names');
+        if (\post_type_exists('product')) {
+            $taxonomies = \get_object_taxonomies('product', 'names');
             if (!empty($taxonomies)) {
                 return $taxonomies;
             }

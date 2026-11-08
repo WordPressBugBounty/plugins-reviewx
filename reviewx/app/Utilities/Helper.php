@@ -8,6 +8,7 @@ use ReviewX\Utilities\Auth\Client;
 use Throwable;
 use ReviewX\WPDrill\Plugin;
 use ReviewX\WPDrill\Response;
+#[\AllowDynamicProperties]
 class Helper
 {
     /**
@@ -30,12 +31,24 @@ class Helper
         self::$jsonlSink = \is_resource($handle) ? $handle : null;
         self::$jsonlSinkError = \false;
     }
+    /** @var callable|null applied to every row before it is encoded (Sync\Payload\Line::shape) */
+    private static $jsonlLineShaper = null;
+    /**
+     * Sources build rows in the v2 contract; the shaper renders them for the
+     * schema the cloud accepts (v2 as-is, or the v1 shape for an old cloud).
+     */
+    public static function setJsonlLineShaper(?callable $shaper) : void
+    {
+        self::$jsonlLineShaper = $shaper;
+    }
     /**
      * Flush whatever is left in $buffer to the sink and detach it.
      */
     public static function flushJsonlSink(string &$buffer) : void
     {
         if (self::$jsonlSink !== null && $buffer !== '') {
+            // Streaming append to an open handle; WP_Filesystem cannot stream.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
             if (\fwrite(self::$jsonlSink, $buffer) === \false) {
                 self::$jsonlSinkError = \true;
             }
@@ -87,7 +100,7 @@ class Helper
     }
     public static function getWpDomainNameOnly() : string
     {
-        return \trim(\wp_parse_url(\home_url(), \PHP_URL_HOST), '/');
+        return \trim((string) \wp_parse_url(\home_url(), \PHP_URL_HOST), '/');
     }
     public static function getApiResponse($response)
     {
@@ -133,7 +146,7 @@ class Helper
     }
     public static function arrayGet($data, $accessor, $default = null)
     {
-        $accessorArray = \is_array($accessor) ? $accessor : \explode(".", $accessor);
+        $accessorArray = \is_array($accessor) ? $accessor : \explode(".", (string) $accessor);
         $value = $data[\array_shift($accessorArray)] ?? $default;
         foreach ($accessorArray as $key) {
             if (!isset($value[$key])) {
@@ -142,14 +155,6 @@ class Helper
             $value = $value[$key];
         }
         return $value;
-    }
-    public static function verifiedCustomer($customer_id) : bool
-    {
-        $orders = \wc_get_orders(["customer" => $customer_id, "status" => ["completed", "processing", "on-hold", "pending-payment"], "limit" => 1]);
-        if (!empty($orders)) {
-            return \true;
-        }
-        return \false;
     }
     public static function debugLog($message = "")
     {
@@ -167,7 +172,7 @@ class Helper
         if (\array_key_exists($key, $array)) {
             return $array[$key];
         }
-        foreach (\explode(".", $key) as $segment) {
+        foreach (\explode(".", (string) $key) as $segment) {
             if (\array_key_exists($segment, $array)) {
                 $array = $array[$segment];
             } else {
@@ -196,12 +201,37 @@ class Helper
         }
         return 0;
     }
+    /**
+     * Has a review been left for this order line? Matches either the order id the
+     * My Account form stores (rvx_order) or the order-item uid the email/SaaS
+     * path stores (rvx_comment_order_item), so both submission routes count.
+     */
+    public static function hasReviewForOrderItem(int $order_id, int $product_id, int $item_id, int $user_id) : bool
+    {
+        if ($user_id > 0 && self::retrieveReviewId($order_id, $product_id, $user_id)) {
+            return \true;
+        }
+        if ($item_id <= 0 || !Client::has()) {
+            return \false;
+        }
+        $matches = \get_comments([
+            'post_id' => $product_id,
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Required to match review by order item
+            'meta_key' => 'rvx_comment_order_item',
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Required to match review by order item
+            'meta_value' => Client::getUid() . '-' . $item_id,
+            'fields' => 'ids',
+            'number' => 1,
+            'no_found_rows' => \true,
+        ]);
+        return !empty($matches);
+    }
     public static function getIpAddress()
     {
         $http_client_ip = isset($_SERVER["HTTP_CLIENT_IP"]) ? \sanitize_text_field(\wp_unslash($_SERVER["HTTP_CLIENT_IP"])) : null;
         $remote_addr = isset($_SERVER["REMOTE_ADDR"]) ? \sanitize_text_field(\wp_unslash($_SERVER["REMOTE_ADDR"])) : null;
         $ip_address = $http_client_ip ?? $remote_addr;
-        return \explode(":", $ip_address)[0] ?? null;
+        return $ip_address !== null ? \explode(":", (string) $ip_address)[0] ?? null : null;
     }
     public static function loadTemplate($template_name, $data = [])
     {
@@ -220,8 +250,11 @@ class Helper
     public static function prepareLangArray() : array
     {
         $json_file_path = REVIEWX_DIR_PATH . "/translation.json";
-        $json_content = \file_get_contents($json_file_path);
-        $translations = \json_decode($json_content, \true);
+        $json_content = \file_exists($json_file_path) ? \file_get_contents($json_file_path) : \false;
+        $translations = \is_string($json_content) ? \json_decode($json_content, \true) : [];
+        if (!\is_array($translations)) {
+            $translations = [];
+        }
         $result = [];
         foreach ($translations as $key => $text) {
             $result[$key] = $text;
@@ -230,7 +263,7 @@ class Helper
     }
     public static function rvxGetOrderStatus($orderStatus) : ?string
     {
-        return \str_replace('wc-', '', $orderStatus);
+        return \is_string($orderStatus) ? \str_replace('wc-', '', $orderStatus) : null;
     }
     /**
      * Whether a prefixed WordPress/WooCommerce table exists on this install.
@@ -278,6 +311,9 @@ class Helper
     }
     public static function appendToJsonl(&$buffer, $data, $jsonOptions = \JSON_UNESCAPED_UNICODE | \JSON_INVALID_UTF8_SUBSTITUTE)
     {
+        if (self::$jsonlLineShaper !== null && \is_array($data)) {
+            $data = (self::$jsonlLineShaper)($data);
+        }
         $json = \wp_json_encode($data, $jsonOptions);
         if ($json === \false) {
             return \false;
@@ -291,6 +327,8 @@ class Helper
         if (self::$jsonlSink !== null && \strlen($buffer) >= self::JSONL_FLUSH_BYTES) {
             // Record a failed mid-stream write (disk full) — jsonlSinkHadError() gates
             // publishing the file, and this spill path previously ignored the result.
+            // Streaming append to an open handle; WP_Filesystem cannot stream.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite
             if (\fwrite(self::$jsonlSink, $buffer) === \false) {
                 self::$jsonlSinkError = \true;
             }
@@ -298,8 +336,17 @@ class Helper
         }
         return \true;
     }
+    /**
+     * The plugin's only route to the PHP error log.
+     *
+     * Silent unless the site turned WP_DEBUG_LOG on, so a production install stays
+     * quiet, and every message carries the same prefix when it is on.
+     */
     public static function rvxLog($message, $context = 'debug')
     {
+        if (!(\defined('WP_DEBUG_LOG') && \WP_DEBUG_LOG)) {
+            return;
+        }
         $normalizedMessage = self::stringifyLogMessage($message);
         $formattedMessage = \sprintf("[ReviewX] [%s] [%s]: %s", \wp_date('Y-m-d H:i:s'), \strtoupper($context), \trim($normalizedMessage));
         // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
@@ -308,11 +355,15 @@ class Helper
     public static function domainSupport()
     {
         // Get the full site URL including the subdomain and subdirectory (if present)
-        $site_url = get_site_url();
+        $site_url = \get_site_url();
         // Parse the URL to extract the components
         $parsed_url = \wp_parse_url($site_url);
-        // Rebuild the base URL (scheme + host + path)
-        $full_domain = $parsed_url['scheme'] . '://' . $parsed_url['host'];
+        if (!\is_array($parsed_url)) {
+            return $site_url;
+        }
+        $scheme = $parsed_url['scheme'] ?? 'http';
+        $host = $parsed_url['host'] ?? '';
+        $full_domain = $host !== '' ? $scheme . '://' . $host : $site_url;
         // Add the path (subdirectory) if it exists
         if (isset($parsed_url['path'])) {
             $full_domain .= \rtrim($parsed_url['path'], '/');
@@ -322,28 +373,22 @@ class Helper
     public static function getRestAPIurl() : string
     {
         // If init hasn't fired yet → don't fallback
-        if (!did_action('init')) {
+        if (!\did_action('init')) {
             // Return fallback REST API URL
-            return site_url('/?rest_route=/reviewx');
+            return \site_url('/?rest_route=/reviewx');
         }
         // init has fired, return proper REST API URL
-        return get_rest_url(null, 'reviewx');
+        return \get_rest_url(null, 'reviewx');
     }
     public static function orderStatus($newStatus) : string
     {
         $statusMap = ['processing' => 'processing', 'pending' => 'pending', 'on-hold' => 'on_hold', 'completed' => 'completed', 'cancelled' => 'cancelled', 'refunded' => 'refunded', 'failed' => 'failed', 'checkout-draft' => 'draft', 'auto-draft' => 'auto_draft'];
-        if (!$statusMap[$newStatus]) {
-            return 'any';
-        }
-        return $statusMap[$newStatus];
+        return \is_string($newStatus) && isset($statusMap[$newStatus]) ? $statusMap[$newStatus] : 'any';
     }
     public static function orderItemStatus($newStatus) : string
     {
         $statusMap = ['processing' => 'PROCESSING', 'pending' => 'PENDING_PAYMENT', 'on-hold' => 'ON_HOLD', 'completed' => 'COMPLETED', 'cancelled' => 'CANCELLED', 'refunded' => 'REFUNDED', 'failed' => 'FAILED', 'checkout-draft' => 'DRAFT', 'auto-draft' => 'AUTO-DRAFT'];
-        if (!$statusMap[$newStatus]) {
-            return 'any';
-        }
-        return $statusMap[$newStatus];
+        return \is_string($newStatus) && isset($statusMap[$newStatus]) ? $statusMap[$newStatus] : 'any';
     }
     public static function validateReturnDate($dateString)
     {

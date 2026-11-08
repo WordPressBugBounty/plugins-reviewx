@@ -92,7 +92,7 @@ class Migrator
             return;
         }
         $query = "SELECT migration FROM {$this->getMigrationTableName()} WHERE batch = {$lastBatch}";
-        $migrations = $this->db->get_results($query, ARRAY_A);
+        $migrations = $this->db->get_results($query, \ARRAY_A);
         $instances = $this->getRollbackInstances(\array_column($migrations, 'migration'));
         foreach ($instances as $migration) {
             $this->down($migration);
@@ -108,7 +108,7 @@ class Migrator
             $this->output->writeln('<info>Resetting migrations...</info>');
         }
         $query = "SELECT migration FROM {$this->getMigrationTableName()} WHERE true";
-        $migrations = $this->db->get_results($query, ARRAY_A);
+        $migrations = $this->db->get_results($query, \ARRAY_A);
         $instances = $this->getRollbackInstances(\array_column($migrations, 'migration'));
         foreach ($instances as $migration) {
             $this->down($migration);
@@ -147,7 +147,7 @@ class Migrator
         }
         $query = $migration->up();
         require_once \ABSPATH . 'wp-admin/includes/upgrade.php';
-        dbDelta($query);
+        \dbDelta($query);
         if ($this->output) {
             $this->output->writeln('<info>Migrated: </info> ' . \get_class($migration));
         }
@@ -197,12 +197,12 @@ class Migrator
     {
         $query = "CREATE TABLE IF NOT EXISTS {$this->getMigrationTableName()} (\n                    id INT AUTO_INCREMENT PRIMARY KEY,\n                    migration VARCHAR(255),\n                    batch INT\n                )";
         require_once \ABSPATH . 'wp-admin/includes/upgrade.php';
-        dbDelta($query);
+        \dbDelta($query);
     }
     protected function getLastBatch() : int
     {
         $query = "SELECT MAX(batch) as max_batch FROM {$this->getMigrationTableName()}";
-        $result = $this->db->get_row($query, ARRAY_A);
+        $result = $this->db->get_row($query, \ARRAY_A);
         return $result['max_batch'] ?? 0;
     }
     protected function getMigrationPath(string $path = '') : string

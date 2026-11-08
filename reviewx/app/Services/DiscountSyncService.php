@@ -6,6 +6,7 @@ namespace ReviewX\Services;
 use Exception;
 use ReviewX\Utilities\Auth\Client;
 use ReviewX\Utilities\Helper;
+use ReviewX\Sync\Payload\DiscountPayload;
 use WC_Coupon;
 use ReviewX\WPDrill\Facades\DB;
 class DiscountSyncService extends \ReviewX\Services\Service
@@ -21,6 +22,17 @@ class DiscountSyncService extends \ReviewX\Services\Service
     protected $couponAmountRelation;
     protected $discountTypeRelation;
     protected $individualUseRelation;
+    protected $usageCountRelation = [];
+    /** One coupon in the sync payload shape (live sync). */
+    public function singleDiscount(int $id) : ?array
+    {
+        $post = \get_post($id);
+        if (!$post) {
+            return null;
+        }
+        $this->syncPostMeta([$id]);
+        return $this->processDiscount($post);
+    }
     public function processDiscountForSync(&$file) : int
     {
         return $this->syncPost($file);
@@ -29,11 +41,13 @@ class DiscountSyncService extends \ReviewX\Services\Service
     {
         try {
             $this->resetDiscountMetaState();
-            $query = DB::table('postmeta')->whereIn('meta_key', ['_used_by', 'maximum_amount', 'minimum_amount', 'free_shipping', 'date_expires', 'usage_limit_per_user', 'usage_limit', 'coupon_amount', 'discount_type', 'individual_use']);
+            $query = DB::table('postmeta')->whereIn('meta_key', ['_used_by', 'maximum_amount', 'minimum_amount', 'free_shipping', 'date_expires', 'usage_limit_per_user', 'usage_limit', 'coupon_amount', 'discount_type', 'individual_use', 'usage_count']);
             if (!empty($discountIds)) {
                 $query->whereIn('post_id', $discountIds);
             }
-            $query->chunk(100, function ($allPostMeta) {
+            // chunk() pages with LIMIT/OFFSET; without a unique order MySQL can return
+            // the same row on two pages and skip another, dropping coupon fields.
+            $query->orderBy('meta_id')->chunk(100, function ($allPostMeta) {
                 foreach ($allPostMeta as $postMetas) {
                     switch ($postMetas->meta_key) {
                         case '_used_by':
@@ -66,6 +80,9 @@ class DiscountSyncService extends \ReviewX\Services\Service
                         case 'individual_use':
                             $this->individualUseRelation[$postMetas->post_id] = $postMetas->meta_value;
                             break;
+                        case 'usage_count':
+                            $this->usageCountRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
+                            break;
                     }
                 }
             });
@@ -85,6 +102,7 @@ class DiscountSyncService extends \ReviewX\Services\Service
         $this->couponAmountRelation = [];
         $this->discountTypeRelation = [];
         $this->individualUseRelation = [];
+        $this->usageCountRelation = [];
     }
     public function syncPost(&$file)
     {
@@ -103,7 +121,7 @@ class DiscountSyncService extends \ReviewX\Services\Service
                     Helper::appendToJsonl($file, $formatedDiscount);
                     $discountCount++;
                 } else {
-                    \error_log(\sprintf('ReviewX: Skipping coupon ID %d for sync: single_code=%s, type=%s', $discount->ID, $hasCode ? 'yes' : 'no', $hasType ? 'yes' : 'no'));
+                    \ReviewX\Utilities\Helper::rvxLog(\sprintf('ReviewX: Skipping coupon ID %d for sync: single_code=%s, type=%s', $discount->ID, $hasCode ? 'yes' : 'no', $hasType ? 'yes' : 'no'));
                 }
             }
         });
@@ -125,7 +143,7 @@ class DiscountSyncService extends \ReviewX\Services\Service
             $includedProductIds = [];
         }
         $includedProductIds = \array_values(\array_diff($includedProductIds, $excludedProductIds));
-        return [
+        return DiscountPayload::build([
             'rid' => 'rid://Discount/' . (int) $discount->ID,
             "request_type" => 2,
             "wp_id" => (int) $discount->ID,
@@ -152,7 +170,7 @@ class DiscountSyncService extends \ReviewX\Services\Service
             "end_time" => $this->dateExpiresRelation[$discount->ID] ?? null ? \wp_date('H:i', $this->dateExpiresRelation[$discount->ID]) : null,
             "included_product_ids" => !empty($includedProductIds) ? $includedProductIds : null,
             "excluded_product_ids" => !empty($excludedProductIds) ? $excludedProductIds : null,
-        ];
+        ], (int) ($this->usageCountRelation[$discount->ID] ?? 0));
     }
     public function discountStatus($status) : int
     {

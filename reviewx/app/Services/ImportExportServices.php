@@ -3,6 +3,8 @@
 namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
+use ReviewX\Cache\Store;
+use ReviewX\Sync\WpWrite;
 use ReviewX\Api\ReviewImportAndExportApi;
 use ReviewX\CPT\CptHelper;
 use ReviewX\Services\Api\LoginService;
@@ -317,8 +319,8 @@ class ImportExportServices extends \ReviewX\Services\Service
                 // The per-user process lock serializes any overlap between cron and poller.
                 if (!\wp_next_scheduled(self::IMPORT_EVENT_HOOK, [$userId])) {
                     \wp_schedule_single_event(\time() + 1, self::IMPORT_EVENT_HOOK, [$userId]);
-                    if (\function_exists('ReviewX\\spawn_cron')) {
-                        \ReviewX\spawn_cron();
+                    if (\function_exists('spawn_cron')) {
+                        \spawn_cron();
                     }
                 }
                 return;
@@ -376,8 +378,8 @@ class ImportExportServices extends \ReviewX\Services\Service
             $this->logImportTrace('Skipping review row because the mapped product identifier could not be resolved.', 'warning', ['row' => $this->summarizeReviewRow($reviewData, $map), 'product_identifier' => $rawProductIdentifier, 'post_type' => $postType, 'map' => $map]);
             return ['status' => 'failed', 'comment_id' => 0, 'post_id' => 0, 'reply_success' => 0, 'reply_failed' => 0];
         }
-        \delete_transient("rvx_{$wpProductId}_latest_reviews");
-        \delete_transient("rvx_{$wpProductId}_latest_reviews_insight");
+        Store::forget("{$wpProductId}_latest_reviews");
+        Store::forget("{$wpProductId}_latest_reviews_insight");
         return $this->insertReview($wpProductId, $reviewData, $request, $postType);
     }
     public function insertReview($reviews_id, $review_data, $request, $post_type)
@@ -404,14 +406,14 @@ class ImportExportServices extends \ReviewX\Services\Service
             return ['status' => 'duplicate', 'comment_id' => $duplicateCommentId, 'post_id' => (int) $reviews_id];
         }
         $comment_id = self::withCommentSideEffectsSuspended(static function () use($comment_data) {
-            return \wp_insert_comment($comment_data);
+            return WpWrite::insertComment($comment_data);
         });
         $this->logImportTrace('wp_insert_comment returned.', $comment_id && !\is_wp_error($comment_id) ? 'debug' : 'warning', ['post_id' => (int) $reviews_id, 'comment_id' => $comment_id && !\is_wp_error($comment_id) ? (int) $comment_id : 0, 'comment_author' => $comment_data['comment_author'] ?? null, 'comment_type' => $comment_data['comment_type'] ?? null]);
         if ($comment_id && !\is_wp_error($comment_id)) {
             $titleKey = $request['map']['review_title'] ?? null;
             $titleValue = $titleKey && isset($review_data[$titleKey]) ? $review_data[$titleKey] : null;
-            \update_comment_meta($comment_id, 'rvx_title', $titleValue);
-            \update_comment_meta($comment_id, 'reviewx_title', $titleValue);
+            WpWrite::updateCommentMeta($comment_id, 'rvx_title', $titleValue);
+            WpWrite::updateCommentMeta($comment_id, 'reviewx_title', $titleValue);
             $ratingColumn = $request['map']['rating'] ?? null;
             $rating = $ratingColumn && isset($review_data[$ratingColumn]) ? (int) $review_data[$ratingColumn] : 5;
             if ($rating > 5) {
@@ -419,7 +421,7 @@ class ImportExportServices extends \ReviewX\Services\Service
             } elseif ($rating < 1) {
                 $rating = 1;
             }
-            \update_comment_meta($comment_id, 'rating', $rating);
+            WpWrite::updateCommentMeta($comment_id, 'rating', $rating);
             $processedMedia = [];
             if (!empty($mediaArray)) {
                 $this->logImportTrace('Processing attachments for imported review.', 'debug', ['comment_id' => (int) $comment_id, 'attachment_count' => \count($mediaArray)]);
@@ -431,10 +433,10 @@ class ImportExportServices extends \ReviewX\Services\Service
                 }
             }
             $processedMedia = \array_values(\array_unique($processedMedia));
-            \update_comment_meta($comment_id, 'reviewx_attachments', $processedMedia);
-            \update_comment_meta($comment_id, 'rvx_attachments', $processedMedia);
-            \update_comment_meta($comment_id, 'verified', Helper::arrayGet($request, 'verified'));
-            \update_comment_meta($comment_id, 'rvx_review_version', 'v2');
+            WpWrite::updateCommentMeta($comment_id, 'reviewx_attachments', $processedMedia);
+            WpWrite::updateCommentMeta($comment_id, 'rvx_attachments', $processedMedia);
+            WpWrite::updateCommentMeta($comment_id, 'verified', Helper::arrayGet($request, 'verified'));
+            WpWrite::updateCommentMeta($comment_id, 'rvx_review_version', 'v2');
             // Handle Review Reply
             $replySuccess = 0;
             $replyFailed = 0;
@@ -451,7 +453,7 @@ class ImportExportServices extends \ReviewX\Services\Service
                 $currentUser = Helper::getWpCurrentUser();
                 $replyData = ['comment_post_ID' => $reviews_id, 'comment_author' => $currentUser ? $currentUser->display_name : 'Shop Owner', 'comment_author_email' => $currentUser ? $currentUser->user_email : \get_option('admin_email'), 'comment_content' => $review_data[$replyContentColumn], 'comment_type' => 'comment', 'comment_parent' => $comment_id, 'comment_approved' => 1, 'comment_date' => \wp_date('Y-m-d H:i:s', $repliedAtTime), 'comment_date_gmt' => \gmdate('Y-m-d H:i:s', $repliedAtTime)];
                 $replyId = self::withCommentSideEffectsSuspended(static function () use($replyData) {
-                    return \wp_insert_comment($replyData);
+                    return WpWrite::insertComment($replyData);
                 });
                 if ($replyId && !\is_wp_error($replyId)) {
                     $replySuccess = 1;
@@ -516,7 +518,7 @@ class ImportExportServices extends \ReviewX\Services\Service
         if (!empty($posts)) {
             // Prefer exact title match
             foreach ($posts as $p) {
-                if (\strcasecmp(\trim(get_the_title($p)), \trim($title)) === 0) {
+                if (\strcasecmp(\trim((string) \get_the_title($p)), \trim((string) $title)) === 0) {
                     return (int) $p;
                 }
             }

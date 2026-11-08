@@ -21,6 +21,12 @@ class WooReviewTableHandler
     }
     public function handleAction($new_status, $old_status, $comment)
     {
+        // WordPress passes null when the comment has already gone (a status transition that
+        // races a delete). Reading it here used to raise notices and hand the null on to
+        // WooCommerce, which raised more.
+        if (!$comment instanceof \WP_Comment) {
+            return;
+        }
         $comment_id = $comment->comment_ID;
         $is_reply = $comment->comment_parent > 0;
         $sync_comment_id = $is_reply ? $comment->comment_parent : $comment_id;
@@ -42,6 +48,10 @@ class WooReviewTableHandler
     }
     private function handleReplyAction($new_status, $old_status, $wpUniqueId, $comment)
     {
+        // v2 clouds get replies through the parent review's live event.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         try {
             $reviewsApi = new ReviewsApi();
             if ($new_status === 'trash' || $new_status === 'spam') {
@@ -56,6 +66,10 @@ class WooReviewTableHandler
     }
     private function handleReviewAction($new_status, $old_status, $wpUniqueId)
     {
+        // v2 clouds get status changes through the review's live event.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         switch (\true) {
             case $this->isMoveToTrash($new_status, $old_status):
                 $this->moveToTrash($wpUniqueId);
@@ -105,7 +119,9 @@ class WooReviewTableHandler
     {
         try {
             $data = ["WpUniqueId" => $wpUniqueId];
-            (new ReviewsApi())->reviewMoveToTrash($data);
+            if (!\ReviewX\Sync\Dispatcher::handlesLive()) {
+                (new ReviewsApi())->reviewMoveToTrash($data);
+            }
         } catch (Exception $e) {
             // Move to trash failed
         }
@@ -117,7 +133,9 @@ class WooReviewTableHandler
     {
         try {
             $status = $this->resolveReviewStatus($new_status) ?? 1;
-            (new ReviewsApi())->restoreReview($wpUniqueId, $status);
+            if (!\ReviewX\Sync\Dispatcher::handlesLive()) {
+                (new ReviewsApi())->restoreReview($wpUniqueId, $status);
+            }
         } catch (Exception $e) {
             // Restored Form trash failed
         }

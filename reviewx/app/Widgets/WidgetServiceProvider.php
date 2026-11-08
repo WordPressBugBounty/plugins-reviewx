@@ -22,14 +22,14 @@ class WidgetServiceProvider extends ServiceProvider
     {
         // Register Classic WordPress Widgets
         \add_action('widgets_init', function () {
-            register_widget(ReviewListWidget::class);
-            register_widget(ReviewFormWidget::class);
-            register_widget(ReviewSummaryWidget::class);
-            register_widget(ReviewGraphWidget::class);
-            register_widget(ReviewStatsWidget::class);
-            register_widget(ReviewStarCountWidget::class);
-            register_widget(GoogleReviewsWidget::class);
-            register_widget(ReviewWithIdsWidget::class);
+            \register_widget(ReviewListWidget::class);
+            \register_widget(ReviewFormWidget::class);
+            \register_widget(ReviewSummaryWidget::class);
+            \register_widget(ReviewGraphWidget::class);
+            \register_widget(ReviewStatsWidget::class);
+            \register_widget(ReviewStarCountWidget::class);
+            \register_widget(GoogleReviewsWidget::class);
+            \register_widget(ReviewWithIdsWidget::class);
         });
         // Register Modern Gutenberg Blocks
         \add_action('init', function () {

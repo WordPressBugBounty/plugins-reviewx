@@ -16,6 +16,11 @@ class CouponSaveHandler
      */
     public function __invoke($post_id, $post = null, $update = \false)
     {
+        // Sync\Dispatcher owns this change when the cloud serves the live sync of
+        // API v2; this handler keeps its API v1 call for clouds that do not.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         // Only handle coupons
         if (\get_post_type($post_id) !== 'shop_coupon') {
             return;
@@ -78,10 +83,10 @@ class CouponSaveHandler
             (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
             if ($resp->getStatusCode() !== 200) {
                 $body = \method_exists($resp, 'autoParse') ? \json_encode($resp->autoParse()) : \json_encode($resp->getBody());
-                \error_log(\sprintf('ReviewX: Coupon sync to SaaS failed for wp_id %d, status %s, body: %s, payload: %s', $post_id, $resp->getStatusCode(), $body, \json_encode($payload)));
+                \ReviewX\Utilities\Helper::rvxLog(\sprintf('ReviewX: Coupon sync to SaaS failed for wp_id %d, status %s, body: %s, payload: %s', $post_id, $resp->getStatusCode(), $body, \json_encode($payload)));
             }
         } catch (\Throwable $e) {
-            \error_log('ReviewX: Coupon sync exception: ' . $e->getMessage() . ' payload: ' . \json_encode($payload));
+            \ReviewX\Utilities\Helper::rvxLog('ReviewX: Coupon sync exception: ' . $e->getMessage() . ' payload: ' . \json_encode($payload));
         }
     }
 }

@@ -64,6 +64,9 @@ class OrderApi extends \ReviewX\Api\BaseApi
      */
     public function delete($uid) : Response
     {
-        return $this->delete('orders/' . $uid);
+        // parent::, not $this->: this method shadows the HTTP verb, so calling
+        // $this->delete() here recursed until PHP ran out of stack — deleting an order
+        // on a cloud without live sync v2 crashed the request.
+        return parent::delete('orders/' . $uid);
     }
 }

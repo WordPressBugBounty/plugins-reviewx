@@ -13,6 +13,8 @@ class OnboardMenuHandler implements InvokableContract
         $rvxSites = \esc_sql($wpdb->prefix . 'rvx_sites');
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- One-time cleanup action
         $wpdb->query('TRUNCATE TABLE `' . $rvxSites . '`');
+        \ReviewX\Utilities\Plan::forgetAll();
+        // RVX-NOTICES: nothing cached from a previous account
         $sharedMethods = new SharedMethods();
         $is_pro_active = $sharedMethods->reviewx_is_old_pro_plugin_active();
         if ($is_pro_active === \true) {

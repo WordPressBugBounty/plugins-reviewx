@@ -3,12 +3,29 @@
 namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
+use ReviewX\Cache\Freshness;
+use ReviewX\Cache\Store;
 use ReviewX\Api\ReviewsApi;
 use ReviewX\CPT\CptHelper;
 class CacheServices extends \ReviewX\Services\Service
 {
     public const PENDING_REVIEW_NOTICE_SUMMARY_TRANSIENT = 'rvx_pending_review_notice_summary';
     public const PENDING_REVIEW_NOTICE_SYNC_HOOK = 'reviewx_pending_review_notice_sync';
+    /**
+     * A full sync rewrote the cloud's copy of this site's data: every cached copy of it is
+     * suspect, and for a couple of minutes none is rebuilt (see Cache\Freshness).
+     * Single changes go through Freshness::plan()/apply() instead, which clear only what
+     * the change can affect.
+     */
+    public function markCloudChanged() : void
+    {
+        Freshness::bulkFinished();
+    }
+    /** True while the Reviews screen's copies are settling after a change: read the cloud, keep nothing. */
+    public function cloudChangedRecently() : bool
+    {
+        return Freshness::open(Freshness::REVIEWS);
+    }
     public function currentUserCanAccessReviewx() : bool
     {
         return \is_user_logged_in() && (\current_user_can('manage_options') || \current_user_can('edit_others_posts') || \current_user_can('manage_woocommerce'));
@@ -45,7 +62,7 @@ class CacheServices extends \ReviewX\Services\Service
         $response = (new ReviewsApi())->statusSummary();
         if ($response->getStatusCode() >= 200 && $response->getStatusCode() < 300) {
             $summary = $this->normalizePendingReviewNoticeSummary($response->getApiData());
-            \set_transient(self::PENDING_REVIEW_NOTICE_SUMMARY_TRANSIENT, $summary, HOUR_IN_SECONDS);
+            \set_transient(self::PENDING_REVIEW_NOTICE_SUMMARY_TRANSIENT, $summary, \HOUR_IN_SECONDS);
             return $summary;
         }
         return $fallbackSummary;
@@ -116,10 +133,10 @@ class CacheServices extends \ReviewX\Services\Service
     {
         return $this->countTopLevelReviewsByStatus('0');
     }
-    public function saasStatusReviewCount()
+    public function saasStatusReviewCount() : array
     {
         $data = \get_transient('rvx_reviews_data_list');
-        if (\is_array($data)) {
+        if (\is_array($data) && isset($data['count']) && \is_array($data['count'])) {
             return $data['count'];
         }
         return [];
@@ -139,10 +156,10 @@ class CacheServices extends \ReviewX\Services\Service
         $spamReviewCount = $this->allReviewSpamCount();
         $trashReviewCount = $this->allReviewTrashCount();
         $saasData = $this->saasStatusReviewCount();
-        $saasApproveReviewCount = \array_key_exists('published', $saasData) ? $saasData['published'] : 0;
-        $saasPendingReviewCount = \array_key_exists('pending', $saasData) ? $saasData['pending'] : 0;
-        $saasSpamReviewCount = \array_key_exists('spam', $saasData) ? $saasData['spam'] : 0;
-        $saasTrashReviewCount = \array_key_exists('trash', $saasData) ? $saasData['trash'] : 0;
+        $saasApproveReviewCount = \is_array($saasData) && \array_key_exists('published', $saasData) ? $saasData['published'] : 0;
+        $saasPendingReviewCount = \is_array($saasData) && \array_key_exists('pending', $saasData) ? $saasData['pending'] : 0;
+        $saasSpamReviewCount = \is_array($saasData) && \array_key_exists('spam', $saasData) ? $saasData['spam'] : 0;
+        $saasTrashReviewCount = \is_array($saasData) && \array_key_exists('trash', $saasData) ? $saasData['trash'] : 0;
         if ($approveReviewCount != $saasApproveReviewCount) {
             return \true;
         }
@@ -165,10 +182,11 @@ class CacheServices extends \ReviewX\Services\Service
         \delete_transient('rvx_review_spam_data');
         \delete_transient('rvx_review_trash_data');
         \delete_transient('rvx_admin_aggregation');
-        \delete_transient('rvx_review_shortcode');
-        \delete_transient('rvx_shortcode_transient');
-        \delete_transient('rvx_shortcode_all_reviews');
+        Store::forget('review_shortcode', Store::SITEWIDE);
+        Store::forget('shortcode_transient', Store::SITEWIDE);
+        Store::forget('shortcode_all_reviews', Store::SITEWIDE);
         \delete_transient('rvx_ping_cache');
+        \ReviewX\Handlers\Dashboard\AdminDashboardWidget::forget();
         \wp_cache_delete('rvx_dashboard_site_data', 'reviewx');
         \wp_cache_delete('rvx_site_uid', 'reviewx');
         \wp_cache_delete('rvx_wc_data_exists', 'reviewx');
@@ -201,7 +219,18 @@ class CacheServices extends \ReviewX\Services\Service
         if (!$productId) {
             return;
         }
-        \delete_transient("rvx_{$productId}_latest_reviews");
-        \delete_transient("rvx_{$productId}_latest_reviews_insight");
+        Store::forget("{$productId}_latest_reviews");
+        Store::forget("{$productId}_latest_reviews_insight");
+    }
+    /**
+     * Drop every cached storefront review page (per product, per site-wide
+     * shortcode, insight/aggregation) at once by bumping the storefront cache
+     * version. Works under persistent object caches, unlike the old options-table
+     * DELETE … LIKE which was a no-op with Redis/Memcached.
+     */
+    public function removeAllStorefrontReviewCache() : void
+    {
+        Store::flush(Store::STOREFRONT);
+        Store::flush(Store::SITEWIDE);
     }
 }

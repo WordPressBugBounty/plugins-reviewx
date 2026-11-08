@@ -20,6 +20,11 @@ class CategoryUpdateHandler
     }
     public function __invoke($term_id)
     {
+        // Sync\Dispatcher owns this change when the cloud serves the live sync of
+        // API v2; this handler keeps its API v1 call for clouds that do not.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         $enabled_post_types = $this->cptHelper->usedCPT('used');
         $related_post_types = $this->taxonomyHandler->getPostTypesByTermId($term_id);
         if (empty(\array_intersect(\array_keys($enabled_post_types), $related_post_types))) {

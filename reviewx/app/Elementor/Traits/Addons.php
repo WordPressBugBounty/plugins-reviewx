@@ -57,6 +57,11 @@ trait Addons
             require_once $new_path;
             $widgets_manager->register(new \ReviewX\Cpt_Widgets());
         }
+        $list_path = REVIEWX_DIR_PATH . '/app/Elementor/Elements/Review_List_Widget.php';
+        if (\file_exists($list_path)) {
+            require_once $list_path;
+            $widgets_manager->register(new \ReviewX\Rvx_Review_List_Widget());
+        }
         if (!\file_exists($new_path)) {
             // File Path Not found
         }
@@ -72,7 +77,7 @@ trait Addons
         // set promotion extension enabled
         \array_push($active_elements, 'rx-promotion');
         foreach ($this->registered_extensions as $key => $extension) {
-            if (!\in_array($key, $active_elements)) {
+            if (!\in_array($key, $active_elements, \true)) {
                 continue;
             }
             new $extension['class']();

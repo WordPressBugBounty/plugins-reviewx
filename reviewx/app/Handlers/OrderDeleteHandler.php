@@ -12,6 +12,11 @@ class OrderDeleteHandler
     }
     public function __invoke($order_id)
     {
+        // Sync\Dispatcher owns this change when the cloud serves the live sync of
+        // API v2; this handler keeps its API v1 call for clouds that do not.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         $order = \wc_get_order($order_id);
         if (!$order) {
             return;

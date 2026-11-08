@@ -30,7 +30,7 @@ class ReviewDuplicateService extends \ReviewX\Services\Service
         }
         $sql = $wpdb->prepare("SELECT comment_ID, comment_author, comment_author_email, comment_content\n             FROM {$wpdb->comments}\n             WHERE comment_post_ID = %d\n               AND comment_parent = %d\n               AND comment_approved != 'trash'\n             ORDER BY comment_date_gmt ASC, comment_ID ASC", $commentPostId, $commentParent);
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Narrow duplicate lookup for a single post during import.
-        $candidates = $wpdb->get_results($sql, ARRAY_A);
+        $candidates = $wpdb->get_results($sql, \ARRAY_A);
         foreach ($candidates as $candidate) {
             $candidateIdentity = $this->normalizeIdentity((string) ($candidate['comment_author'] ?? ''), (string) ($candidate['comment_author_email'] ?? ''));
             if ($candidateIdentity !== $normalizedIdentity) {
@@ -149,7 +149,7 @@ class ReviewDuplicateService extends \ReviewX\Services\Service
         // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- Table names come from $wpdb and the post type values are safely bound through prepare().
         $sql = $wpdb->prepare("SELECT c.comment_ID,\n                    c.comment_post_ID,\n                    c.comment_author,\n                    c.comment_author_email,\n                    c.comment_content,\n                    c.comment_date,\n                    c.comment_date_gmt,\n                    p.post_title,\n                    p.post_type\n             FROM {$commentsTable} c\n             INNER JOIN {$postsTable} p ON p.ID = c.comment_post_ID\n             WHERE c.comment_parent = 0\n               AND c.comment_approved != 'trash'\n               AND p.post_type IN ({$placeholders})\n               AND p.post_status NOT IN ('trash', 'auto-draft')\n             ORDER BY c.comment_post_ID ASC, c.comment_date_gmt ASC, c.comment_ID ASC", $postTypes);
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Admin-triggered duplicate scan over managed review posts.
-        $rows = $wpdb->get_results($sql, ARRAY_A);
+        $rows = $wpdb->get_results($sql, \ARRAY_A);
         $groupedReviews = [];
         foreach ($rows as $row) {
             $identity = $this->normalizeIdentity((string) ($row['comment_author'] ?? ''), (string) ($row['comment_author_email'] ?? ''));

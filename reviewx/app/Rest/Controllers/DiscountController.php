@@ -71,7 +71,7 @@ class DiscountController
         }
         $resp = $this->couponService->discountSetting();
         if ($resp->getStatusCode() >= 200 && $resp->getStatusCode() < 300) {
-            \set_transient(self::DISCOUNT_SETTINGS_CACHE_KEY, $resp->getApiData(), HOUR_IN_SECONDS);
+            \set_transient(self::DISCOUNT_SETTINGS_CACHE_KEY, $resp->getApiData(), \HOUR_IN_SECONDS);
         }
         return Helper::getApiResponse($resp);
     }
@@ -118,7 +118,7 @@ class DiscountController
             }
             $response = $this->couponService->discountTemplateGet();
             if ($response->getStatusCode() >= 200 && $response->getStatusCode() < 300) {
-                \set_transient(self::DISCOUNT_TEMPLATE_CACHE_KEY, $response->getApiData(), HOUR_IN_SECONDS);
+                \set_transient(self::DISCOUNT_TEMPLATE_CACHE_KEY, $response->getApiData(), \HOUR_IN_SECONDS);
             }
             return Helper::saasResponse($response);
         } catch (Throwable $e) {

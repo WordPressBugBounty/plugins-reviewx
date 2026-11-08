@@ -1,0 +1,18 @@
+{# "Reviewed product" chip for site-wide lists. `review` = Alpine expr. Link opens in a new tab. #}
+{% set review = review|default('review') %}
+<template x-if="showProduct && {{ review }}?.product_title">
+  <a :href="{{ review }}.product_url || null" :target="{{ review }}.product_url ? '_blank' : null" rel="noopener noreferrer"
+     class="rvx-review-product rvx-group rvx-flex rvx-items-center rvx-gap-space8 rvx-rounded-control rvx-border rvx-border-line-subtle rvx-bg-surface-sunken rvx-ps-space5 rvx-pe-space12 rvx-py-space5 rvx-text-fg hover:rvx-border-merchant/50 hover:rvx-bg-merchant-soft rvx-transition rvx-duration-fast"
+     :class="{{ review }}.product_url ? '' : 'rvx-pointer-events-none'"
+     :aria-label="'{{ __('View product', 'reviewx')|e('js') }}: ' + {{ review }}.product_title">
+    <span class="rvx-review-product__image rvx-grid rvx-size-8 rvx-shrink-0 rvx-place-items-center rvx-overflow-hidden rvx-rounded-[6px] rvx-bg-surface rvx-border rvx-border-line-subtle rvx-text-fg-subtle">
+      <template x-if="{{ review }}.product_image"><img :src="{{ review }}.product_image" alt="" class="rvx-size-full rvx-object-cover" loading="lazy" /></template>
+      <template x-if="!{{ review }}.product_image">{% include 'storefront/ui/icon.twig' with { name: 'shopping-bag', size: 16 } %}</template>
+    </span>
+    <span class="rvx-min-w-0 rvx-flex-1">
+      <span class="rvx-block rvx-text-2xs rvx-uppercase rvx-tracking-wide rvx-text-fg-subtle">{{ __('Reviewed', 'reviewx') }}</span>
+      <span class="rvx-review-product__title rvx-block rvx-truncate rvx-text-sm rvx-font-semibold" x-text="{{ review }}.product_title"></span>
+    </span>
+    <span x-show="{{ review }}.product_url" class="rvx-shrink-0 rvx-text-fg-subtle group-hover:rvx-text-merchant">{% include 'storefront/ui/icon.twig' with { name: 'open-in-new', size: 16, mirror: true } %}</span>
+  </a>
+</template>

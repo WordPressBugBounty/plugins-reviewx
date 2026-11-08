@@ -27,6 +27,7 @@ return function (Plugin $plugin) {
             $menu->add(\__("Google Review", "reviewx"), \ReviewX\Handlers\GoogleReviewsHandler::class, 'manage_options')->icon('dashicons-smiley');
             $menu->add(\__("Import / Export", "reviewx"), \ReviewX\Handlers\ImportExpotHandler::class, 'manage_options')->icon('dashicons-smiley')->slug('reviewx_import_export');
             $menu->add(\__("Custom Post Reviews", "reviewx"), \ReviewX\Handlers\CptReviewsHandler::class, 'manage_options')->icon('dashicons-smiley')->slug('reviewx_cpt_review');
+            $menu->add(\__("Shortcodes", "reviewx"), \ReviewX\Handlers\ShortcodesHandler::class, 'manage_options')->icon('dashicons-smiley')->slug('reviewx_shortcodes');
             $menu->add(\__("Settings", "reviewx"), \ReviewX\Handlers\GeneralSettingHandler::class, 'manage_options')->icon('dashicons-smiley')->slug('reviewx_settings');
             $menu->add(\__("Tools", "reviewx"), \ReviewX\Handlers\ToolsHandler::class, 'manage_options')->icon('dashicons-smiley')->slug('reviewx_tools');
         });

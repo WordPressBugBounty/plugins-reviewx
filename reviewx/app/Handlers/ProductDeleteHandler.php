@@ -18,6 +18,11 @@ class ProductDeleteHandler
     }
     public function __invoke($product_id)
     {
+        // Sync\Dispatcher owns this change when the cloud serves the live sync of
+        // API v2; this handler keeps its API v1 call for clouds that do not.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         // Define the target post types
         $enabled_post_types = $this->cptHelper->usedCPT('used');
         $post = \get_post($product_id);

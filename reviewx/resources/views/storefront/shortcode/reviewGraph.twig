@@ -1,24 +1,9 @@
-<div x-data="{
-         ...__reviewXState__(),  // Spread the state from the function
-         rawTitle: '{{ title }}',    // Set the title from Twig
-         showTitle: true          // Default to true, will be evaluated in x-init
-     }"
-     id="review-graph-container" 
-     class="rvx-container rvx-mx-auto"
-     x-init="
-         // Initialize the review graph
-         await initializeReviewGraphShortCodes({ data: '{{ data }}' });
-     ">
-
-
-    <!-- Title -->
-    <h2 x-show="rawTitle !== 'false'"
-        x-cloak
-        class="rvx-text-1xl rvx-font-bold rvx-mb-[10px!important] rvx-mt-[5px!important]"
-        x-text="rawTitle">
-    </h2>
-
-    <div id="rvx-review-graph" class="rvx-flex rvx-justify-between rvx-items-center">
-        {% include "storefront/widget/Features/Aggregations/aggregations.twig" %}
-    </div>
+{# [rvx-criteria-graph] — distribution bars + criteria averages, no list. #}
+<div class="rvx-storefront rvx-review-graph" {% if color_mode|default('') %}data-rvx-color-mode="{{ color_mode|e('html_attr') }}"{% endif %} data-rvx-post-type="{{ config.product.postType|default('product')|e('html_attr') }}" x-data="rvxStorefront($el)" data-rvx-config="{{ config|json_encode|e('html_attr') }}" data-rvx-view="stats">
+  {% if title != 'false' and title %}<h2 class="rvx-review-shortcode__title rvx-text-2xl rvx-font-bold rvx-text-fg rvx-mb-space16">{{ title }}</h2>{% endif %}
+  <template x-if="status === 'loading'">{% include 'storefront/ui/skeleton.twig' with { variant: 'overview' } %}</template>
+  <template x-if="status === 'error'">{% include 'storefront/ui/error-state.twig' %}</template>
+  <template x-if="status === 'ready' && aggregation">
+    <div id="{{ rvx_root_id('rvx-review-graph') }}">{% include 'storefront/widget/Features/Overview/index.twig' %}</div>
+  </template>
 </div>

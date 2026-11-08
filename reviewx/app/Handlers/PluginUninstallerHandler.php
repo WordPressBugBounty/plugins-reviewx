@@ -26,6 +26,8 @@ class PluginUninstallerHandler
         // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall cleanup
         $wpdb->query('TRUNCATE TABLE `' . $rvxSites . '`');
         (new \ReviewX\Services\CacheServices())->removeCache();
+        \ReviewX\Utilities\Plan::forgetAll();
+        \ReviewX\Utilities\BillingNotices::uninstall();
         (new \ReviewX\Services\Api\LoginService())->resetPostMeta();
         // Continue uninstall cleanly
         return \true;

@@ -2,10 +2,10 @@
 
 namespace ReviewX\Elementor\Traits;
 
-if (!\defined('ABSPATH')) {
-    exit;
-}
-// Exit if accessed directly
+// If this file is called directly, abort. The `||` form is the one that survives
+// php-scoper: it rewrites `!defined(...)` to `!\defined(...)`, which hides the
+// guard from WordPress's Plugin Check.
+\defined('ABSPATH') || exit;
 /**
  * Trait Library
  * @package ReviewX\Elementor\Traits

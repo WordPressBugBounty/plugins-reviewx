@@ -72,7 +72,7 @@ class AuthController implements InvokableContract
             \delete_metadata('user', 0, $review_key, '', \true);
             return Helper::saasResponse($response);
         } catch (Exception $e) {
-            \error_log('ReviewX: Login failed: ' . $e->getMessage());
+            \ReviewX\Utilities\Helper::rvxLog('ReviewX: Login failed: ' . $e->getMessage());
             $errorCode = $e->getCode() === 0 ? Response::HTTP_INTERNAL_SERVER_ERROR : $e->getCode();
             $message = $e->getCode() === 0 ? 'Internal Server Error' : $e->getMessage();
             return Helper::rvxApi(['error' => $message])->fails($message, $errorCode);
@@ -112,7 +112,7 @@ class AuthController implements InvokableContract
             \set_transient('rvx_reset_sync_flag', \true);
             return Helper::saasResponse($response);
         } catch (Exception $e) {
-            \error_log('ReviewX: License login failed: ' . $e->getMessage());
+            \ReviewX\Utilities\Helper::rvxLog('ReviewX: License login failed: ' . $e->getMessage());
             $errorCode = $e->getCode() === 0 ? Response::HTTP_INTERNAL_SERVER_ERROR : $e->getCode();
             $message = $e->getCode() === 0 ? 'Internal Server Error' : $e->getMessage();
             return Helper::rvxApi(['error' => $message])->fails($message, $errorCode);
@@ -202,7 +202,7 @@ class AuthController implements InvokableContract
             \set_transient('rvx_reset_sync_flag', \true);
             return Helper::saasResponse($response);
         } catch (Exception $e) {
-            \error_log('ReviewX: Registration failed: ' . $e->getMessage());
+            \ReviewX\Utilities\Helper::rvxLog('ReviewX: Registration failed: ' . $e->getMessage());
             $errorCode = $e->getCode() === 0 ? Response::HTTP_INTERNAL_SERVER_ERROR : $e->getCode();
             $message = $e->getCode() === 0 ? 'Internal Server Error' : $e->getMessage();
             return Helper::rvxApi(['error' => $message])->fails($message, $errorCode);

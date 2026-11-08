@@ -1,63 +1,117 @@
-<template x-if="layoutView === 'masonry' && review?.attachments?.length">
-    <div class="rvx-relative">
-        <img x-show="getFileType(review.attachments[0]).isImage" :src="review.attachments[0]" alt="test" class="!rvx-w-full !rvx-max-h-[166px] !rvx-h-[166px] rvx-object-cover !rvx-rounded-t-lg rvx-rounded-none" />
-        <video x-show="getFileType(review.attachments[0]).isVideo" width="100%" height="200">
-            <source :src="review.attachments[0]">
-        </video>
-        <template x-if="isHaveMultipleAttachment(review.attachments.length, 1)">
-            <div class="rvx-flex rvx-items-center rvx-gap-space5 rvx-bg-[#212121B2] rvx-rounded-md rvx-p-space5 rvx-absolute rvx-top-[10px] rvx-right-[10px] rvx-text-white rvx-cursor-pointer">
-                <span class="!rvx-text-[10px]">
-                    +
-                    <span x-text="review.attachments.length - 1 "></span>
-                </span>
-                <span class="material-symbols-rounded rvx-text-[16px]">photo_library</span>
-            </div>
-        </template>
-    </div>
-</template>
+{#
+  One review card. Expects `review` in scope (x-for). Layout-aware: masonry shows a
+  hero image; grid/masonry truncate the text and open the detail dialog on click.
+#}
+{# No overflow clipping on the card: popovers (share menu) must escape; media rounds itself. #}
+<article class="rvx-review-card rvx-columns-box rvx-relative rvx-flex rvx-flex-col rvx-min-w-0 rvx-max-w-full rvx-p-0 rvx-rounded-card rvx-border rvx-bg-surface rvx-shadow-xs rvx-transition rvx-duration-base hover:rvx-shadow-md hover:rvx-z-raised"
+         :class="review?.is_highlighted ? 'rvx-border-merchant/60 rvx-ring-1 rvx-ring-merchant/30' : 'rvx-border-line-subtle'">
 
-<div class="rvx-cursor-pointer rvx-review-inner rvx-p-space16">
-    <div class="rvx-review-card__body !rvx-break-words rvx-space-y-space12" @click="selectedReviewDetailsHandler(review)">
-        {% include 'storefront/widget/Features/Reviews/ReviewerInfo.twig' %}
-
-        <div class="rvx-font-nunito rvx-review-info">
-            <!-- Review Info -->
-                <p class="!rvx-text-[12px] rvx-text-neutral-500 rvx-review-info__date" x-text="review.created_at">
-                </p>
-                <p x-show="reviewSettingsData?.data?.setting?.review_settings.reviews.allow_review_titles"
-                   class="!rvx-text-[16px] rvx-text-neutral-800 rvx-font-semibold rvx-leading-[28px] rvx-mb-space12 rvx-review-info__title" x-text="review.title">
-                </p>
-            <div class="rvx-space-y-space12">
-                <!-- feedback -->
-                <p class="!rvx-text-[16px] rvx-leading-[32px] rvx-text-neutral-700 rvx-mb-space12 rvx-review-info__feedback"
-                   x-text="layoutView === 'list' ? review.feedback : layoutView === 'grid' ? truncateString(review.feedback, 184) : truncateString(review.feedback, 300)"></p>
-
-                <!-- feedback images -->
-                <template x-if="layoutView !== 'masonry' && review.attachments?.length">
-                    <div class="rvx-flex rvx-gap-space16 rvx-mb-space12 rvx-flex-wrap rvx-review-info__images">
-                        <template x-for="file in review.attachments">
-                            <div>
-                                <img @click.stop="selectedReviewDetailsHandler(review, file)" x-show="getFileType(file).isImage" :src="file" alt="test" class="rvx-col-span-4 !rvx-rounded-md rvx-object-cover" :class="`${layoutView === 'grid' ? '!rvx-size-[48px]' : '!rvx-size-[80px]'}`" />
-                                <video @click.stop="selectedReviewDetailsHandler(review, file)" x-show="getFileType(file).isVideo" width="80" height="80" class="rvx-col-span-4 !rvx-rounded-md rvx-object-cover" :class="`${layoutView === 'grid' ? '!rvx-size-[48px]' : '!rvx-size-[80px]'}`">
-                                    <source :src="file">
-                                </video>
-                            </div>
-                        </template>
-                    </div>
-                </template>
-
-                <!-- owner replied -->
-                {% include 'storefront/widget/Features/Reviews/OwnerReply.twig' %}
-            </div>
+  {# Masonry hero #}
+  <template x-if="layout === 'masonry' && review?.attachments?.length">
+    <button type="button" class="rvx-relative rvx-block rvx-w-full rvx-overflow-hidden rvx-rounded-t-[calc(var(--rvx-radius-card)-1px)] rvx-bg-surface-sunken rvx-text-start" @click="openReview(review, review.attachments[0])" :aria-label="'{{ __('Open review media', 'reviewx')|e('js') }}'">
+      <template x-if="kind(review.attachments[0]) === 'image'">
+        <img :src="review.attachments[0]" alt="" class="rvx-h-[180px] rvx-w-full rvx-object-cover" loading="lazy" />
+      </template>
+      <template x-if="kind(review.attachments[0]) === 'video'">
+        <div class="rvx-relative">
+          <video :src="review.attachments[0]" class="rvx-h-[180px] rvx-w-full rvx-object-cover" preload="metadata" muted playsinline></video>
+          <span class="rvx-absolute rvx-inset-0 rvx-grid rvx-place-items-center rvx-text-fg-inverse"><span class="rvx-grid rvx-place-items-center rvx-size-12 rvx-rounded-pill rvx-bg-surface-overlay/60">{% include 'storefront/ui/icon.twig' with { name: 'play', size: 26 } %}</span></span>
         </div>
+      </template>
+      <span x-show="review.attachments.length > 1" class="rvx-absolute rvx-top-space8 rvx-end-space8 rvx-inline-flex rvx-items-center rvx-gap-[4px] rvx-rounded-pill rvx-bg-surface-overlay/70 rvx-px-space8 rvx-py-[3px] rvx-text-xs rvx-font-semibold rvx-text-fg-inverse">
+        {% include 'storefront/ui/icon.twig' with { name: 'photo-library', size: 14 } %}
+        <span x-text="review.attachments.length"></span>
+      </span>
+    </button>
+  </template>
 
+  <div class="rvx-review-inner rvx-flex rvx-flex-1 rvx-flex-col rvx-gap-space12 rvx-p-space16">
+    {% include 'storefront/widget/Features/Reviews/ReviewProduct.twig' with { review: 'review' } %}
+    <div class="rvx-review-card__body rvx-flex rvx-flex-1 rvx-flex-col rvx-gap-space12">
+
+      {# Reviewer #}
+      <header class="rvx-review-user rvx-flex rvx-items-start rvx-gap-space12">
+        {% include 'storefront/ui/avatar.twig' with { review: 'review', size: 'md' } %}
+        <div class="rvx-min-w-0 rvx-flex-1">
+          <div class="rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-x-space8 rvx-gap-y-[2px]">
+            <p class="rvx-review-user__name rvx-min-w-0 rvx-truncate rvx-text-base rvx-font-semibold rvx-text-fg" x-text="reviewerName(review)"></p>
+            <template x-if="showFlag(review)">
+              <img :src="review.reviewer_flag" :alt="review.reviewer_country_short_name || ''" :title="review.reviewer_country_short_name || ''" class="rvx-h-[14px] rvx-w-[20px] rvx-rounded-[2px] rvx-object-cover" loading="lazy" />
+            </template>
+            <template x-if="showVerified(review)">
+              <span class="rvx-review-user__verify rvx-inline-flex rvx-items-center rvx-gap-[3px] rvx-text-xs rvx-font-semibold rvx-text-success">
+                {% include 'storefront/ui/icon.twig' with { name: 'check-circle', size: 14 } %}
+                {{ __('Verified', 'reviewx') }}
+              </span>
+            </template>
+          </div>
+          <div class="rvx-mt-[4px] rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-x-space8 rvx-gap-y-[2px]">
+            {% include 'storefront/ui/stars.twig' with { value: 'Number(review.rating) || 0', size: 16 } %}
+            <time class="rvx-review-info__date rvx-text-xs rvx-text-fg-subtle" x-text="review.created_at"></time>
+          </div>
+        </div>
+      </header>
+
+      {# Body #}
+      <div class="rvx-review-info rvx-space-y-space8 rvx-break-words">
+        <template x-if="reviewSettings.allow_review_titles && review.title">
+          <h3 class="rvx-review-info__title rvx-text-lg rvx-font-semibold rvx-leading-snug rvx-text-fg" x-text="review.title"></h3>
+        </template>
+        <p class="rvx-review-info__feedback rvx-text-base rvx-leading-relaxed rvx-text-fg-muted rvx-whitespace-pre-line" x-text="excerpt(review)"></p>
+        <button type="button" x-show="isTruncated(review)" class="rvx-text-sm rvx-font-semibold rvx-text-fg-link hover:rvx-underline" @click="openReview(review)">{{ __('Read more', 'reviewx') }}</button>
+
+        <template x-if="criteriaOf(review).length">
+          <ul class="rvx-flex rvx-flex-wrap rvx-gap-x-space12 rvx-gap-y-[4px] rvx-pt-[2px]">
+            <template x-for="c in criteriaOf(review)" :key="c.key">
+              <li class="rvx-inline-flex rvx-items-center rvx-gap-[4px] rvx-text-xs rvx-text-fg-subtle">
+                <span x-text="c.name"></span>
+                <span class="rvx-inline-flex rvx-items-center rvx-gap-[2px] rvx-font-semibold rvx-text-fg"><span x-text="c.value"></span>{% include 'storefront/ui/icon.twig' with { name: 'star', size: 12, class: 'rvx-text-merchant-star' } %}</span>
+              </li>
+            </template>
+          </ul>
+        </template>
+
+        {# Attachments (list / grid) #}
+        <template x-if="layout !== 'masonry' && review.attachments?.length">
+          <ul class="rvx-review-info__images rvx-flex rvx-flex-wrap rvx-gap-space8 rvx-pt-[4px]">
+            <template x-for="(file, i) in review.attachments" :key="i">
+              <li>
+                <button type="button" class="rvx-review-info__image rvx-relative rvx-block rvx-overflow-hidden rvx-rounded-control rvx-bg-surface-sunken rvx-border rvx-border-line-subtle" :class="layout === 'grid' ? 'rvx-size-14' : 'rvx-size-20'" @click.stop="openReview(review, file)" :aria-label="'{{ __('Open attachment', 'reviewx')|e('js') }} ' + (i + 1)">
+                  <template x-if="kind(file) === 'image'"><img :src="file" alt="" class="rvx-size-full rvx-object-cover" loading="lazy" /></template>
+                  <template x-if="kind(file) === 'video'">
+                    <span class="rvx-grid rvx-size-full rvx-place-items-center rvx-text-fg-subtle">{% include 'storefront/ui/icon.twig' with { name: 'play', size: 24 } %}</span>
+                  </template>
+                </button>
+              </li>
+            </template>
+          </ul>
+        </template>
+
+        {# Owner reply #}
+        <template x-if="review.reply">
+          <div class="rvx-review-owner-replay rvx-mt-space8 rvx-rounded-card rvx-bg-surface-sunken rvx-border-s-2 rvx-border-merchant rvx-ps-space12 rvx-pe-space12 rvx-py-space12">
+            <div class="rvx-flex rvx-items-center rvx-gap-space8">
+              <template x-if="review.shop_icon_url">
+                <img :src="review.shop_icon_url" alt="" class="rvx-size-6 rvx-rounded-pill rvx-object-cover rvx-bg-surface rvx-border rvx-border-line" loading="lazy" />
+              </template>
+              <template x-if="!review.shop_icon_url">
+                <span class="rvx-review-owner-replay__icon rvx-text-fg-subtle">{% include 'storefront/ui/icon.twig' with { name: 'reply', size: 18, mirror: true } %}</span>
+              </template>
+              <p class="rvx-review-owner-replay__owner-name rvx-text-sm rvx-font-semibold rvx-text-fg">
+                {{ __('Shop owner', 'reviewx') }}
+                <span class="rvx-review-owner-replay__text rvx-font-normal rvx-text-fg-subtle">{{ __('replied', 'reviewx') }}</span>
+                <span class="rvx-review-owner-replay__date rvx-font-normal rvx-text-fg-subtle rvx-ms-[2px]" x-text="review.replied_at"></span>
+              </p>
+            </div>
+            <p class="rvx-review-owner-replay__feedback rvx-mt-space5 rvx-text-sm rvx-leading-relaxed rvx-text-fg-muted rvx-whitespace-pre-line" x-text="layout === 'list' ? review.reply : truncateString(review.reply, 200)"></p>
+          </div>
+        </template>
+      </div>
     </div>
-    <!-- Help info -->
-    {% include 'storefront/widget/Features/Reviews/ReviewHelpInfo.twig' %}
-</div>
 
-
-
-
-
-
+    {# Footer: helpful / share #}
+    <template x-if="showLikes || showDislikes || showShare">
+      {% include 'storefront/widget/Features/Reviews/ReviewActions.twig' with { review: 'review' } %}
+    </template>
+  </div>
+</article>

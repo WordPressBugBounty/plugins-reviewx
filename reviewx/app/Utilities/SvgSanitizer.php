@@ -29,6 +29,8 @@ class SvgSanitizer
      */
     public static function sanitizeFile(string $filePath) : bool
     {
+        // Plain check on a file we are about to rewrite in place.
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_is_writable
         if (!\file_exists($filePath) || !\is_writable($filePath)) {
             return \false;
         }
@@ -39,6 +41,8 @@ class SvgSanitizer
         $clean = self::sanitize($raw);
         if ($clean === null) {
             // Completely invalid SVG – remove the file.
+            // Deletes an upload we have just rejected as unsafe.
+            // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
             @\unlink($filePath);
             return \false;
         }
@@ -53,7 +57,10 @@ class SvgSanitizer
     public static function sanitize(string $svgContent) : ?string
     {
         // Prevent XXE (XML External Entity) attacks.
-        $previousValue = \libxml_disable_entity_loader(\true);
+        // libxml_disable_entity_loader() is deprecated in PHP 8.0+ where entity loading is disabled by default.
+        if (\PHP_VERSION_ID < 80000) {
+            $previousValue = \libxml_disable_entity_loader(\true);
+        }
         \libxml_use_internal_errors(\true);
         $dom = new \DOMDocument();
         $dom->formatOutput = \false;
@@ -62,7 +69,9 @@ class SvgSanitizer
         // Load the SVG as XML.
         $loaded = $dom->loadXML($svgContent, \LIBXML_NOENT | \LIBXML_NONET | \LIBXML_COMPACT);
         // Restore previous libxml settings.
-        \libxml_disable_entity_loader($previousValue);
+        if (\PHP_VERSION_ID < 80000 && isset($previousValue)) {
+            \libxml_disable_entity_loader($previousValue);
+        }
         \libxml_clear_errors();
         if (!$loaded) {
             return null;

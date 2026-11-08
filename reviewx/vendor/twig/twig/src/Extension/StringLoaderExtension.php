@@ -15,7 +15,7 @@ final class StringLoaderExtension extends AbstractExtension
 {
     public function getFunctions() : array
     {
-        return [new TwigFunction('template_from_string', 'twig_template_from_string', ['needs_environment' => \true])];
+        return [new TwigFunction('template_from_string', '\\ReviewX\twig_template_from_string', ['needs_environment' => \true])];
     }
 }
 namespace ReviewX;

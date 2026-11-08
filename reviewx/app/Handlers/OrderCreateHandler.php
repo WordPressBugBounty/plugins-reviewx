@@ -13,6 +13,11 @@ class OrderCreateHandler
 {
     public function __invoke($order_id)
     {
+        // Sync\Dispatcher owns this change when the cloud serves the live sync of
+        // API v2; this handler keeps its API v1 call for clouds that do not.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         try {
             $order = \wc_get_order($order_id);
             if (!$order) {
@@ -54,7 +59,7 @@ class OrderCreateHandler
         // NULL when the buyer has no identity yet — SaaS then resolves/creates the customer
         // from customer_email on the next order update instead of linking a bogus "uid-0".
         $customer_wp_unique_id = Helper::customerWpUniqueId($customer_id, $email);
-        return ['order' => ["wp_id" => (int) $order->get_id(), "customer_wp_unique_id" => $customer_wp_unique_id, "customer_email" => $email, "subtotal" => (double) $order->get_subtotal(), "tax" => (double) $order->get_total_tax(), "total" => (double) $order->get_total(), "status" => Helper::orderStatus($order->get_status()), "delivered_at" => null, "review_request_email_sent_at" => null, "review_reminder_email_sent_at" => null, "photo_review_email_sent_at" => null, "paid_at" => $paid_at, "created_at" => $created_at, "updated_at" => $updated_at], 'order_items' => $this->orderItems($order)];
+        return ['order' => ["wp_id" => (int) $order->get_id(), "customer_wp_unique_id" => $customer_wp_unique_id, "customer_email" => $email, "subtotal" => (float) $order->get_subtotal(), "tax" => (float) $order->get_total_tax(), "total" => (float) $order->get_total(), "status" => Helper::orderStatus($order->get_status()), "delivered_at" => null, "review_request_email_sent_at" => null, "review_reminder_email_sent_at" => null, "photo_review_email_sent_at" => null, "paid_at" => $paid_at, "created_at" => $created_at, "updated_at" => $updated_at], 'order_items' => $this->orderItems($order)];
     }
     public function orderItems($order)
     {
@@ -65,7 +70,7 @@ class OrderCreateHandler
         $fulfilled_at = $date_completed ? \wp_date('Y-m-d H:i:s', $date_completed->getTimestamp()) : null;
         foreach ($order_items as $order_item) {
             $product = $order_item->get_product();
-            $item_data = ["wp_id" => (int) $order_item->get_id(), "wp_unique_id" => Client::getUid() . '-' . (int) $order_item->get_id(), "product_wp_unique_id" => Client::getUid() . '-' . (int) $product->get_id(), "review_id" => null, "site_id" => Client::getSiteId(), "name" => $product->get_name(), "quantity" => $order_item->get_quantity(), "price" => (double) $product->get_price(), "reviewed_at" => null, "fulfillment_status" => $fulfillment_status, "fulfilled_at" => $fulfilled_at];
+            $item_data = ["wp_id" => (int) $order_item->get_id(), "wp_unique_id" => Client::getUid() . '-' . (int) $order_item->get_id(), "product_wp_unique_id" => Client::getUid() . '-' . (int) $product->get_id(), "review_id" => null, "site_id" => Client::getSiteId(), "name" => $product->get_name(), "quantity" => $order_item->get_quantity(), "price" => (float) $product->get_price(), "reviewed_at" => null, "fulfillment_status" => $fulfillment_status, "fulfilled_at" => $fulfilled_at];
             $items_data[] = $item_data;
         }
         return $items_data;

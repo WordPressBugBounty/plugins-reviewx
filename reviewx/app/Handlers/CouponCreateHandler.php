@@ -68,10 +68,10 @@ class CouponCreateHandler implements InvokableContract
             $resp = (new DiscountApi())->couponSync($payload);
             (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
             if ($resp->getStatusCode() !== 200) {
-                \error_log(\sprintf('ReviewX: CouponCreateHandler sync failed for wp_id %d, status %s', $coupon_id, $resp->getStatusCode()));
+                \ReviewX\Utilities\Helper::rvxLog(\sprintf('ReviewX: CouponCreateHandler sync failed for wp_id %d, status %s', $coupon_id, $resp->getStatusCode()));
             }
         } catch (\Throwable $e) {
-            \error_log('ReviewX: CouponCreateHandler sync exception: ' . $e->getMessage());
+            \ReviewX\Utilities\Helper::rvxLog('ReviewX: CouponCreateHandler sync exception: ' . $e->getMessage());
         }
     }
 }

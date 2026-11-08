@@ -33,7 +33,7 @@ class ReachabilityService extends \ReviewX\Services\Service
         if (\defined('REVIEWX_SKIP_REACHABILITY') && REVIEWX_SKIP_REACHABILITY) {
             return \true;
         }
-        return !Helper::plugin()->isProduction();
+        return \false;
     }
     /**
      * Ask the SaaS to verify this site. Cached, so revisiting onboarding does not
@@ -44,7 +44,7 @@ class ReachabilityService extends \ReviewX\Services\Service
     public function check(bool $force = \false) : array
     {
         if ($this->isExempt()) {
-            return $this->result(\true, 'development', \__('Development build — site verification skipped.', 'reviewx'));
+            return $this->result(\true, 'development', \__('Development build - site verification skipped.', 'reviewx'));
         }
         if (!$force) {
             $cached = \get_transient(self::RESULT_TRANSIENT);

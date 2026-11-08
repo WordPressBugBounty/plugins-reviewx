@@ -50,6 +50,8 @@ Route::group(['prefix' => '/api/v1'], function () {
     Route::get('/storefront/(?P<product_id>[a-zA-Z0-9-]+)/wp', [StoreFrontReviewController::class, 'wpLocalStorageData']);
     Route::get('/storefront/thanks/message', [StoreFrontReviewController::class, 'thanksMessage']);
     Route::get('/storefront/wp/settings', [StoreFrontReviewController::class, 'getLocalSettings']);
+    Route::get('/storefront/session', [StoreFrontReviewController::class, 'session']);
+    Route::get('/storefront/all/insight', [StoreFrontReviewController::class, 'getWidgetAllInsightForSite']);
 });
 /**
  * Storefront Write Endpoints — Protected by StorefrontNonceMiddleware.
@@ -81,6 +83,9 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::get('/reviews/duplicates', [ReviewController::class, 'duplicateReviewList']);
     Route::post('/reviews/duplicates/scan', [ReviewController::class, 'scanDuplicateReviews']);
     Route::post('/reviews/duplicates/remove', [ReviewController::class, 'removeDuplicateReviews']);
+    Route::get('/reviews/orphans', [ReviewController::class, 'orphanReviewList']);
+    Route::post('/reviews/orphans/scan', [ReviewController::class, 'scanOrphanReviews']);
+    Route::post('/reviews/orphans/remove', [ReviewController::class, 'removeOrphanReviews']);
     Route::get('/reviews/(?P<wpUniqueId>[a-zA-Z0-9-]+)', [ReviewController::class, 'show']);
     Route::put('/reviews/(?P<wpUniqueId>[a-zA-Z0-9-]+)/update', [ReviewController::class, 'update']);
     Route::delete('/reviews/(?P<wpUniqueId>[a-zA-Z0-9-]+)/delete', [ReviewController::class, 'delete']);
@@ -90,6 +95,7 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::post('/reviews/(?P<wpUniqueId>[a-zA-Z0-9-]+)/send/update/request/email', [ReviewController::class, 'updateReqEmail']);
     Route::post('/reviews/bulk/status/update', [ReviewController::class, 'reviewBulkUpdate']);
     Route::post('/reviews/bulk/delete', [ReviewController::class, 'reviewBulkSoftDelete']);
+    Route::post('/reviews/approve/all', [ReviewController::class, 'reviewApproveAll']);
     Route::get('/reviews/get/aggregation', [ReviewController::class, 'reviewAggregation']);
     Route::get('/wp/products', [ProductController::class, 'wpProducts']);
     Route::get('/products/selectable', [ProductController::class, 'selectable']);
@@ -136,6 +142,7 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
      * Widget Settings
      */
     Route::get('/settings/widget/get', [SettingController::class, 'getAPiWidgetSettings']);
+    Route::get('/settings/capabilities', [SettingController::class, 'capabilities']);
     Route::post('/settings/widget/save', [SettingController::class, 'saveApiWidgetSettings']);
     /**
      * General Settings
@@ -236,6 +243,7 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::post('custom/store', [CptController::class, 'cptStore']);
     Route::post('custom/(?P<uid>[a-zA-Z0-9-]+)/update', [CptController::class, 'cptUpdate']);
     Route::post('custom/(?P<uid>[a-zA-Z0-9-]+)/delete', [CptController::class, 'cptDelete']);
+    Route::post('custom/product/status', [CptController::class, 'productStatusChange']);
     Route::post('custom/(?P<uid>[a-zA-Z0-9-]+)/status', [CptController::class, 'cptStatusChange']);
     // WordPress custom post show this route
     Route::get('custom/wp/get', [CptController::class, 'customPostTypes']);
@@ -256,11 +264,17 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
      */
     Route::get('/data/sync', [DataSyncController::class, 'dataSync']);
     Route::get('/sync/status', [DataSyncController::class, 'syncStatus']);
+    Route::get('/sync/log', [DataSyncController::class, 'syncLog']);
+    Route::post('/sync/run', [DataSyncController::class, 'syncRun']);
+    Route::post('/sync/notice/dismiss', [DataSyncController::class, 'dismissSyncNotice']);
+    Route::post('/sync/log/clear', [DataSyncController::class, 'clearSyncLog']);
     Route::get('/site/sync/status', [SettingController::class, 'dataSyncStatus']);
     Route::get('/backend/(?P<product_id>[a-zA-Z0-9-]+)/reviews', [ReviewController::class, 'getSingleProductAllReviews']);
     /**
      * Cache Management
      */
+    Route::post('/cache/all/clear', [CacheController::class, 'clearAllCache']);
+    Route::get('/cache/diagnostics', [CacheController::class, 'diagnostics']);
     Route::post('/cache/admin/clear', [CacheController::class, 'clearAdminCache']);
     Route::post('/cache/product/clear', [CacheController::class, 'clearProductCache']);
     Route::post('/cache/shortcode/clear', [CacheController::class, 'clearShortcodeCache']);
@@ -282,6 +296,7 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthSaasMiddleware::class],
     Route::post('/user/plan/access', [SettingController::class, 'userSettingsAccess']);
     Route::post('/site/all/settings', [SettingController::class, 'allSettingsSave']);
     Route::post('data/sync/complete', [DataSyncController::class, 'dataSynComplete']);
+    Route::post('data/sync/report', [DataSyncController::class, 'dataSyncReport']);
     Route::post('reviews/single/action/product/meta', [StoreFrontReviewController::class, 'singleActionProductMata']);
     Route::post('/setting/meta', [StoreFrontReviewController::class, 'settingMeta']);
     /**

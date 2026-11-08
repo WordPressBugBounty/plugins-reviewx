@@ -11,6 +11,11 @@ class OrderStatusChangedHandler
 {
     public function __invoke($order_id, $old_status, $new_status, $order)
     {
+        // Sync\Dispatcher owns this change when the cloud serves the live sync of
+        // API v2; this handler keeps its API v1 call for clouds that do not.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         if (isset($_GET['page']) && $_GET['page'] === 'wc-orders' && isset($_GET['action']) && $_GET['action'] === 'edit') {
             if (!isset($_GET['_wpnonce']) || !\wp_verify_nonce(\sanitize_text_field(\wp_unslash($_GET['_wpnonce'])), 'edit-order')) {
                 // Not returning here because this hook is triggered by internal WC actions too,

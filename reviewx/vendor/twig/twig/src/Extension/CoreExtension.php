@@ -149,54 +149,54 @@ final class CoreExtension extends AbstractExtension
     {
         return [
             // formatting filters
-            new TwigFilter('date', '\\ReviewX\\twig_date_format_filter', ['needs_environment' => \true]),
-            new TwigFilter('date_modify', '\\ReviewX\\twig_date_modify_filter', ['needs_environment' => \true]),
-            new TwigFilter('format', '\\ReviewX\\twig_sprintf'),
-            new TwigFilter('replace', '\\ReviewX\\twig_replace_filter'),
-            new TwigFilter('number_format', '\\ReviewX\\twig_number_format_filter', ['needs_environment' => \true]),
+            new TwigFilter('date', '\\ReviewX\twig_date_format_filter', ['needs_environment' => \true]),
+            new TwigFilter('date_modify', '\\ReviewX\twig_date_modify_filter', ['needs_environment' => \true]),
+            new TwigFilter('format', '\\ReviewX\twig_sprintf'),
+            new TwigFilter('replace', '\\ReviewX\twig_replace_filter'),
+            new TwigFilter('number_format', '\\ReviewX\twig_number_format_filter', ['needs_environment' => \true]),
             new TwigFilter('abs', 'abs'),
-            new TwigFilter('round', '\\ReviewX\\twig_round'),
+            new TwigFilter('round', '\\ReviewX\twig_round'),
             // encoding
-            new TwigFilter('url_encode', '\\ReviewX\\twig_urlencode_filter'),
+            new TwigFilter('url_encode', '\\ReviewX\twig_urlencode_filter'),
             new TwigFilter('json_encode', 'json_encode'),
-            new TwigFilter('convert_encoding', '\\ReviewX\\twig_convert_encoding'),
+            new TwigFilter('convert_encoding', '\\ReviewX\twig_convert_encoding'),
             // string filters
-            new TwigFilter('title', '\\ReviewX\\twig_title_string_filter', ['needs_environment' => \true]),
-            new TwigFilter('capitalize', '\\ReviewX\\twig_capitalize_string_filter', ['needs_environment' => \true]),
-            new TwigFilter('upper', '\\ReviewX\\twig_upper_filter', ['needs_environment' => \true]),
-            new TwigFilter('lower', '\\ReviewX\\twig_lower_filter', ['needs_environment' => \true]),
-            new TwigFilter('striptags', '\\ReviewX\\twig_striptags'),
-            new TwigFilter('trim', '\\ReviewX\\twig_trim_filter'),
-            new TwigFilter('nl2br', '\\ReviewX\\twig_nl2br', ['pre_escape' => 'html', 'is_safe' => ['html']]),
-            new TwigFilter('spaceless', '\\ReviewX\\twig_spaceless', ['is_safe' => ['html']]),
+            new TwigFilter('title', '\\ReviewX\twig_title_string_filter', ['needs_environment' => \true]),
+            new TwigFilter('capitalize', '\\ReviewX\twig_capitalize_string_filter', ['needs_environment' => \true]),
+            new TwigFilter('upper', '\\ReviewX\twig_upper_filter', ['needs_environment' => \true]),
+            new TwigFilter('lower', '\\ReviewX\twig_lower_filter', ['needs_environment' => \true]),
+            new TwigFilter('striptags', '\\ReviewX\twig_striptags'),
+            new TwigFilter('trim', '\\ReviewX\twig_trim_filter'),
+            new TwigFilter('nl2br', '\\ReviewX\twig_nl2br', ['pre_escape' => 'html', 'is_safe' => ['html']]),
+            new TwigFilter('spaceless', '\\ReviewX\twig_spaceless', ['is_safe' => ['html']]),
             // array helpers
-            new TwigFilter('join', '\\ReviewX\\twig_join_filter'),
-            new TwigFilter('split', '\\ReviewX\\twig_split_filter', ['needs_environment' => \true]),
-            new TwigFilter('sort', '\\ReviewX\\twig_sort_filter', ['needs_environment' => \true]),
-            new TwigFilter('merge', '\\ReviewX\\twig_array_merge'),
-            new TwigFilter('batch', '\\ReviewX\\twig_array_batch'),
-            new TwigFilter('column', '\\ReviewX\\twig_array_column'),
-            new TwigFilter('filter', '\\ReviewX\\twig_array_filter', ['needs_environment' => \true]),
-            new TwigFilter('map', '\\ReviewX\\twig_array_map', ['needs_environment' => \true]),
-            new TwigFilter('reduce', '\\ReviewX\\twig_array_reduce', ['needs_environment' => \true]),
+            new TwigFilter('join', '\\ReviewX\twig_join_filter'),
+            new TwigFilter('split', '\\ReviewX\twig_split_filter', ['needs_environment' => \true]),
+            new TwigFilter('sort', '\\ReviewX\twig_sort_filter', ['needs_environment' => \true]),
+            new TwigFilter('merge', '\\ReviewX\twig_array_merge'),
+            new TwigFilter('batch', '\\ReviewX\twig_array_batch'),
+            new TwigFilter('column', '\\ReviewX\twig_array_column'),
+            new TwigFilter('filter', '\\ReviewX\twig_array_filter', ['needs_environment' => \true]),
+            new TwigFilter('map', '\\ReviewX\twig_array_map', ['needs_environment' => \true]),
+            new TwigFilter('reduce', '\\ReviewX\twig_array_reduce', ['needs_environment' => \true]),
             // string/array filters
-            new TwigFilter('reverse', '\\ReviewX\\twig_reverse_filter', ['needs_environment' => \true]),
-            new TwigFilter('length', '\\ReviewX\\twig_length_filter', ['needs_environment' => \true]),
-            new TwigFilter('slice', '\\ReviewX\\twig_slice', ['needs_environment' => \true]),
-            new TwigFilter('first', '\\ReviewX\\twig_first', ['needs_environment' => \true]),
-            new TwigFilter('last', '\\ReviewX\\twig_last', ['needs_environment' => \true]),
+            new TwigFilter('reverse', '\\ReviewX\twig_reverse_filter', ['needs_environment' => \true]),
+            new TwigFilter('length', '\\ReviewX\twig_length_filter', ['needs_environment' => \true]),
+            new TwigFilter('slice', '\\ReviewX\twig_slice', ['needs_environment' => \true]),
+            new TwigFilter('first', '\\ReviewX\twig_first', ['needs_environment' => \true]),
+            new TwigFilter('last', '\\ReviewX\twig_last', ['needs_environment' => \true]),
             // iteration and runtime
-            new TwigFilter('default', '\\ReviewX\\_twig_default_filter', ['node_class' => DefaultFilter::class]),
-            new TwigFilter('keys', '\\ReviewX\\twig_get_array_keys_filter'),
+            new TwigFilter('default', '\\ReviewX\_twig_default_filter', ['node_class' => DefaultFilter::class]),
+            new TwigFilter('keys', '\\ReviewX\twig_get_array_keys_filter'),
         ];
     }
     public function getFunctions() : array
     {
-        return [new TwigFunction('max', 'max'), new TwigFunction('min', 'min'), new TwigFunction('range', 'range'), new TwigFunction('constant', 'twig_constant'), new TwigFunction('cycle', 'twig_cycle'), new TwigFunction('random', 'twig_random', ['needs_environment' => \true]), new TwigFunction('date', 'twig_date_converter', ['needs_environment' => \true]), new TwigFunction('include', 'twig_include', ['needs_environment' => \true, 'needs_context' => \true, 'is_safe' => ['all']]), new TwigFunction('source', 'twig_source', ['needs_environment' => \true, 'is_safe' => ['all']])];
+        return [new TwigFunction('max', 'max'), new TwigFunction('min', 'min'), new TwigFunction('range', 'range'), new TwigFunction('constant', '\\ReviewX\twig_constant'), new TwigFunction('cycle', '\\ReviewX\twig_cycle'), new TwigFunction('random', '\\ReviewX\twig_random', ['needs_environment' => \true]), new TwigFunction('date', '\\ReviewX\twig_date_converter', ['needs_environment' => \true]), new TwigFunction('include', '\\ReviewX\twig_include', ['needs_environment' => \true, 'needs_context' => \true, 'is_safe' => ['all']]), new TwigFunction('source', '\\ReviewX\twig_source', ['needs_environment' => \true, 'is_safe' => ['all']])];
     }
     public function getTests() : array
     {
-        return [new TwigTest('even', null, ['node_class' => EvenTest::class]), new TwigTest('odd', null, ['node_class' => OddTest::class]), new TwigTest('defined', null, ['node_class' => DefinedTest::class]), new TwigTest('same as', null, ['node_class' => SameasTest::class, 'one_mandatory_argument' => \true]), new TwigTest('none', null, ['node_class' => NullTest::class]), new TwigTest('null', null, ['node_class' => NullTest::class]), new TwigTest('divisible by', null, ['node_class' => DivisiblebyTest::class, 'one_mandatory_argument' => \true]), new TwigTest('constant', null, ['node_class' => ConstantTest::class]), new TwigTest('empty', 'twig_test_empty'), new TwigTest('iterable', 'twig_test_iterable')];
+        return [new TwigTest('even', null, ['node_class' => EvenTest::class]), new TwigTest('odd', null, ['node_class' => OddTest::class]), new TwigTest('defined', null, ['node_class' => DefinedTest::class]), new TwigTest('same as', null, ['node_class' => SameasTest::class, 'one_mandatory_argument' => \true]), new TwigTest('none', null, ['node_class' => NullTest::class]), new TwigTest('null', null, ['node_class' => NullTest::class]), new TwigTest('divisible by', null, ['node_class' => DivisiblebyTest::class, 'one_mandatory_argument' => \true]), new TwigTest('constant', null, ['node_class' => ConstantTest::class]), new TwigTest('empty', '\\ReviewX\twig_test_empty'), new TwigTest('iterable', '\\ReviewX\twig_test_iterable')];
     }
     public function getNodeVisitors() : array
     {

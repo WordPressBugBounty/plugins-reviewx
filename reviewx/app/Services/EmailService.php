@@ -66,15 +66,15 @@ class EmailService extends \ReviewX\Services\Service
     }
     public function markAsComplete($data)
     {
-        return (new EmailApi())->markAsComplete($data['uid']);
+        return (new EmailApi())->markAsComplete($data['uid'] ?? '');
     }
     public function bulkMarkAsComplete($data)
     {
-        return (new EmailApi())->bulkMarkAsComplete($data['uids']);
+        return (new EmailApi())->bulkMarkAsComplete($data['uids'] ?? []);
     }
     public function emailCancel($data)
     {
-        return (new EmailApi())->emailCancel($data['uid']);
+        return (new EmailApi())->emailCancel($data['uid'] ?? '');
     }
     public function requestEmailSend($data)
     {

@@ -52,6 +52,8 @@ class PluginActivatedHandler implements InvokableContract
                 try {
                     // Attempt SaaS activation
                     (new AuthApi())->changePluginStatus(['site_uid' => $uid, 'status' => 1, 'plugin_version' => \defined('REVIEWX_VERSION') ? REVIEWX_VERSION : 'unknown', 'wp_version' => \get_bloginfo('version')]);
+                    // A fresh connection may be to a different cloud than the one probed before.
+                    \ReviewX\Sync\Bulk\Transport::forgetProbe();
                     // Start initial sync in the background so activation can redirect quickly.
                     $this->dataSyncService->scheduleInitialDataSync('login', 'login');
                 } catch (\Throwable $e) {
@@ -63,7 +65,7 @@ class PluginActivatedHandler implements InvokableContract
                     // just re-arm the sync flag so activation retries on the next admin load.
                     \set_transient('rvx_reset_sync_flag', \true, 300);
                     if (\function_exists('error_log')) {
-                        \error_log('ReviewX: plugin-activation status update failed, credentials preserved: ' . $e->getMessage());
+                        \ReviewX\Utilities\Helper::rvxLog('ReviewX: plugin-activation status update failed, credentials preserved: ' . $e->getMessage());
                     }
                 }
             }

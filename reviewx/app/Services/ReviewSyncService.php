@@ -6,6 +6,7 @@ namespace ReviewX\Services;
 use ReviewX\Handlers\MigrationRollback\MigrationPrompt;
 use ReviewX\Handlers\MigrationRollback\ReviewXChecker;
 use ReviewX\Utilities\Helper;
+use ReviewX\Sync\Payload\ReviewPayload;
 use ReviewX\Utilities\Auth\Client;
 use ReviewX\WPDrill\Facades\DB;
 use ReviewX\Services\ReviewService;
@@ -44,6 +45,10 @@ class ReviewSyncService extends \ReviewX\Services\Service
     protected $reviewMetaCriteriaV2;
     protected $reviewMetaCriteriaV1;
     protected $reviewMetaCriteriaWC;
+    /** Overall rating carried by 1.x `reviewx_rating` when it holds a single number. */
+    protected $reviewMetaRatingV1;
+    /** Lazily built map of legacy criterion identifiers to the a-j slots ReviewX uses now. */
+    private ?array $legacyCriteriaSlots = null;
     protected ReviewService $reviewService;
     protected MigrationPrompt $migrationData;
     public function __construct()
@@ -74,13 +79,13 @@ class ReviewSyncService extends \ReviewX\Services\Service
         $reviewCount = 0;
         //WC Reviews / CPT Reviews
         $review_type = $post_type === 'product' ? ['review'] : ['comment'];
-        DB::table('comments')->join('posts', 'posts.ID', '=', 'comments.comment_post_ID')->where('posts.post_type', $post_type)->where('comment_parent', '=', 0)->whereIn('comment_type', $review_type)->chunk(100, function ($comments) use(&$buffer, &$reviewCount, $post_type) {
+        DB::table('comments')->join('posts', 'posts.ID', '=', 'comments.comment_post_ID')->where('posts.post_type', $post_type)->where('comment_parent', '=', 0)->whereIn('comment_type', $review_type)->whereIn('comment_approved', ['0', '1', 'spam', 'trash'])->orderBy('comments.comment_ID')->chunk(100, function ($comments) use(&$buffer, &$reviewCount, $post_type) {
             $commentIds = [];
             foreach ($comments as $comment) {
                 $commentIds[] = (int) $comment->comment_ID;
             }
             $this->syncReviewMata($commentIds);
-            $this->loadCommentReplyRelation(commentIds: $commentIds);
+            $this->loadCommentReplyRelation($commentIds);
             foreach ($comments as $comment) {
                 $this->procesedReviews = $this->processReview($comment);
                 if (Helper::appendToJsonl($buffer, $this->procesedReviews)) {
@@ -90,6 +95,23 @@ class ReviewSyncService extends \ReviewX\Services\Service
         });
         // Review sync count is returned to the caller.
         return $reviewCount;
+    }
+    /**
+     * One review in the sync payload shape (live sync).
+     *
+     * Deliberately the same code path as the bulk export, so a review written
+     * by ReviewX 1.x (meta keys `reviewx_*`) and one written by the current
+     * plugin (`rvx_*`) are read the same way live as they are in a full sync.
+     */
+    public function singleReview(int $commentId) : ?array
+    {
+        $comment = \get_comment($commentId);
+        if (!$comment || (int) $comment->comment_parent !== 0) {
+            return null;
+        }
+        $this->syncReviewMata([$commentId]);
+        $this->loadCommentReplyRelation([$commentId]);
+        return $this->processReview($comment);
     }
     public function syncReviewsByIds(&$buffer, array $commentIds) : int
     {
@@ -102,7 +124,7 @@ class ReviewSyncService extends \ReviewX\Services\Service
         $this->reviewRelationId = [];
         $reviewCount = 0;
         $this->syncReviewMata($commentIds);
-        $this->loadCommentReplyRelation(commentIds: $commentIds);
+        $this->loadCommentReplyRelation($commentIds);
         DB::table('comments')->join('posts', 'posts.ID', '=', 'comments.comment_post_ID')->whereIn('comments.comment_ID', $commentIds)->where('comment_parent', '=', 0)->orderBy('comments.comment_ID')->chunk(100, function ($comments) use(&$buffer, &$reviewCount) {
             foreach ($comments as $comment) {
                 $this->procesedReviews = $this->processReview($comment);
@@ -112,6 +134,28 @@ class ReviewSyncService extends \ReviewX\Services\Service
             }
         });
         return $reviewCount;
+    }
+    /**
+     * Who wrote the review. A review saved from the admin, by an import, or by another plugin for a
+     * signed-in user can have an empty author name and e-mail on the comment itself while its user
+     * account has both; WordPress shows the account's details, so the cloud gets them too instead
+     * of nothing.
+     *
+     * @return array{email: ?string, name: ?string}
+     */
+    private function reviewAuthor($comment) : array
+    {
+        $email = (string) ($comment->comment_author_email ?? '');
+        $name = (string) ($comment->comment_author ?? '');
+        $userId = (int) ($comment->user_id ?? 0);
+        if (($email === '' || $name === '') && $userId > 0) {
+            $user = \get_userdata($userId);
+            if ($user) {
+                $email = $email !== '' ? $email : (string) ($user->user_email ?? '');
+                $name = $name !== '' ? $name : (string) ($user->display_name ?? '');
+            }
+        }
+        return ['email' => $email !== '' ? $email : null, 'name' => $name !== '' ? $name : null];
     }
     public function processReview($comment) : array
     {
@@ -125,24 +169,23 @@ class ReviewSyncService extends \ReviewX\Services\Service
         $trashed_at = null;
         if ($comment->comment_approved === 'trash') {
             $status = $this->getTrashedCommentStatus((int) $comment->comment_ID);
-            $metaTrashTime = $this->reviewTrashTime[$comment->comment_ID] ?? null;
-            $trashed_at = $metaTrashTime ? Helper::validateReturnDate($metaTrashTime) : null;
+            $trashed_at = $this->reviewTrashTime[$comment->comment_ID] ?? null;
+            // unix timestamp (_wp_trash_meta_time)
         } else {
             $status = $this->getCommentStatus($comment);
         }
-        return [
-            'rid' => 'rid://Review/' . (int) $comment->comment_ID,
-            'product_id' => (int) $comment->comment_post_ID,
+        $author = $this->reviewAuthor($comment);
+        return ReviewPayload::build([
             'wp_id' => (int) $comment->comment_ID,
             'wp_post_id' => (int) $comment->comment_post_ID,
-            'rating' => isset($this->reviewMetaRating[$comment->comment_ID]) ? (float) \round($this->reviewMetaRating[$comment->comment_ID], 2) : (float) 0.0,
-            'reviewer_email' => $comment->comment_author_email ?? null,
-            'reviewer_name' => isset($comment->comment_author) ? \wp_specialchars_decode($comment->comment_author, \ENT_QUOTES) : null,
+            'rating' => $this->reviewMetaRating[$comment->comment_ID] ?? 0,
+            'reviewer_email' => $author['email'],
+            'reviewer_name' => $author['name'],
             // Native WP/Woo review submission runs kses on comment data, storing chars like
             // & ' " < > as HTML entities. SaaS escapes on display, so syncing the entities
             // verbatim double-escaped them (&amp;#039; shown to users). Decode before sync.
-            'title' => isset($this->reviewMetaTitle[$comment->comment_ID]) ? \wp_specialchars_decode($this->reviewMetaTitle[$comment->comment_ID], \ENT_QUOTES) : null,
-            'feedback' => isset($comment->comment_content) ? \wp_specialchars_decode($comment->comment_content, \ENT_QUOTES) : null,
+            'title' => $this->reviewMetaTitle[$comment->comment_ID] ?? null,
+            'feedback' => $comment->comment_content ?? null,
             'verified' => !empty($this->reviewMetaVerified[$comment->comment_ID]),
             'attachments' => $this->reviewMetaAttachmentsAll[$comment->comment_ID] ?? [],
             'is_recommended' => !empty($this->reviewMetaRecommended[$comment->comment_ID]),
@@ -151,13 +194,16 @@ class ReviewSyncService extends \ReviewX\Services\Service
             'reply' => $reply,
             'replied_at' => $repliedAt,
             'trashed_at' => $trashed_at,
-            'created_at' => Helper::validateReturnDate($comment->comment_date_gmt) ?? null,
+            'created_at' => $comment->comment_date_gmt ?: $comment->comment_date,
             'customer_id' => $this->getReviewCustomerId($comment),
             'order_wp_unique_id' => isset($this->reviewMetaOrder[$comment->comment_ID]) ? Client::getUid() . '-' . $this->reviewMetaOrder[$comment->comment_ID] : null,
             'order_item_wp_unique_id' => $this->reviewMetaOrderItem[$comment->comment_ID] ?? null,
             'ip' => $comment->comment_author_IP ?? null,
+            // Resolved here, not in the cloud: a bulk sync would otherwise make one
+            // outbound geolocation request per review.
+            'country_code' => \ReviewX\Utilities\Geo::countryCode($comment->comment_author_IP ?? null, ['order_id' => (int) ($this->reviewMetaOrder[$comment->comment_ID] ?? 0), 'user_id' => (int) ($comment->user_id ?? 0), 'email' => (string) ($comment->comment_author_email ?? '')]),
             'criterias' => $this->reviewMultiCriteriasRating[$comment->comment_ID] ?? null,
-        ];
+        ]);
     }
     private function getReviewCustomerId($comment) : ?string
     {
@@ -189,7 +235,10 @@ class ReviewSyncService extends \ReviewX\Services\Service
         if (!empty($commentIds)) {
             $query->whereIn('comment_id', $commentIds);
         }
-        $query->chunk(100, function ($allCommentMeta) {
+        // chunk() pages with LIMIT/OFFSET and adds no order. Without one, MySQL returned
+        // some meta rows on two pages and never returned others, so a verified review
+        // (or its rating, title...) reached the Cloud without that value on every sync.
+        $query->orderBy('meta_id')->chunk(100, function ($allCommentMeta) {
             $orderIds = [];
             foreach ($allCommentMeta as $commentMeta) {
                 $commentId = $commentMeta->comment_id;
@@ -233,9 +282,16 @@ class ReviewSyncService extends \ReviewX\Services\Service
                     $this->reviewMetaAttachmentsV2[$commentId] = $this->mergeAttachmentSets($this->reviewMetaAttachmentsV2[$commentId] ?? [], $this->attachmentsV2($commentId, $commentMeta->meta_value));
                 }
                 if ($commentMeta->meta_key === 'reviewx_rating') {
-                    $criteria = $this->criteriaMappingV1($commentId, $commentMeta->meta_value);
-                    if ($this->criteriaHasUsableData($criteria)) {
-                        $this->reviewMetaCriteriaV1[$commentId] = $criteria;
+                    // ReviewX 1.x wrote either a per-criterion map or, with multi-criteria
+                    // switched off, a single overall number. Both must survive the migration.
+                    $legacy = $this->decodeMetaValue($commentMeta->meta_value);
+                    if (\is_numeric($legacy)) {
+                        $this->reviewMetaRatingV1[$commentId] = (float) $legacy;
+                    } else {
+                        $criteria = $this->criteriaMappingV1($commentId, $commentMeta->meta_value);
+                        if ($this->criteriaHasUsableData($criteria)) {
+                            $this->reviewMetaCriteriaV1[$commentId] = $criteria;
+                        }
                     }
                 }
                 if (\in_array($commentMeta->meta_key, ['reviewx_attachments', 'reviewx_video_url'], \true)) {
@@ -313,6 +369,7 @@ class ReviewSyncService extends \ReviewX\Services\Service
         $this->reviewMetaCriteriaV2 = [];
         $this->reviewMetaCriteriaV1 = [];
         $this->reviewMetaCriteriaWC = [];
+        $this->reviewMetaRatingV1 = [];
     }
     private function resolveCollectedReviewMeta() : void
     {
@@ -345,7 +402,17 @@ class ReviewSyncService extends \ReviewX\Services\Service
             } elseif (isset($this->reviewMetaCriteriaWC[$commentId])) {
                 $this->reviewMultiCriteriasRating[$commentId] = $this->reviewMetaCriteriaWC[$commentId];
             }
-            if ((!isset($this->reviewMetaRating[$commentId]) || !\is_numeric($this->reviewMetaRating[$commentId]) || (float) $this->reviewMetaRating[$commentId] <= 0) && isset($this->reviewMultiCriteriasRating[$commentId]) && $this->criteriaHasUsableData($this->reviewMultiCriteriasRating[$commentId])) {
+            // A review migrated from 1.x has no `rating` meta — that key belongs to
+            // WooCommerce and ReviewX 2.x. Its overall score comes from the legacy
+            // scalar, or from averaging the per-criterion ratings, which is how 1.x
+            // presented it. Without this the review syncs with rating 0 and is
+            // counted in the total but lands in no star bucket.
+            $missingRating = !isset($this->reviewMetaRating[$commentId]) || !\is_numeric($this->reviewMetaRating[$commentId]) || (float) $this->reviewMetaRating[$commentId] <= 0;
+            if ($missingRating && isset($this->reviewMetaRatingV1[$commentId]) && $this->reviewMetaRatingV1[$commentId] > 0) {
+                $this->reviewMetaRating[$commentId] = $this->reviewMetaRatingV1[$commentId];
+                $missingRating = \false;
+            }
+            if ($missingRating && isset($this->reviewMultiCriteriasRating[$commentId]) && $this->criteriaHasUsableData($this->reviewMultiCriteriasRating[$commentId])) {
                 $this->reviewMetaRating[$commentId] = $this->reviewService->calculateAverageRating($this->reviewMultiCriteriasRating[$commentId]);
             }
         }
@@ -393,35 +460,120 @@ class ReviewSyncService extends \ReviewX\Services\Service
         }
         return $this->criteriaHasUsableData($newArray) ? $newArray : null;
     }
+    /**
+     * Map a ReviewX 1.x `reviewx_rating` map onto the a-j criterion slots used now.
+     *
+     * 1.x keyed each score by its own criterion id (`ctr_h8S1`, `ctr_h8S2`, …) and the
+     * migration turns the Nth configured criterion into the Nth letter. Resolving those
+     * ids used to be attempted against whatever `getCriteria()` returned, keyed by the
+     * settings array's own keys — which are `ctr_h8S…` only while the 1.x plugin is
+     * still installed. On a migrated site the settings come from the cloud as a list of
+     * `['key' => 'a', 'name' => …]`, so the lookup was keyed 0,1,2 and matched nothing:
+     * every legacy score was dropped, taking the overall rating down with it.
+     *
+     * The lookup now accepts any identifier a legacy row can carry — the 1.x criterion
+     * id, the criterion name, the slot letter, or the position — so migrated data maps
+     * whichever plugin generation wrote it.
+     */
     private function criteriaMappingV1($commentId, $metaValue)
     {
         unset($commentId);
-        $metaValue = \maybe_unserialize($metaValue);
-        $multCritria_data = $this->getCriteria();
-        if (empty($multCritria_data)) {
+        $metaValue = $this->decodeMetaValue($metaValue);
+        if (!\is_array($metaValue) || $metaValue === []) {
             return null;
         }
-        $criteriaKeys = [];
+        $slots = $this->legacyCriteriaSlots();
+        $allKeys = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+        $newCriteria = \array_fill_keys($allKeys, 0);
+        $position = 0;
+        $matched = \false;
+        foreach ($metaValue as $key => $value) {
+            $rawKey = \strtolower(\trim((string) $key));
+            $slot = $slots[$rawKey] ?? null;
+            // 1.x numbers its criterion ids sequentially from one (`ctr_h8S1`, `ctr_h8S2`, …)
+            // and the migration hands the Nth criterion the Nth letter, so the trailing
+            // number places a score even when the 1.x settings are long gone. This matters
+            // for a partial map, where counting positions would shift every score up.
+            if ($slot === null && !\ctype_digit($rawKey) && \preg_match('/(\\d+)$/', $rawKey, $matches)) {
+                $ordinal = (int) $matches[1] - 1;
+                $slot = $allKeys[$ordinal] ?? null;
+            }
+            // Nothing recognised the identifier: fall back to the order the scores were
+            // written in, which is the order the criteria were configured in.
+            if ($slot === null && isset($allKeys[$position])) {
+                $slot = $allKeys[$position];
+            }
+            $position++;
+            if ($slot === null || !\is_numeric($value)) {
+                continue;
+            }
+            $newCriteria[$slot] = (int) $value;
+            $matched = \true;
+        }
+        if (!$matched) {
+            return null;
+        }
+        return $this->criteriaHasUsableData($newCriteria) ? $newCriteria : null;
+    }
+    /**
+     * Every identifier a stored criterion can be referenced by, mapped to its slot
+     * letter: the settings key (`a` on the cloud, `ctr_h8S1` on 1.x), the display name
+     * and the zero-based position.
+     *
+     * @return array<string, string>
+     */
+    private function legacyCriteriaSlots() : array
+    {
+        if ($this->legacyCriteriaSlots !== null) {
+            return $this->legacyCriteriaSlots;
+        }
+        $allKeys = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
+        $slots = [];
         $index = 0;
-        foreach ($multCritria_data as $key => $name) {
-            $criteriaKeys[$key] = \chr(97 + $index);
+        foreach ((array) $this->getCriteria() as $key => $entry) {
+            if ($index >= \count($allKeys)) {
+                break;
+            }
+            // Cloud shape: ['key' => 'a', 'name' => 'Quality']. 1.x shape: 'ctr_h8S1' => 'Quality'.
+            $sourceKey = \is_array($entry) ? $entry['key'] ?? '' : (string) $key;
+            $name = \is_array($entry) ? $entry['name'] ?? '' : (string) $entry;
+            $slot = $allKeys[$index];
+            foreach ([$sourceKey, $name, (string) $index, $slot] as $token) {
+                $token = \strtolower(\trim((string) $token));
+                if ($token !== '' && !isset($slots[$token])) {
+                    $slots[$token] = $slot;
+                }
+            }
             $index++;
         }
-        $newCriteria = [];
-        if (\is_array($metaValue) && !empty($metaValue)) {
-            foreach ($metaValue as $key => $value) {
-                if (isset($criteriaKeys[$key])) {
-                    $newCriteria[$criteriaKeys[$key]] = (int) $value;
+        // A site whose criteria settings are empty can still carry legacy scores; letting
+        // the letters resolve to themselves keeps those rows mappable.
+        foreach ($allKeys as $slot) {
+            if (!isset($slots[$slot])) {
+                $slots[$slot] = $slot;
+            }
+        }
+        return $this->legacyCriteriaSlots = $slots;
+    }
+    /**
+     * Read a stored meta value that may be a PHP-serialised array, a JSON document or a
+     * plain scalar. 1.x rows exist in all three shapes depending on how they were written.
+     *
+     * @return mixed
+     */
+    private function decodeMetaValue($metaValue)
+    {
+        $value = \maybe_unserialize($metaValue);
+        if (\is_string($value)) {
+            $trimmed = \trim($value);
+            if ($trimmed !== '' && ($trimmed[0] === '{' || $trimmed[0] === '[')) {
+                $decoded = \json_decode($trimmed, \true);
+                if (\is_array($decoded)) {
+                    return $decoded;
                 }
             }
         }
-        $allKeys = ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j"];
-        foreach ($allKeys as $key) {
-            if (!isset($newCriteria[$key])) {
-                $newCriteria[$key] = 0;
-            }
-        }
-        return $this->criteriaHasUsableData($newCriteria) ? $newCriteria : null;
+        return $value;
     }
     private function criteriaMappingV2($commentId, $metaValue)
     {
@@ -630,7 +782,7 @@ class ReviewSyncService extends \ReviewX\Services\Service
         }
         $query->chunk(100, function ($comments) {
             foreach ($comments as $comment) {
-                $this->commentReplyRelation[$comment->comment_parent][] = ['reply' => $comment->comment_content, 'replied_at' => Helper::validateReturnDate($comment->comment_date_gmt ?: $comment->comment_date)];
+                $this->commentReplyRelation[$comment->comment_parent][] = ['reply' => $comment->comment_content, 'replied_at' => $comment->comment_date_gmt ?: $comment->comment_date];
             }
         });
     }

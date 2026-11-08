@@ -36,12 +36,17 @@ class CategoryService extends \ReviewX\Services\Service
     public function getCategoryAll() : drillResponse
     {
         $product_categories = \get_terms(array('taxonomy' => 'product_cat', 'hide_empty' => \false));
+        if (\is_wp_error($product_categories) || !\is_array($product_categories)) {
+            return Helper::rest([])->success("All category list");
+        }
         $response = array();
         foreach ($product_categories as $parent_category) {
             $subcategory_array = array();
             $subcategories = \get_terms(array('taxonomy' => 'product_cat', 'hide_empty' => \false, 'parent' => $parent_category->term_id));
-            foreach ($subcategories as $subcategory) {
-                $subcategory_array[] = array('name' => $subcategory->name, 'id' => $subcategory->term_id);
+            if (\is_array($subcategories) && !\is_wp_error($subcategories)) {
+                foreach ($subcategories as $subcategory) {
+                    $subcategory_array[] = array('name' => $subcategory->name, 'id' => $subcategory->term_id);
+                }
             }
             $response[] = array('parent' => array('name' => $parent_category->name, 'id' => $parent_category->term_id), 'subcategories' => $subcategory_array);
         }

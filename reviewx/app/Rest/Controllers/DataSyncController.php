@@ -8,6 +8,7 @@ use ReviewX\Models\Site;
 use ReviewX\Services\CacheServices;
 use ReviewX\Services\CptService;
 use ReviewX\Services\DataSyncService;
+use ReviewX\Sync\Bulk\Reporter;
 use ReviewX\Services\SettingService;
 use ReviewX\Utilities\Helper;
 use Throwable;
@@ -43,11 +44,73 @@ class DataSyncController
         $this->cacheServices->refreshPendingReviewNoticeSummary();
         return Site::where("is_saas_sync", 0)->update(['is_saas_sync' => 1]);
     }
+    /**
+     * Completion report pushed by ReviewX Cloud (v2): totals, per-line reasons
+     * and a sample. Stored in the run log; the settings refresh that the v1
+     * completion webhook performs happens here too.
+     */
+    public function dataSyncReport(WP_REST_Request $request)
+    {
+        $report = $request->get_json_params();
+        if (!\is_array($report) || empty($report['run_id'])) {
+            return Helper::rvxApi()->fails('run_id missing', 422);
+        }
+        Reporter::applyReport($report);
+        if (($report['post_type'] ?? 'product') === 'product' && \in_array($report['status'] ?? '', ['completed', 'partial'], \true)) {
+            $this->updateSettingsOnSync();
+            (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
+            $this->cacheServices->refreshPendingReviewNoticeSummary();
+            Site::where("is_saas_sync", 0)->update(['is_saas_sync' => 1]);
+        }
+        return Helper::rvxApi(['run_id' => $report['run_id']])->success('Report stored');
+    }
+    /** Tools → Data sync: recent runs, the current notice, and what is in flight. */
+    public function syncLog()
+    {
+        \header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+        $this->dataSyncService->reconcileLog();
+        $flight = $this->dataSyncService->inFlight();
+        return Helper::rest(['runs' => Reporter::all(), 'notice' => Reporter::currentNotice(), 'in_flight' => $flight, 'pending' => $flight['in_flight'], 'post_types' => \array_values((new \ReviewX\CPT\CptHelper())->usedCPTOnSync('used'))])->success('Sync log');
+    }
+    /** Tools → Data sync → "Sync now": schedule an export (all used types, or one). */
+    public function syncRun(WP_REST_Request $request)
+    {
+        $postType = \sanitize_key((string) $request->get_param('post_type'));
+        // Events WP-Cron never fired would make "already scheduled" a permanent no-op.
+        DataSyncService::clearOverdueEvents();
+        $flight = $this->dataSyncService->inFlight($postType === '' || $postType === 'all' ? null : $postType);
+        if ($flight['in_flight']) {
+            return Helper::rvxApi(['in_flight' => $flight])->fails(\__('A sync is already running. It will finish on its own; try again in a few minutes.', 'reviewx'), 409);
+        }
+        if ($postType === '' || $postType === 'all') {
+            $scheduled = $this->dataSyncService->scheduleInitialDataSync('manual', 'manual');
+        } else {
+            $scheduled = $this->dataSyncService->scheduleDataSync('manual', $postType);
+        }
+        \ReviewX\Sync\Bulk\Transport::forgetProbe();
+        return $scheduled ? Helper::rest(['scheduled' => \true])->success('Sync scheduled') : Helper::rvxApi()->fails('Could not schedule the sync', 500);
+    }
+    /** Tools → Data sync → "Clear history": wipe the run log and unblock local state. */
+    public function clearSyncLog()
+    {
+        $result = $this->dataSyncService->resetLocalState();
+        return Helper::rest($result + ['in_flight' => $this->dataSyncService->inFlight()])->success('History cleared');
+    }
+    public function dismissSyncNotice()
+    {
+        Reporter::clearNotice();
+        return Helper::rest([])->success('Dismissed');
+    }
     public function syncStatus()
     {
         \header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
         \header("Pragma: no-cache");
-        \header("Pragma: no-cache");
+        // A product export scheduled or running on this site has not reached the cloud
+        // yet, so the cloud would still report the previous run as complete and the
+        // progress overlay would close before it started. Report "in progress" locally.
+        if ($this->dataSyncService->isProductSyncPending()) {
+            return Helper::rest(['progress_status_percentage' => 0, 'sync_stats' => 0, 'pending' => 'local'])->success('DB Sync status loaded');
+        }
         $response = $this->dataSyncService->syncStatus();
         if (!empty($response->getApiData()['sync_stats']) && $response->getApiData()['sync_stats'] === 1) {
             // Update all DB settings from API to WP DB
@@ -73,6 +136,33 @@ class DataSyncController
             $this->restoreReviewSettingsAfterSync($post_type, $local_review_settings[$post_type] ?? []);
         }
         $this->restoreWidgetSettingsAfterSync($local_widget_settings);
+        $this->pullPerPostTypeWidgetSettings($post_types);
+    }
+    /**
+     * Per-post-type widget overrides (plugin 3.0 / API v2). The SaaS is the source
+     * of truth; the local mirror is what the storefront reads. A 404 means an
+     * older SaaS — nothing to pull, the default stays global.
+     */
+    private function pullPerPostTypeWidgetSettings(array $post_types) : void
+    {
+        foreach ($post_types as $post_type) {
+            $post_type = \strtolower((string) $post_type);
+            if ($post_type === '' || $post_type === 'product') {
+                continue;
+            }
+            try {
+                $response = (new \ReviewX\Api\SettingApi())->getWidgetSettingsForPostType($post_type);
+                if (\ReviewX\Api\BaseApi::isV2Missing($response)) {
+                    return;
+                }
+                if ($this->isSuccessfulApiResponse($response)) {
+                    $data = $response->getApiData();
+                    $this->settingService->updateWidgetSettingsForPostType($post_type, $data['widget_settings'] ?? [], !empty($data['inherit']));
+                }
+            } catch (Throwable $e) {
+                // Sync must not fail because one override could not be fetched.
+            }
+        }
     }
     public function dataManualSync($request)
     {
@@ -89,6 +179,17 @@ class DataSyncController
     }
     public function syncedData(WP_REST_Request $request)
     {
+        // Prevent PHP timeouts or premature disconnection during bulk JSONL streaming
+        // A full export can outlast the default limit; the guard keeps it safe on hosts
+        // where the function is disabled.
+        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
+        if (\function_exists('set_time_limit')) {
+            // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
+            @\set_time_limit(0);
+        }
+        if (\function_exists('ignore_user_abort')) {
+            @\ignore_user_abort(\true);
+        }
         $post_type = $request->get_param('post_type') ?? 'product';
         // Sanitize just in case:
         $post_type = \sanitize_key($post_type);
@@ -106,20 +207,20 @@ class DataSyncController
         if (!$wp_filesystem->exists($file_path)) {
             return Helper::rvxApi()->fails('File not found for post_type: ' . $post_type, 404);
         }
-        \header('Content-Description: File Transfer');
-        \header('Content-Type: application/jsonl');
-        \header('Content-Disposition: attachment; filename="' . \basename($file_path) . '"');
-        \header('Expires: 0');
-        \header('Cache-Control: must-revalidate');
-        \header('Pragma: public');
-        \header('Content-Length: ' . $wp_filesystem->size($file_path));
-        // Flush any buffered output, then stream the file in constant memory. The previous
-        // get_contents() loaded the whole JSONL into memory before echoing, which OOM-ed the
-        // request for large stores so SaaS received a 500 instead of the file — a major cause
-        // of failed syncs.
+        $file_size = (int) $wp_filesystem->size($file_path);
+        // Flush and close all output buffers before setting headers to prevent PHP notices or whitespace
+        // from corrupting headers or prefixing the JSONL stream
         while (\ob_get_level() > 0) {
             \ob_end_clean();
         }
+        \header('Content-Description: File Transfer');
+        \header('Content-Type: application/jsonl; charset=utf-8');
+        \header('Content-Disposition: attachment; filename="' . \basename($file_path) . '"');
+        \header('Expires: 0');
+        \header('Cache-Control: no-cache, no-store, must-revalidate');
+        \header('Pragma: no-cache');
+        \header('Content-Length: ' . $file_size);
+        // Stream the file in constant memory
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_readfile -- streaming a local export file to the client
         \readfile($file_path);
         exit;

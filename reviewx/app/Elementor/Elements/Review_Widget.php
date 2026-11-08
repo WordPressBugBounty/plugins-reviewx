@@ -3,9 +3,10 @@
 namespace ReviewX\Elementor\Elements;
 
 // If this file is called directly, abort.
-if (!\defined('ABSPATH')) {
-    exit;
-}
+// If this file is called directly, abort. The `||` form is the one that survives
+// php-scoper: it rewrites `!defined(...)` to `!\defined(...)`, which hides the
+// guard from WordPress's Plugin Check.
+\defined('ABSPATH') || exit;
 use Elementor\Controls_Manager;
 use Elementor\Group_Control_Border;
 use Elementor\Group_Control_Box_Shadow;
@@ -100,6 +101,10 @@ class Review_Widget extends Widget_Base
      */
     protected function register_controls()
     {
+        // Light / dark mode of the reviews in this widget; Automatic = the post type's widget setting.
+        $this->start_controls_section('rvx_section_color_mode', ['label' => \__('Light / dark mode', 'reviewx')]);
+        $this->add_control('rvx_color_mode', ['label' => \__('Light / dark mode', 'reviewx'), 'type' => Controls_Manager::SELECT, 'default' => '', 'options' => \ReviewX\Appearance\ColorMode::themeChoices(), 'description' => \__('Automatic matches your theme, including its dark mode switch (or uses the mode set for this post type in Widget settings).', 'reviewx')]);
+        $this->end_controls_section();
         $styles = '';
         $this->start_controls_section('rvx_section_review_tabs_style', ['label' => \__('Tabs', 'reviewx'), 'tab' => Controls_Manager::TAB_STYLE]);
         $this->add_control('rvx_wc_style_warning', ['type' => Controls_Manager::RAW_HTML, 'raw' => \__('The style of this widget is often affected by your theme and plugins. If you experience any such issue, try to switch to a basic theme and deactivate related plugins.', 'reviewx'), 'content_classes' => 'elementor-panel-alert elementor-panel-alert-info']);
@@ -164,51 +169,51 @@ class Review_Widget extends Widget_Base
         $this->add_control('rvx_template_one_author_block_style', ['type' => Controls_Manager::HEADING, 'label' => \__('Reviewer Information', 'reviewx'), 'separator' => 'after']);
         $this->add_control('rvx_template_reviewer_info_author_avatar_size', ['label' => \__('Avatar Size', 'reviewx'), 'show_label' => \true, 'type' => Controls_Manager::IMAGE_DIMENSIONS, 'default' => ['width' => '50', 'height' => '50', 'unit' => 'px'], 'size_units' => ['px', 'em', '%'], 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-user__avatar' => 'width: {{WIDTH}}{{UNIT}} !important; height: {{HEIGHT}}{{UNIT}} !important;', '
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-user__avatar' => 'width: {{WIDTH}}{{UNIT}} !important; height: {{HEIGHT}}{{UNIT}} !important;']]);
+                    .woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-user__avatar' => 'width: {{WIDTH}}{{UNIT}} !important; height: {{HEIGHT}}{{UNIT}} !important;']]);
         $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_template_reviewer_info_author_avatar_fallback_typography', 'label' => \__('Avatar Fallback Typography', 'reviewx'), 'selector' => '
                 .woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-user__avatar .rvx-review-user__avatar-fallback span,
-                .woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-user__avatar .rvx-review-user__avatar-fallback span
+                .woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-user__avatar .rvx-review-user__avatar-fallback span
                 ', 'fields_options' => ['font_size' => ['default' => ['unit' => 'px', 'size' => 16]]]]);
-        $this->add_control('rvx_template_reviewer_info_author_avatar_text_color', ['label' => \__('Avatar Fallback Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#BDBDBD', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-user__avatar .rvx-review-user__avatar-fallback span' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-user__avatar .rvx-review-user__avatar-fallback span' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_reviewer_info_author_avatar_text_color', ['label' => \__('Avatar Fallback Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#BDBDBD', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-user__avatar .rvx-review-user__avatar-fallback span' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-user__avatar .rvx-review-user__avatar-fallback span' => 'color: {{VALUE}} !important']]);
         $this->add_control('rvx_template_reviewer_card_background_color_for_review', ['label' => \__('Review Card Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#F5F5F5', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-wrapper .rvx-review-card' => 'background-color: {{VALUE}} !important;']]);
-        $this->add_control('rvx_template_reviewer_info_author_name_text_color', ['label' => \__('Name Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#373747', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-user .rvx-review-user__name' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-user .rvx-review-user__name' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_reviewer_info_rating_star_active_color', ['label' => \__('Rating Star Active Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#ECBD3F', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-reviewer__star-active' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-reviewer__star-half.rvx-reviewer__star-active-half-star' => 'stop-color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details .rvx-reviewer__star-active' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details .rvx-reviewer__star-half.rvx-reviewer__star-active-half-star' => 'stop-color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_reviewer_info_rating_star_inactive_color', ['label' => \__('Rating Star Inactive Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#ECBD3F', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-reviewer__star-inactive' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-reviewer__star-half reviewx-reviewer__star-inactive-half-star' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details__body .rvx-reviewer__star-inactive' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details__body .rvx-reviewer__star-half.rvx-reviewer__star-inactive-half-star' => 'fill: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_reviewer_info_author_name_text_color', ['label' => \__('Name Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#373747', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-user .rvx-review-user__name' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-user .rvx-review-user__name' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_reviewer_info_rating_star_active_color', ['label' => \__('Rating Star Active Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#ECBD3F', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-reviewer__star-active' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-reviewer__star-half.rvx-reviewer__star-active-half-star' => 'stop-color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-reviewer__star-active' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-reviewer__star-half.rvx-reviewer__star-active-half-star' => 'stop-color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_reviewer_info_rating_star_inactive_color', ['label' => \__('Rating Star Inactive Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#ECBD3F', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-reviewer__star-inactive' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-reviewer__star-half .rvx-reviewer__star-inactive-half-star' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-reviewer__star-inactive' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-reviewer__star-half.rvx-reviewer__star-inactive-half-star' => 'fill: {{VALUE}} !important']]);
         $this->add_control('rvx_template_main_content_block_style', ['type' => Controls_Manager::HEADING, 'label' => \__('Main Content', 'reviewx'), 'separator' => 'before']);
-        $this->add_control('rvx_template_main_content_title_color', ['label' => \__('Review Title Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#373747', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__title' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-info .rvx-review-info__title' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_main_content_title_color', ['label' => \__('Review Title Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#373747', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__title' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-info .rvx-review-info__title' => 'color: {{VALUE}} !important']]);
         //        $this->add_group_control(
         //            Group_Control_Typography::get_type(),
         //            [
         //                'name' => 'rvx_template_main_content_review_title_typography',
         //                'label' => __('Review Title Typography', 'reviewx'),
-        //                'selector' => '.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__title, .woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-details .rvx-review-info .rvx-review-info__title',
+        //                'selector' => '.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__title, .woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-details .rvx-review-info .rvx-review-info__title',
         //            ]
         //        );
-        $this->add_control('rvx_template_main_content_review_description_text_color', ['label' => \__('Review Description Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#9B9B9B', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__feedback' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-info .rvx-review-info__feedback' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_main_content_review_description_text_color', ['label' => \__('Review Description Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#9B9B9B', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__feedback' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-info .rvx-review-info__feedback' => 'color: {{VALUE}} !important']]);
         //        $this->add_group_control(
         //            Group_Control_Typography::get_type(),
         //            [
         //                'name' => 'rvx_template_main_content_review_description_text_typography',
         //                'label' => __('Review Description Typography', 'reviewx'),
-        //                'selector' => '.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__feedback,.woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-info .rvx-review-info__feedback',
+        //                'selector' => '.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__feedback,.woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-info .rvx-review-info__feedback',
         //            ]
         //        );
-        $this->add_control('rvx_template_main_content_review_description_review_date', ['label' => \__('Review Date Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#757575', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__date' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-info .rvx-review-info__date' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_main_content_review_description_review_date', ['label' => \__('Review Date Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#757575', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__date' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-info .rvx-review-info__date' => 'color: {{VALUE}} !important']]);
         //        $this->add_group_control(
         //            Group_Control_Typography::get_type(),
         //            [
         //                'name' => 'rvx_template_main_content_review_description_review_date_typography',
         //                'label' => __('Review Date Typography', 'reviewx'),
-        //                'selector' => '.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__date, .woocommerce {{WRAPPER}} #reviewx-review-details .rvx-review-info .rvx-review-info__date',
+        //                'selector' => '.woocommerce {{WRAPPER}} .rvx-review-card .rvx-review-card__body .rvx-review-info .rvx-review-info__date, .woocommerce {{WRAPPER}} #rvx-review-details .rvx-review-info .rvx-review-info__date',
         //            ]
         //        );
-        $this->add_control('rvx_template_main_content_footer_action_helpful_message_text_color', ['label' => \__('Was This Helpful Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#333', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-card .rvx-review-footer .rvx-review-footer__text' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-details .rvx-review-footer .rvx-review-footer__text' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_main_content_footer_like', ['label' => \__('Review Like Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#E0E0E0', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-card .rvx-review-footer__thumbs--like-icon path' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-details .rvx-review-footer__thumbs--like-icon path' => 'fill: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_main_content_footer_action_helpful_message_text_color', ['label' => \__('Was This Helpful Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#333', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-card .rvx-review-footer .rvx-review-footer__text' => 'color: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-details .rvx-review-footer .rvx-review-footer__text' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_main_content_footer_like', ['label' => \__('Review Like Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#E0E0E0', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-card .rvx-review-footer__thumbs--like-icon path' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-details .rvx-review-footer__thumbs--like-icon path' => 'fill: {{VALUE}} !important']]);
         $this->add_control('rvx_template_card_load_more', ['label' => \__('Load More Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FFFFFF', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list button' => 'background: {{VALUE}} !important']]);
         $this->add_control('rvx_template_card_load_more_text_color', ['label' => \__('Load More Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list button' => 'color: {{VALUE}} !important']]);
         $this->add_control('rvx_template_card_load_more_background_hover_color', ['label' => \__('Load More Hover Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#D5D5D5', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list button:hover' => 'background-color: {{VALUE}} !important']]);
         $this->add_control('rvx_template_card_load_more_hover_text_color', ['label' => \__('Load More Text Hover Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list button:hover' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_main_content_footer_dislike', ['label' => \__('Review Dislike', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#E0E0E0', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-card .rvx-review-footer__thumbs--dislike-icon path' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-details .rvx-review-footer__thumbs--dislike-icon path' => 'fill: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_main_content_footer_dislike', ['label' => \__('Review Dislike', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#E0E0E0', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-card .rvx-review-footer__thumbs--dislike-icon path' => 'fill: {{VALUE}} !important', '.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-details .rvx-review-footer__thumbs--dislike-icon path' => 'fill: {{VALUE}} !important']]);
         /*********************************
          *    Review Description End
          * *********************************/
@@ -218,10 +223,10 @@ class Review_Widget extends Widget_Base
     public function filterOptions()
     {
         $this->start_controls_section('rvx_template_filter_section', ['label' => \__('Filter Options', 'reviewx')]);
-        $this->add_control('rvx_template_write_review_action_bg_color', ['label' => \__('Write Review Action Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#387CF7', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-write__button' => 'background: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_write_review_action_text_color', ['label' => \__('Write Review Action Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-write__button' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_filter_text_color', ['label' => \__('Filter Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__button' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_filter_text_button_background_color', ['label' => \__('Filter Button Background color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#F5F5F5', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__button' => 'background: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_write_review_action_bg_color', ['label' => \__('Write Review Action Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#387CF7', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-write__button' => 'background: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_write_review_action_text_color', ['label' => \__('Write Review Action Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-write__button' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_filter_text_color', ['label' => \__('Filter Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__button' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_filter_text_button_background_color', ['label' => \__('Filter Button Background color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#F5F5F5', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__button' => 'background: {{VALUE}} !important']]);
         //        $this->add_group_control(
         //            Group_Control_Typography::get_type(),
         //            [
@@ -238,30 +243,30 @@ class Review_Widget extends Widget_Base
         //                ],
         //            ]
         //        );
-        $this->add_control('rvx_filter_dropdown_background_color', ['label' => \__('Filter Dropdown Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FFFFFF', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter-wrapper,
-                    .woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter-wrapper .rvx-review-filter__wrapper-inner,
-                    .woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter-wrapper .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer
+        $this->add_control('rvx_filter_dropdown_background_color', ['label' => \__('Filter Dropdown Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FFFFFF', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter-wrapper,
+                    .woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter-wrapper .rvx-review-filter__wrapper-inner,
+                    .woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter-wrapper .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer
                     ' => 'background: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_filter_by_text_color', ['label' => \__('Dropdown Filter By Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#6B707A', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__title' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_filter_options_text_color', ['label' => \__('Dropdown Filter Options Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#6B707A', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__rating .rvx-review-filter-wrapper__rating--text,
+        $this->add_control('rvx_template_filter_by_text_color', ['label' => \__('Dropdown Filter By Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#6B707A', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__title' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_filter_options_text_color', ['label' => \__('Dropdown Filter Options Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#6B707A', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__rating .rvx-review-filter-wrapper__rating--text,
                     
-                    .woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__rating .rvx-review-filter-wrapper__rating-wrapper .rvx-review-filter-wrapper__rating-inner .rvx-review-filter__wrapper__rating--radio-group__option-label,
+                    .woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__rating .rvx-review-filter-wrapper__rating-wrapper .rvx-review-filter-wrapper__rating-inner .rvx-review-filter__wrapper__rating--radio-group__option-label,
                     
-                    .woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__attachment .rvx-review-filter-wrapper__attachment--text,
+                    .woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__attachment .rvx-review-filter-wrapper__attachment--text,
                     
-                    .woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__attachment .rvx-review-filter-wrapper__attachment-wrapper .rvx-review-filter-wrapper__attachment-inner .rvx-review-filter__wrapper__attachment--radio-group__option-label
+                    .woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__attachment .rvx-review-filter-wrapper__attachment-wrapper .rvx-review-filter-wrapper__attachment-inner .rvx-review-filter__wrapper__attachment--radio-group__option-label
                     
                     ' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_filter_options_icon_color', ['label' => \__('Dropdown Filter Option Icon Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#6B707A', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__rating .rvx-review-filter-wrapper__rating-inner--icon,
+        $this->add_control('rvx_template_filter_options_icon_color', ['label' => \__('Dropdown Filter Option Icon Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#6B707A', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__rating .rvx-review-filter-wrapper__rating-inner--icon,
                     
-                    .woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__attachment .rvx-review-filter-wrapper__attachment-inner--icon
+                    .woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter__wrapper-inner .rvx-review-filter-wrapper__outer .rvx-review-filter-wrapper__attachment .rvx-review-filter-wrapper__attachment-inner--icon
                     ' => 'color: {{VALUE}} !important']]);
         //        $this->add_group_control(
         //            Group_Control_Typography::get_type(),
         //            [
         //                'name' => 'rvx_filter_by_font_size',
         //                'label' => __('Dropdown Filter By Font Size', 'reviewx'),
-        //                'selector' => '.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter-wrapper__title',
+        //                'selector' => '.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter-wrapper__title',
         //                'fields_options' => [
         //                    'font_size' => [
         //                        'default' => [
@@ -272,13 +277,13 @@ class Review_Widget extends Widget_Base
         //                ],
         //            ]
         //        );
-        $this->add_control('rvx_template_filter_reset_button_text_color', ['label' => \__('Filter Reset Button Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#383239', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter-wrapper__footer button' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_filter_reset_button_background_color', ['label' => \__('Filter Reset Button Background', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#F5F5F5', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter-wrapper__footer button' => 'background: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_filter_reset_button_border_radius', ['label' => \__('Filter Reset Button Border Radius', 'reviewx'), 'type' => Controls_Manager::DIMENSIONS, 'size_units' => ['px', '%'], 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-filter-wrapper__footer button' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}} !important;']]);
-        $this->add_control('rvx_template_sort_by_button_text_color', ['label' => \__('Sort By Button Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-sort__button' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_sort_by_button_bg_color', ['label' => \__('Sort By Button Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-sort__button' => 'background: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_sort_by_dropdown_text_color', ['label' => \__('Sort By Dropdown Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-sort-wrapper .rvx-review-sort-wrapper__outer .rvx-review-sort-wrapper__inner .rvx-review-sort__wrapper--radio-group__option-label' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_sort_by_dropdown_bg_color', ['label' => \__('Sort By Dropdown Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-filter .rvx-review-sort-wrapper' => 'background: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_filter_reset_button_text_color', ['label' => \__('Filter Reset Button Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#383239', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter-wrapper__footer button' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_filter_reset_button_background_color', ['label' => \__('Filter Reset Button Background', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#F5F5F5', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter-wrapper__footer button' => 'background: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_filter_reset_button_border_radius', ['label' => \__('Filter Reset Button Border Radius', 'reviewx'), 'type' => Controls_Manager::DIMENSIONS, 'size_units' => ['px', '%'], 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-filter-wrapper__footer button' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}} !important;']]);
+        $this->add_control('rvx_template_sort_by_button_text_color', ['label' => \__('Sort By Button Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-sort__button' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_sort_by_button_bg_color', ['label' => \__('Sort By Button Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-sort__button' => 'background: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_sort_by_dropdown_text_color', ['label' => \__('Sort By Dropdown Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-sort-wrapper .rvx-review-sort-wrapper__outer .rvx-review-sort-wrapper__inner .rvx-review-sort__wrapper--radio-group__option-label' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_sort_by_dropdown_bg_color', ['label' => \__('Sort By Dropdown Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #rvx-review-filter .rvx-review-sort-wrapper' => 'background: {{VALUE}} !important']]);
         $this->end_controls_tabs();
         $this->end_controls_section();
     }
@@ -313,10 +318,10 @@ class Review_Widget extends Widget_Base
         $this->add_control('rvx_template_review_form_text_mark_as_anonymous', ['label' => \__('Mark as Anonymous (Text)', 'reviewx'), 'type' => Controls_Manager::TEXT, 'default' => 'Mark as Anonymous', 'selectors' => ['{{WRAPPER}} .rvx-review-form__mark-anonymous' => 'textContent: {{VALUE}};']]);
         // Form Text: Recommended? (Text)
         $this->add_control('rvx_template_review_form_text_recommended_title', ['label' => \__('Recommended? (Text)', 'reviewx'), 'type' => Controls_Manager::TEXT, 'default' => 'Recommendation?', 'selectors' => ['{{WRAPPER}} .rvx-review-form__recommended--name' => 'textContent: {{VALUE}};']]);
-        $this->add_control('rvx_template_review_form_background_color', ['label' => \__('Form Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#F5F5F5', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list #reviewx-review-form__wrapper' => 'background: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_title_color', ['label' => \__('Form Title Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__title' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_border_color', ['label' => \__('Form Border Line Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#E0E0E0', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__line' => 'background: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_product_image_size', ['label' => \__('Product Image Size', 'reviewx'), 'type' => Controls_Manager::IMAGE_DIMENSIONS, 'show_label' => \true, 'default' => ['width' => '64', 'height' => '64', 'unit' => 'px'], 'size_units' => ['px', 'em', '%'], 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__product .rvx-review-form__product--image' => 'width: {{WIDTH}}{{UNIT}} !important; height: {{HEIGHT}}{{UNIT}} !important;']]);
+        $this->add_control('rvx_template_review_form_background_color', ['label' => \__('Form Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#F5F5F5', 'selectors' => ['.woocommerce {{WRAPPER}} #rvx-review-list .rvx-review-form__wrapper' => 'background: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_title_color', ['label' => \__('Form Title Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__title' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_border_color', ['label' => \__('Form Border Line Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#E0E0E0', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__line' => 'background: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_product_image_size', ['label' => \__('Product Image Size', 'reviewx'), 'type' => Controls_Manager::IMAGE_DIMENSIONS, 'show_label' => \true, 'default' => ['width' => '64', 'height' => '64', 'unit' => 'px'], 'size_units' => ['px', 'em', '%'], 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__product .rvx-review-form__product--image' => 'width: {{WIDTH}}{{UNIT}} !important; height: {{HEIGHT}}{{UNIT}} !important;']]);
         //        $this->add_control(
         //            'rvx_hide_product_image',
         //            [
@@ -324,53 +329,53 @@ class Review_Widget extends Widget_Base
         //                'type' => Controls_Manager::HIDDEN,
         //                'default' => 'block',
         //                'selectors' => [
-        //                    '.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__inner .rvx-review-form__product .rvx-review-form__product' => 'display: {{VALUE}} !important',
+        //                    '.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__inner .rvx-review-form__product .rvx-review-form__product' => 'display: {{VALUE}} !important',
         //                ],
         //            ]
         //        );
         //
-        $this->add_control('rvx_template_review_form_product_title_color', ['label' => \__('Product Title Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__product .rvx-review-form__product--title' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_rating_star_active_color', ['label' => \__('Rating Active Star Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FCCE08', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__rating .rvx-review-form__star-active' => 'fill: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_rating_star_inactive_color', ['label' => \__('Rating Inactive Star Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FCCE08', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__rating .rvx-review-form__star-inactive' => 'fill: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_multi_criteria_star_active_color', ['label' => \__('Multi Criteria Active Star Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FCCE08', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__multicriteria .rvx-review-form__star-active' => 'fill: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_multi_criteria_star_inactive_color', ['label' => \__('Multi Criteria Inactive Star Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#757575', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__multicriteria .rvx-review-form__star-inactive' => 'fill: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_label_color', ['label' => \__('Review Form Label Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__title .rvx-review-form__title--name,
+        $this->add_control('rvx_template_review_form_product_title_color', ['label' => \__('Product Title Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__product .rvx-review-form__product--title' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_rating_star_active_color', ['label' => \__('Rating Active Star Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FCCE08', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__rating .rvx-review-form__star-active' => 'fill: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_rating_star_inactive_color', ['label' => \__('Rating Inactive Star Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FCCE08', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__rating .rvx-review-form__star-inactive' => 'fill: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_multi_criteria_star_active_color', ['label' => \__('Multi Criteria Active Star Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#FCCE08', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__multicriteria .rvx-review-form__star-active' => 'fill: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_multi_criteria_star_inactive_color', ['label' => \__('Multi Criteria Inactive Star Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#757575', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__multicriteria .rvx-review-form__star-inactive' => 'fill: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_label_color', ['label' => \__('Review Form Label Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#424242', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__title .rvx-review-form__title--name,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__description .rvx-review-form__description--title,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__description .rvx-review-form__description--title,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__rating .rvx-review-form__rating--name,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__rating .rvx-review-form__rating--name,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__multicriteria .rvx-review-form__multicriteria--name,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__multicriteria .rvx-review-form__multicriteria--name,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__user .rvx-review-form__user--name,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__user .rvx-review-form__user--name,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__email .rvx-review-form__email--name,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__email .rvx-review-form__email--name,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__attachment .rvx-review-form__attachment--name,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__attachment .rvx-review-form__attachment--name,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__attachment--inner .rvx-review-form__mark-anonymous,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__attachment--inner .rvx-review-form__mark-anonymous,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__recommended .rvx-review-form__recommended--name,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__recommended .rvx-review-form__recommended--name,
                     
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__recommended label
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form .rvx-review-form__inner .rvx-review-form__recommended label
                     ' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_review_title_input_placeholder_color', ['label' => \__('Review Form Input Placeholder Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#BDBDBD', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper input::placeholder,
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper textarea::placeholder
+        $this->add_control('rvx_template_review_form_review_title_input_placeholder_color', ['label' => \__('Review Form Input Placeholder Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#BDBDBD', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper input::placeholder,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper textarea::placeholder
                     ' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_input_background_color', ['label' => \__('Review Form Input Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper input,
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper textarea
+        $this->add_control('rvx_template_review_form_input_background_color', ['label' => \__('Review Form Input Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper input,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper textarea
                     ' => 'background: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form__attachments_icon_color', ['label' => \__('Review Attachment Icon Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#9E9E9E', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__attachment .rvx-review-form__attachment--inner .rvx-review-form__attachment--upload--icon' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form__attachments_text_color', ['label' => \__('Review Attachment Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#9E9E9E', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__attachment .rvx-review-form__attachment--inner .rvx-review-form__attachment--upload--count,
-                    .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__attachment .rvx-review-form__attachment--inner .rvx-review-form__attachment--upload--text' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form__attachments_background_color', ['label' => \__('Review Attachment Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#EEEEEE', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__attachment .rvx-review-form__attachment--inner .rvx-review-form__attachment--upload' => 'background: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_submit_button_bg_color', ['label' => \__('Submit Button Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#2f4fff', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"],
-					.woocommerce {{WRAPPER}} .woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"]:focus' => 'background-color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_submit_button_text_color', ['label' => \__('Submit Button Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"],
-					.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"]:focus ' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_submit_button_hover_background_color', ['label' => \__('Submit Button Hover Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"],
-					.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"]:hover ' => 'color: {{VALUE}} !important']]);
-        $this->add_control('rvx_template_review_form_submit_button_border_radius', ['label' => \__('Submit Button Border Radius', 'reviewx'), 'type' => Controls_Manager::DIMENSIONS, 'size_units' => ['px', '%'], 'selectors' => ['.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"]' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}} !important;']]);
+        $this->add_control('rvx_template_review_form__attachments_icon_color', ['label' => \__('Review Attachment Icon Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#9E9E9E', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__attachment .rvx-review-form__attachment--inner .rvx-review-form__attachment--upload--icon' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form__attachments_text_color', ['label' => \__('Review Attachment Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#9E9E9E', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__attachment .rvx-review-form__attachment--inner .rvx-review-form__attachment--upload--count,
+                    .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__attachment .rvx-review-form__attachment--inner .rvx-review-form__attachment--upload--text' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form__attachments_background_color', ['label' => \__('Review Attachment Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#EEEEEE', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__attachment .rvx-review-form__attachment--inner .rvx-review-form__attachment--upload' => 'background: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_submit_button_bg_color', ['label' => \__('Submit Button Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#2f4fff', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"],
+					.woocommerce {{WRAPPER}} .woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"]:focus' => 'background-color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_submit_button_text_color', ['label' => \__('Submit Button Text Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"],
+					.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"]:focus ' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_submit_button_hover_background_color', ['label' => \__('Submit Button Hover Background Color', 'reviewx'), 'type' => Controls_Manager::COLOR, 'default' => '#fff', 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"],
+					.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"]:hover ' => 'color: {{VALUE}} !important']]);
+        $this->add_control('rvx_template_review_form_submit_button_border_radius', ['label' => \__('Submit Button Border Radius', 'reviewx'), 'type' => Controls_Manager::DIMENSIONS, 'size_units' => ['px', '%'], 'selectors' => ['.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__footer .rvx-review-form__submit--button[type="submit"]' => 'border-radius: {{TOP}}{{UNIT}} {{RIGHT}}{{UNIT}} {{BOTTOM}}{{UNIT}} {{LEFT}}{{UNIT}} !important;']]);
         $this->end_controls_tabs();
         $this->end_controls_section();
     }
@@ -380,7 +385,7 @@ class Review_Widget extends Widget_Base
         $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_template_front_size_text_typography', 'label' => \__('Review Criteria Typography', 'reviewx'), 'selector' => '.woocommerce {{WRAPPER}} .rvx-review-form__multicriteria--name']);
         $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_criteria_label_typography', 'label' => \__('Criteria Label Typography', 'reviewx'), 'selector' => '.woocommerce {{WRAPPER}} .rvx-review-form__multicriteria--name']);
         $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_criteria_value_typography', 'label' => \__('Criteria Value Typography', 'reviewx'), 'selector' => '.woocommerce {{WRAPPER}} .rvx-aggregation-multicriteria__row-inner .rvx-review-form__multicriteria--name']);
-        $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_title_lable_typography', 'label' => \__('Title lable', 'reviewx'), 'selector' => '.woocommerce {{WRAPPER}} #reviewx-review-form__wrapper .rvx-review-form__title--name']);
+        $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_title_lable_typography', 'label' => \__('Title lable', 'reviewx'), 'selector' => '.woocommerce {{WRAPPER}} .rvx-review-form__wrapper .rvx-review-form__title--name']);
         $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_title_value_typography', 'label' => \esc_html__('Title Value', 'reviewx'), 'selector' => '.woocommerce {{WRAPPER}} .rvx-review-info .rvx-review-info__title']);
         $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_description_label_typography', 'label' => \esc_html__('Description label', 'reviewx'), 'selector' => '.woocommerce {{WRAPPER}} .rvx-review-form__description .rvx-review-form__title--name']);
         $this->add_group_control(Group_Control_Typography::get_type(), ['name' => 'rvx_description_value_typography', 'label' => \esc_html__('Description Value', 'reviewx'), 'selector' => '.woocommerce {{WRAPPER}} .rvx-review-info .rvx-review-info__feedback']);
@@ -414,6 +419,14 @@ class Review_Widget extends Widget_Base
         if (\class_exists('WooCommerce')) {
             // phpcs:disable WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedVariableFound
             global $product;
+            if (!\ReviewX\CPT\CptHelper::productReviewsEnabled()) {
+                // Product reviews switched off in Reviews → Custom post types: nothing on the
+                // storefront; editors get a hint so an empty widget is not a mystery.
+                if (\current_user_can('edit_posts')) {
+                    echo '<p class="rvx-storefront rvx-text-muted">' . \esc_html__('ReviewX: product reviews are disabled (Reviews → Custom post types).', 'reviewx') . '</p>';
+                }
+                return;
+            }
             $product = \wc_get_product();
             if (empty($product)) {
                 echo '<h3>' . \esc_html__('This widget only works for the product page. In order to achieve, follow the steps: this  Dashboard >  Template  > Theme Builder > Add New > Choose Template Type \'Single Product\' > Create Template', 'reviewx') . '</h3>';
@@ -421,7 +434,7 @@ class Review_Widget extends Widget_Base
                 return;
             }
             \setup_postdata($product->get_id());
-            \call_user_func('comments_template', 'reviews');
+            \ReviewX\Appearance\ColorMode::scope($settings['rvx_color_mode'] ?? '', static fn() => \call_user_func('comments_template', 'reviews'));
             // phpcs:enable
         }
     }

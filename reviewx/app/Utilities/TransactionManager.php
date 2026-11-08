@@ -3,7 +3,7 @@
 namespace ReviewX\Utilities;
 
 \defined("ABSPATH") || exit;
-use Exception;
+use ReviewX\Sync\Dispatcher;
 use Throwable;
 class TransactionManager
 {
@@ -17,6 +17,8 @@ class TransactionManager
     public static function run(callable $wpCallback, callable $saasCallback)
     {
         global $wpdb;
+        // Hooks fired by the WP writes queue live-sync events; a rollback must take them back.
+        $queued = Dispatcher::checkpoint();
         try {
             // Start WP Transaction
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Raw transaction start
@@ -24,8 +26,7 @@ class TransactionManager
             // 1. Perform WP updates
             $wpResult = $wpCallback();
             if ($wpResult === \false || \is_wp_error($wpResult)) {
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Raw transaction rollback
-                $wpdb->query('ROLLBACK');
+                self::rollback($queued);
                 return $wpResult;
             }
             // 2. Perform SaaS updates
@@ -38,8 +39,7 @@ class TransactionManager
             }
             if (!$isSuccess) {
                 // SaaS failed, rollback WP
-                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Raw transaction rollback
-                $wpdb->query('ROLLBACK');
+                self::rollback($queued);
                 return $saasResponse;
             }
             // Both succeeded
@@ -47,9 +47,22 @@ class TransactionManager
             $wpdb->query('COMMIT');
             return $saasResponse;
         } catch (Throwable $e) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Raw transaction rollback
-            $wpdb->query('ROLLBACK');
+            self::rollback($queued);
             throw $e;
+        }
+    }
+    /**
+     * Undo the WP side: the database writes, the live-sync events they queued, and cached
+     * comment queries that may still list a rolled-back comment.
+     */
+    private static function rollback(array $queued) : void
+    {
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Raw transaction rollback
+        $wpdb->query('ROLLBACK');
+        Dispatcher::restore($queued);
+        if (\function_exists('wp_cache_set_comments_last_changed')) {
+            \wp_cache_set_comments_last_changed();
         }
     }
 }

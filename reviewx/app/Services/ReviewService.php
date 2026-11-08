@@ -3,6 +3,8 @@
 namespace ReviewX\Services;
 
 \defined('ABSPATH') || exit;
+use ReviewX\Cache\Store;
+use ReviewX\Sync\WpWrite;
 use Exception;
 use ReviewX\Api\ReviewsApi;
 use ReviewX\Enum\ReviewStatusEnum;
@@ -45,17 +47,44 @@ class ReviewService extends \ReviewX\Services\Service
     }
     public function createReview($request)
     {
-        return TransactionManager::run(function () use($request) {
-            $wpCommentData = $this->prepareWpCommentData($request);
-            $commentId = $this->storeReviewMeta($request, $wpCommentData);
-            return $commentId;
-        }, function ($commentId) use($request) {
-            $appReviewData = $this->prepareAppReviewData($request->get_params(), $commentId);
-            // Ensure SaaS payload rating equals the exact value stored in WP DB
-            $storedRating = \get_comment_meta($commentId, 'rating', \true);
-            $appReviewData['rating'] = \is_numeric($storedRating) ? (float) \round($storedRating, 2) : (float) 0.0;
-            return $this->reviewApi->create($appReviewData);
-        });
+        $createdId = 0;
+        try {
+            $response = TransactionManager::run(function () use($request, &$createdId) {
+                $wpCommentData = $this->prepareWpCommentData($request);
+                $commentId = $this->storeReviewMeta($request, $wpCommentData);
+                $createdId = (int) $commentId;
+                return $commentId;
+            }, function ($commentId) use($request) {
+                $appReviewData = $this->prepareAppReviewData($request->get_params(), $commentId);
+                // Ensure SaaS payload rating equals the exact value stored in WP DB
+                $storedRating = \get_comment_meta($commentId, 'rating', \true);
+                $appReviewData['rating'] = \is_numeric($storedRating) ? (float) \round($storedRating, 2) : (float) 0.0;
+                return $this->reviewApi->create($appReviewData);
+            });
+        } catch (\Throwable $e) {
+            $this->forgetRolledBackReview($createdId, $request->get_param('wp_post_id'));
+            throw $e;
+        }
+        $status = \is_object($response) && \method_exists($response, 'getStatusCode') ? (int) $response->getStatusCode() : 0;
+        if ($status < 200 || $status >= 300) {
+            $this->forgetRolledBackReview($createdId, $request->get_param('wp_post_id'));
+        }
+        return $response;
+    }
+    /**
+     * After a rolled-back create: the comment is gone from the database but still in the object
+     * cache, and the post's count and rating were refreshed with it. Drop both.
+     */
+    private function forgetRolledBackReview(int $commentId, $postId) : void
+    {
+        if ($commentId > 0) {
+            \clean_comment_cache($commentId);
+        }
+        $postId = (int) $postId;
+        if ($postId > 0) {
+            \clean_post_cache($postId);
+            $this->refreshPostReviewState($postId);
+        }
     }
     /**
      * Store review metadata.
@@ -94,10 +123,24 @@ class ReviewService extends \ReviewX\Services\Service
             if (empty($reviewer_email) && \is_user_logged_in()) {
                 $reviewer_email = \wp_get_current_user()->user_email;
             }
-            $source = \sanitize_text_field($data->get_params()['source'] ?? '');
-            $is_verified = $source === 'my_account' ? $this->verifyPurchaseAnyStatus($product_id, $reviewer_email) ? 1 : 0 : ($this->verifyPurchase($product_id, $reviewer_email) ? 1 : 0);
-            $wpCommentData['comment_meta'] = ['rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null), 'is_recommended' => \array_key_exists('is_recommended', $data->get_params()) && $data->get_params()['is_recommended'] === "true" ? 1 : 0, 'verified' => $is_verified, 'is_anonymous' => \array_key_exists('is_anonymous', $data->get_params()) && $data->get_params()['is_anonymous'] === "true" ? 1 : 0, 'rvx_criterias' => $criterias, 'rating' => $wcAverageRating, 'rvx_attachments' => $attachments, 'rvx_review_version' => 'v2'];
-            $commentId = \wp_insert_comment($wpCommentData);
+            // A review added from the admin is verified when the shop owner ticked "Mark as
+            // verified", or when the reviewer did buy the product (same rule as the storefront:
+            // this product, in an order status enabled under review_eligibility). The tick used
+            // to be ignored, so a review added for a non-buyer could never start out verified.
+            $is_verified = self::flag($data->get_params()['verified'] ?? \false) || (new \ReviewX\Services\StorefrontSubmissionGuard())->purchaseVerified($product_id, \is_user_logged_in() ? \get_current_user_id() : 0, $reviewer_email) ? 1 : 0;
+            $wpCommentData['comment_meta'] = [
+                'rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null),
+                // The admin form sends JSON booleans, the storefront sends "true"/"false"
+                // strings; a strict === "true" dropped every admin-added review's choice.
+                'is_recommended' => self::flag($data->get_params()['is_recommended'] ?? \false) ? 1 : 0,
+                'verified' => $is_verified,
+                'is_anonymous' => self::flag($data->get_params()['is_anonymous'] ?? \false) ? 1 : 0,
+                'rvx_criterias' => $criterias,
+                'rating' => $wcAverageRating,
+                'rvx_attachments' => $attachments,
+                'rvx_review_version' => 'v2',
+            ];
+            $commentId = WpWrite::insertComment($wpCommentData);
             if (!\is_wp_error($commentId) && $commentId > 0) {
                 $this->refreshPostReviewState($wpCommentData['comment_post_ID']);
                 return $commentId;
@@ -125,9 +168,34 @@ class ReviewService extends \ReviewX\Services\Service
             if (empty($reviewer_email) && \is_user_logged_in()) {
                 $reviewer_email = \wp_get_current_user()->user_email;
             }
-            $is_verified = $this->verifyPurchase($product_id, $reviewer_email) ? 1 : 0;
-            $wpCommentData['comment_meta'] = ['rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null), 'is_recommended' => \array_key_exists('is_recommended', $data->get_params()) && $data->get_params()['is_recommended'] === "true" ? 1 : 0, 'verified' => $is_verified, 'is_anonymous' => \array_key_exists('is_anonymous', $data->get_params()) && $data->get_params()['is_anonymous'] === "true" ? 1 : 0, 'rvx_criterias' => $criterias, 'rating' => $wcAverageRating, 'rvx_attachments' => $attachments, 'rvx_review_version' => 'v2'];
-            $commentId = \wp_insert_comment($wpCommentData);
+            // One definition of "verified" for the badge, the verified-only gate and
+            // My Account: bought THIS product in an order status enabled under
+            // review_eligibility (StorefrontSubmissionGuard).
+            $is_verified = (new \ReviewX\Services\StorefrontSubmissionGuard())->purchaseVerified($product_id, \is_user_logged_in() ? \get_current_user_id() : 0, $reviewer_email) ? 1 : 0;
+            $wpCommentData['comment_meta'] = [
+                'rvx_title' => \wp_strip_all_tags(\array_key_exists('title', $data->get_params()) ? $data->get_params()['title'] : null),
+                // The admin form sends JSON booleans, the storefront sends "true"/"false"
+                // strings; a strict === "true" dropped every admin-added review's choice.
+                'is_recommended' => self::flag($data->get_params()['is_recommended'] ?? \false) ? 1 : 0,
+                'verified' => $is_verified,
+                'is_anonymous' => self::flag($data->get_params()['is_anonymous'] ?? \false) ? 1 : 0,
+                'rvx_criterias' => $criterias,
+                'rating' => $wcAverageRating,
+                'rvx_attachments' => $attachments,
+                'rvx_review_version' => 'v2',
+            ];
+            // My Account submissions carry the order they came from so the Orders table
+            // can mark the item "Reviewed" (Helper::retrieveReviewId reads rvx_order) and
+            // the SaaS side can link the review to the order item.
+            $order_id = \absint($data->get_param('order_id') ?? 0);
+            $order_item_uid = \sanitize_text_field((string) ($data->get_param('order_item_wp_unique_id') ?? ''));
+            if ($order_id > 0) {
+                $wpCommentData['comment_meta']['rvx_order'] = $order_id;
+            }
+            if ($order_item_uid !== '') {
+                $wpCommentData['comment_meta']['rvx_comment_order_item'] = $order_item_uid;
+            }
+            $commentId = WpWrite::insertComment($wpCommentData);
             if (!\is_wp_error($commentId) && $commentId > 0) {
                 $this->refreshPostReviewState($wpCommentData['comment_post_ID']);
                 return (int) $commentId;
@@ -180,11 +248,11 @@ class ReviewService extends \ReviewX\Services\Service
     {
         $data = [
             'wp_id' => $commentId,
-            'product_wp_unique_id' => Client::getUid() . '-' . $payloadData['wp_post_id'] ?? null,
+            'product_wp_unique_id' => Client::getUid() . '-' . ($payloadData['wp_post_id'] ?? ''),
             'wp_post_id' => $payloadData['wp_post_id'] ?? null,
-            'reviewer_email' => \sanitize_text_field($payloadData['reviewer_email'] ?? null),
-            'reviewer_name' => \sanitize_text_field($payloadData['reviewer_name'] ?? null),
-            'rating' => (float) \sanitize_text_field(\round($payloadData['rating'], 2) ?? 0.0),
+            'reviewer_email' => \sanitize_text_field($payloadData['reviewer_email'] ?? ''),
+            'reviewer_name' => \sanitize_text_field($payloadData['reviewer_name'] ?? ''),
+            'rating' => isset($payloadData['rating']) && \is_numeric($payloadData['rating']) ? (float) \round($payloadData['rating'], 2) : (float) 0.0,
             // Decode entities before handing to SaaS — SaaS escapes on display, so passing
             // encoded text through double-escapes special characters (&amp;#039; etc.).
             'feedback' => \wp_specialchars_decode(\wp_strip_all_tags($payloadData['feedback'] ?? ''), \ENT_QUOTES) ?: null,
@@ -212,8 +280,8 @@ class ReviewService extends \ReviewX\Services\Service
     }
     public function fileUpload($uploaded_images)
     {
-        if (!isset($uploaded_images['name'])) {
-            return;
+        if (!isset($uploaded_images['name']) || !\is_array($uploaded_images['name'])) {
+            return [];
         }
         $uploaded_urls = [];
         foreach ($uploaded_images['name'] as $key => $image_name) {
@@ -227,6 +295,8 @@ class ReviewService extends \ReviewX\Services\Service
                 if (\strtolower($uploadedType) === 'image/svg+xml' || \preg_match('/\\.svgz?$/i', $upload['file'] ?? '')) {
                     if (!SvgSanitizer::sanitizeFile($upload['file'])) {
                         // SVG could not be sanitized — skip it.
+                        // Removes the temp file this request just created; WP_Filesystem is not loaded here.
+                        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
                         @\unlink($upload['file']);
                         continue;
                     }
@@ -346,7 +416,7 @@ class ReviewService extends \ReviewX\Services\Service
             if (!\get_comment($reviewId)) {
                 return \false;
             }
-            \update_comment_meta($reviewId, 'verified', \filter_var($status, \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
+            WpWrite::updateCommentMeta($reviewId, 'verified', \filter_var($status, \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
             return \true;
         }, function () use($status, $wpUniqueId, $reviewId) {
             $response = (new ReviewsApi())->verifyReview($status, $wpUniqueId);
@@ -441,8 +511,8 @@ class ReviewService extends \ReviewX\Services\Service
     {
         $comment = \get_comment($review_id);
         $post_id = $comment->comment_post_ID ?? null;
-        \delete_transient("rvx_{$post_id}_latest_reviews");
-        \delete_transient("rvx_{$post_id}_latest_reviews_insight");
+        Store::forget("{$post_id}_latest_reviews");
+        Store::forget("{$post_id}_latest_reviews_insight");
     }
     public function bulkReviewCacheDelete($review_ids)
     {
@@ -458,8 +528,8 @@ class ReviewService extends \ReviewX\Services\Service
         }
         $post_ids = \array_unique($post_ids);
         foreach ($post_ids as $post_id) {
-            \delete_transient("rvx_{$post_id}_latest_reviews");
-            \delete_transient("rvx_{$post_id}_latest_reviews_insight");
+            Store::forget("{$post_id}_latest_reviews");
+            Store::forget("{$post_id}_latest_reviews_insight");
         }
     }
     public function reviewRepliesForWp($replies)
@@ -478,10 +548,10 @@ class ReviewService extends \ReviewX\Services\Service
         // WordPress every time the owner edited/re-sent it.
         $existingReplyId = $this->findReplyCommentId((int) $parentReviewId);
         if ($existingReplyId) {
-            \wp_update_comment(['comment_ID' => $existingReplyId, 'comment_content' => $replyData['comment_content'], 'comment_date' => $replyData['comment_date'], 'comment_date_gmt' => $replyData['comment_date_gmt']]);
+            WpWrite::updateComment(['comment_ID' => $existingReplyId, 'comment_content' => $replyData['comment_content'], 'comment_date' => $replyData['comment_date'], 'comment_date_gmt' => $replyData['comment_date_gmt']]);
             return \true;
         }
-        \wp_insert_comment($replyData);
+        WpWrite::insertComment($replyData);
         return \true;
     }
     public function prepareDataForReply($parent_comment, $replies, $parentReviewId)
@@ -490,6 +560,10 @@ class ReviewService extends \ReviewX\Services\Service
     }
     private function getLastSegment($string)
     {
+        if (!\is_string($string) && !\is_numeric($string)) {
+            return '';
+        }
+        $string = (string) $string;
         $lastHyphenPos = \strrpos($string, '-');
         if ($lastHyphenPos === \false) {
             return $string;
@@ -534,7 +608,12 @@ class ReviewService extends \ReviewX\Services\Service
         if ($this->normalizeCommentApprovedStatus($comment->comment_approved ?? '') === 'trash') {
             $this->clearTrashCommentMeta($comment_id);
         }
-        if (\wp_set_comment_status($comment_id, $target_status) === \false) {
+        // wp_untrash_comment() usually puts the comment back in its previous status, so the
+        // row already matches the target. wp_set_comment_status() updates no rows then and
+        // returns false, which used to be reported as a failed restore even though the
+        // review was back. Only ask for the change when it is actually needed.
+        $restored_status = $this->normalizeCommentApprovedStatus($comment->comment_approved ?? '');
+        if ($restored_status !== $target_status && \wp_set_comment_status($comment_id, $target_status) === \false) {
             return \false;
         }
         \clean_comment_cache($comment_id);
@@ -599,8 +678,14 @@ class ReviewService extends \ReviewX\Services\Service
         }
         \wp_update_comment_count($post_id);
         \ReviewX\CPT\CptAverageRating::update_average_rating($post_id);
-        \delete_transient("rvx_{$post_id}_latest_reviews");
-        \delete_transient("rvx_{$post_id}_latest_reviews_insight");
+        Store::forget("{$post_id}_latest_reviews");
+        Store::forget("{$post_id}_latest_reviews_insight");
+        // Site-wide lists/insight (shortcodes, blocks) include this post's reviews too.
+        Store::flush(Store::SITEWIDE);
+        // Page caches: the product page carries the theme's star rating and the
+        // widget config; shortcode pages and My Account carry the review itself.
+        \ReviewX\Cache\Purger::post($post_id);
+        \ReviewX\Cache\ShortcodePages::purge();
     }
     /**
      * Translate the 'approve'/'hold' verbs into the value WordPress actually STORES in
@@ -720,7 +805,7 @@ class ReviewService extends \ReviewX\Services\Service
             // create it so WP matches what SaaS now stores.
             return $this->reviewRepliesForWp(['reply' => $repliesUpdate['reply'], 'wp_id' => $parentReviewId]);
         }
-        \wp_update_comment(['comment_ID' => $replyCommentId, 'comment_content' => $repliesUpdate['reply'], 'comment_date' => \current_time('mysql'), 'comment_date_gmt' => \current_time('mysql', 1)]);
+        WpWrite::updateComment(['comment_ID' => $replyCommentId, 'comment_content' => $repliesUpdate['reply'], 'comment_date' => \current_time('mysql'), 'comment_date_gmt' => \current_time('mysql', 1)]);
         return \true;
     }
     public function reviewRepliesDelete($request)
@@ -748,7 +833,7 @@ class ReviewService extends \ReviewX\Services\Service
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Raw transaction control
         $wpdb->query('START TRANSACTION');
         try {
-            $comment_id = \wp_insert_comment($this->aiReviewWp($request));
+            $comment_id = WpWrite::insertComment($this->aiReviewWp($request));
             $reviApp = $this->aiReviewApp($request, $comment_id);
             $reviewApi = new ReviewsApi();
             $res = $reviewApi->aiReview($reviApp);
@@ -770,8 +855,8 @@ class ReviewService extends \ReviewX\Services\Service
                 if (!$productId) {
                     continue;
                 }
-                $aggregation_data = \json_encode(\wp_slash(Helper::arrayGet($data, "meta")), \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
-                \set_transient("rvx_{$productId}_latest_reviews_insight", $aggregation_data, 604800);
+                $aggregation_data = \json_encode(Helper::arrayGet($data, "meta"), \JSON_UNESCAPED_UNICODE | \JSON_UNESCAPED_SLASHES);
+                Store::set("{$productId}_latest_reviews_insight", $aggregation_data, 604800);
                 // Expires in 7 days
             }
             return Helper::rest()->success("Success");
@@ -805,6 +890,14 @@ class ReviewService extends \ReviewX\Services\Service
             return ["error" => "Review Not updated"];
         }
     }
+    /**
+     * Read a checkbox-style value from a request: true, 1, "1", "true", "on", "yes" are true;
+     * false, 0, "0", "false", "", null are false.
+     */
+    private static function flag($value) : bool
+    {
+        return \filter_var($value, \FILTER_VALIDATE_BOOLEAN);
+    }
     public function updateReview($request)
     {
         $reviewId = $request->get_param('wp_id');
@@ -816,7 +909,7 @@ class ReviewService extends \ReviewX\Services\Service
                 return \false;
             }
             $wpCommentData = $this->prepareUpdateWpComment($request, $existingReview);
-            \wp_update_comment(['comment_ID' => $reviewId, 'comment_content' => \wp_strip_all_tags($wpCommentData['comment_content']), 'comment_approved' => \sanitize_text_field($wpCommentData['comment_approved']), 'comment_author_email' => \sanitize_text_field($wpCommentData['comment_author_email']), 'comment_author' => \sanitize_text_field($wpCommentData['comment_author'])]);
+            WpWrite::updateComment(['comment_ID' => $reviewId, 'comment_content' => \wp_strip_all_tags($wpCommentData['comment_content']), 'comment_approved' => \sanitize_text_field($wpCommentData['comment_approved']), 'comment_author_email' => \sanitize_text_field($wpCommentData['comment_author_email']), 'comment_author' => \sanitize_text_field($wpCommentData['comment_author'])]);
             $this->reviewCacheDelete($reviewId);
             $this->updateReviewMeta($reviewId, $request);
             // Count as well as rating: an edit can approve/unapprove the review.
@@ -836,43 +929,42 @@ class ReviewService extends \ReviewX\Services\Service
         $params = $data->get_params();
         // 1. Title
         if (isset($params['title'])) {
-            \update_comment_meta($reviewId, 'rvx_title', \sanitize_text_field($params['title']));
+            WpWrite::updateCommentMeta($reviewId, 'rvx_title', \sanitize_text_field($params['title']));
         }
         // 2. Rating & Criterias
         $criterias = $params['criterias'] ?? null;
         if ($criterias !== null) {
-            \update_comment_meta($reviewId, 'rvx_criterias', $criterias);
+            WpWrite::updateCommentMeta($reviewId, 'rvx_criterias', $criterias);
             $wp_post_id = $params['wp_post_id'] ?? \get_comment($reviewId)->comment_post_ID;
             $isAllowedMultiCriteria = (new \ReviewX\Services\SettingService())->getReviewSettings(\get_post_type($wp_post_id))['reviews']['multicriteria']['enable'] ?? \false;
             if ($isAllowedMultiCriteria) {
                 $wcAverageRating = $this->calculateAverageRating($criterias);
-                \update_comment_meta($reviewId, 'rating', $wcAverageRating);
-                \update_comment_meta($reviewId, 'rvx_rating', $wcAverageRating);
+                WpWrite::updateCommentMeta($reviewId, 'rating', $wcAverageRating);
+                WpWrite::updateCommentMeta($reviewId, 'rvx_rating', $wcAverageRating);
             }
         } elseif (isset($params['rating'])) {
             $rating = (float) \round($params['rating'], 2);
-            \update_comment_meta($reviewId, 'rating', $rating);
-            \update_comment_meta($reviewId, 'rvx_rating', $rating);
+            WpWrite::updateCommentMeta($reviewId, 'rating', $rating);
+            WpWrite::updateCommentMeta($reviewId, 'rvx_rating', $rating);
         }
         // 3. Flags (Safe updates using filter_var for string booleans)
-        if (isset($params['verified'])) {
-            $product_id = \absint($params['wp_post_id'] ?? \get_comment($reviewId)->comment_post_ID);
-            $reviewer_email = \sanitize_text_field($params['reviewer_email'] ?? \get_comment($reviewId)->comment_author_email);
-            if (empty($reviewer_email) && \is_user_logged_in()) {
-                $reviewer_email = \wp_get_current_user()->user_email;
-            }
-            $is_verified = $this->verifyPurchase($product_id, $reviewer_email) ? 1 : 0;
-            \update_comment_meta($reviewId, 'verified', $is_verified);
+        // `verified` is the shop owner's decision here, whether or not the reviewer bought the
+        // product. This used to be recomputed from the purchase history, so ticking "Mark as
+        // verified" for a non-buyer (an admin, a phone order) saved 0 while the admin was told
+        // the review was updated, and unticking a buyer's review had no effect either. Only
+        // storefront submissions derive the flag from purchases.
+        if (\array_key_exists('verified', $params)) {
+            WpWrite::updateCommentMeta($reviewId, 'verified', self::flag($params['verified']) ? 1 : 0);
         }
         if (isset($params['is_recommended'])) {
-            \update_comment_meta($reviewId, 'is_recommended', \filter_var($params['is_recommended'], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
+            WpWrite::updateCommentMeta($reviewId, 'is_recommended', \filter_var($params['is_recommended'], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
         }
         if (isset($params['is_anonymous'])) {
-            \update_comment_meta($reviewId, 'is_anonymous', \filter_var($params['is_anonymous'], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
+            WpWrite::updateCommentMeta($reviewId, 'is_anonymous', \filter_var($params['is_anonymous'], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
         }
         // 4. Attachments
         if (isset($params['attachments'])) {
-            \update_comment_meta($reviewId, 'rvx_attachments', $params['attachments'] ?? []);
+            WpWrite::updateCommentMeta($reviewId, 'rvx_attachments', $params['attachments'] ?? []);
         }
     }
     /**
@@ -888,7 +980,9 @@ class ReviewService extends \ReviewX\Services\Service
     }
     public function prepareUpdateAppReview(array $payloadData, array $files)
     {
-        $isRecommended = isset($payloadData['is_recommended']) == 1 ? \true : \false;
+        // isset() was true whenever the key was sent, which the edit form always does, so
+        // "recommended" could never be turned off from the admin.
+        $isRecommended = self::flag($payloadData['is_recommended'] ?? \false);
         // $uploaded_images = $files['attachments'];
         // $uploaded_images = isset($files['attachments']) ? $files['attachments'] : [];
         // $attachments = $this->fileUpload($uploaded_images);
@@ -904,15 +998,22 @@ class ReviewService extends \ReviewX\Services\Service
         $payloadData['rating'] = $rating ? (float) \round($rating, 2) : (float) 0.0;
         $data = [
             // 'rating' => (int)$payloadData['rating'],
-            'feedback' => \wp_strip_all_tags($payloadData['feedback']),
-            'title' => \wp_strip_all_tags($payloadData['title']),
-            'reviewer_name' => \sanitize_text_field($payloadData['reviewer_name']),
-            'reviewer_email' => \sanitize_text_field($payloadData['reviewer_email']),
+            'feedback' => \wp_strip_all_tags($payloadData['feedback'] ?? ''),
+            'title' => \wp_strip_all_tags($payloadData['title'] ?? ''),
+            'reviewer_name' => \sanitize_text_field($payloadData['reviewer_name'] ?? ''),
+            'reviewer_email' => \sanitize_text_field($payloadData['reviewer_email'] ?? ''),
             'date' => \current_time('mysql', \true),
-            'anonymous' => isset($payloadData['anonymous']),
+            'anonymous' => self::flag($payloadData['is_anonymous'] ?? $payloadData['anonymous'] ?? \false),
+            'is_anonymous' => self::flag($payloadData['is_anonymous'] ?? $payloadData['anonymous'] ?? \false),
             'is_recommended' => $isRecommended,
             'attachment_access' => isset($payloadData['attachment_access']),
         ];
+        // The owner's verified choice, as a real boolean under both names the Cloud reads.
+        if (\array_key_exists('verified', $payloadData) || \array_key_exists('is_verified', $payloadData)) {
+            $verified = self::flag($payloadData['is_verified'] ?? $payloadData['verified']);
+            $data['verified'] = $verified;
+            $data['is_verified'] = $verified;
+        }
         $data = \array_merge($payloadData, $data);
         $criterias = Helper::arrayGet($payloadData, 'criterias');
         if ($criterias) {
@@ -923,6 +1024,10 @@ class ReviewService extends \ReviewX\Services\Service
     public function getWidgetReviewsForProduct($request)
     {
         return (new ReviewsApi())->getWidgetReviewsForProductApi($request);
+    }
+    public function getWidgetAllInsightForSite(string $site_id, ?string $post_type)
+    {
+        return (new ReviewsApi())->getWidgetAllInsightForSiteApi($site_id, $post_type);
     }
     public function getWidgetAllReviewsForSite($request, $site_id)
     {
@@ -976,8 +1081,26 @@ class ReviewService extends \ReviewX\Services\Service
             return $resp;
         });
     }
+    /**
+     * Approve every pending review (WordPress "hold" status), on both ends.
+     *
+     * @return array{approved:int, response:mixed} `response` is the Cloud answer, null when
+     *                                             there was nothing to approve.
+     */
+    public function reviewApproveAll() : array
+    {
+        $pending_ids = $this->getManagedReviewCommentIdsByStatus('hold');
+        if (empty($pending_ids)) {
+            return ['approved' => 0, 'response' => null];
+        }
+        $response = $this->reviewBulkUpdate(['status' => ReviewStatusEnum::APPROVED, 'wp_id' => $pending_ids]);
+        return ['approved' => \count($pending_ids), 'response' => $response];
+    }
     public function reviewBulkStatusUpdateForWp($data)
     {
+        if (empty($data['wp_id']) || !\is_array($data['wp_id'])) {
+            return \false;
+        }
         if (ReviewStatusEnum::SPAM === $data['status']) {
             foreach ($data['wp_id'] as $id) {
                 \wp_spam_comment($id);
@@ -1042,7 +1165,7 @@ class ReviewService extends \ReviewX\Services\Service
     }
     public function bulkTrashInWp($data)
     {
-        if (!\is_array($data)) {
+        if (!\is_array($data) || empty($data['wp_id']) || !\is_array($data['wp_id'])) {
             return \false;
         }
         foreach ($data['wp_id'] as $review_id) {
@@ -1220,9 +1343,34 @@ class ReviewService extends \ReviewX\Services\Service
         $productWpUniqueId = $siteUid . '-' . $productId;
         // Read verified from stored comment meta — authoritative over request payload.
         $storedVerified = $commentId ? (int) \get_comment_meta($commentId, 'verified', \true) === 1 : \false;
-        $data = \array_merge($request->get_params(), ["wp_id" => $commentId, "site_uid" => $siteUid, "product_wp_unique_id" => $productWpUniqueId, "is_anonymous" => $request['is_anonymous'] == "true" ? \true : \false, "is_verified" => $storedVerified, "verified" => $storedVerified, "is_customer_verified" => $request['is_customer_verified'] == "true" ? \true : \false, "attachments" => $attachments, 'created_at' => \current_time('mysql', \true), 'is_recommended' => $request['is_recommended'] == "true" ? \true : \false]);
-        $data['feedback'] = \wp_strip_all_tags($request['feedback']);
-        $data['title'] = \wp_strip_all_tags($request['title']);
+        $data = \array_merge($request->get_params(), [
+            "wp_id" => $commentId,
+            "site_uid" => $siteUid,
+            "product_wp_unique_id" => $productWpUniqueId,
+            "is_anonymous" => $request['is_anonymous'] == "true" ? \true : \false,
+            "is_verified" => $storedVerified,
+            "verified" => $storedVerified,
+            "is_customer_verified" => $request['is_customer_verified'] == "true" ? \true : \false,
+            "attachments" => $attachments,
+            'created_at' => \current_time('mysql', \true),
+            'is_recommended' => $request['is_recommended'] == "true" ? \true : \false,
+            // Reviewer IP for the country flag: taken from the request the visitor made
+            // to this site, never from a client-supplied value or a third-party lookup.
+            'ip' => Helper::getIpAddress() ?: '0.0.0.0',
+            // Best moment to resolve the country: this runs inside the visitor's own
+            // request, so a CDN country header is present and no lookup is needed.
+            'country_code' => \ReviewX\Utilities\Geo::countryCode(Helper::getIpAddress(), [
+                'order_id' => (int) ($request->get_param('order_id') ?: 0),
+                'user_id' => \get_current_user_id(),
+                'email' => (string) ($request->get_param('reviewer_email') ?: ''),
+                // The one place the current request IS the reviewer's, so the CDN's
+                // country header describes them.
+                'reviewer_request' => \true,
+            ]),
+        ]);
+        unset($data['honeypot'], $data['consent'], $data['recaptcha_token']);
+        $data['feedback'] = \wp_strip_all_tags($request['feedback'] ?? '');
+        $data['title'] = \wp_strip_all_tags($request['title'] ?? '');
         $criterias = Helper::arrayGet($data, 'criterias');
         $post_type = \get_post_type($productId);
         $review_setting = (new \ReviewX\Services\SettingService())->getReviewSettings($post_type);
@@ -1233,7 +1381,7 @@ class ReviewService extends \ReviewX\Services\Service
             // can't drift from the one stored via the other widget/email submission paths.
             $data['rating'] = $this->calculateAverageRating($data['criterias']);
         } else {
-            $data['rating'] = $request['rating'] ? (float) \round($request['rating'], 2) : (float) 0.0;
+            $data['rating'] = !empty($request['rating']) && \is_numeric($request['rating']) ? (float) \round($request['rating'], 2) : (float) 0.0;
         }
         return $data;
     }
@@ -1294,6 +1442,8 @@ class ReviewService extends \ReviewX\Services\Service
                                 $uploadedType = $upload['type'] ?? '';
                                 if (\strtolower($uploadedType) === 'image/svg+xml' || \preg_match('/\\.svgz?$/i', $upload['file'] ?? '')) {
                                     if (!SvgSanitizer::sanitizeFile($upload['file'])) {
+                                        // Removes the temp file this request just created; WP_Filesystem is not loaded here.
+                                        // phpcs:ignore WordPress.WP.AlternativeFunctions.unlink_unlink
                                         @\unlink($upload['file']);
                                         continue;
                                     }
@@ -1307,7 +1457,7 @@ class ReviewService extends \ReviewX\Services\Service
                 $image_urls = \array_map(function ($file) {
                     return $file['file'];
                 }, $files);
-                \update_comment_meta($wp_unique_id, 'rvx_attachments', $image_urls);
+                WpWrite::updateCommentMeta($wp_unique_id, 'rvx_attachments', $image_urls);
                 // Add the data for this review
                 $response[] = ['wp_unique_id' => Client::getUid() . '-' . $wp_unique_id, 'files' => $files];
             }
@@ -1329,9 +1479,12 @@ class ReviewService extends \ReviewX\Services\Service
     }
     public function trashInWp($data)
     {
-        $parts = \explode('-', $data['WpUniqueId']);
+        $wpUniqueId = $data['WpUniqueId'] ?? $data['wpUniqueId'] ?? '';
+        $parts = \explode('-', (string) $wpUniqueId);
         $last_part = \end($parts);
-        \wp_trash_comment($last_part);
+        if ($last_part) {
+            \wp_trash_comment((int) $last_part);
+        }
     }
     public function likeDIslikePreference($data)
     {
@@ -1473,23 +1626,20 @@ class ReviewService extends \ReviewX\Services\Service
                     $wcAverageRating = (float) \sanitize_text_field(\round($data['reviews'][$index]['rating'], 2)) ?? 0.0;
                     $modified_criteria = null;
                 }
-                $commentId = \wp_insert_comment($comment);
-                \add_comment_meta($commentId, 'rvx_comment_title', \sanitize_text_field($data['reviews'][$index]['title'] ?? null));
-                \update_comment_meta($commentId, 'rvx_criterias', $modified_criteria);
-                \add_comment_meta($commentId, 'rating', $wcAverageRating);
-                \add_comment_meta($commentId, 'rvx_comment_order_item', \sanitize_text_field($data['reviews'][$index]['order_item_wp_unique_id']));
+                $commentId = WpWrite::insertComment($comment);
+                WpWrite::addCommentMeta($commentId, 'rvx_comment_title', \sanitize_text_field($data['reviews'][$index]['title'] ?? null));
+                WpWrite::updateCommentMeta($commentId, 'rvx_criterias', $modified_criteria);
+                WpWrite::addCommentMeta($commentId, 'rating', $wcAverageRating);
+                WpWrite::addCommentMeta($commentId, 'rvx_comment_order_item', \sanitize_text_field($data['reviews'][$index]['order_item_wp_unique_id']));
                 // Email-form reviews come from a request_email row the SaaS side already tied
                 // to a real order/order_item/customer before calling this endpoint, so the
-                // purchase is already proven — unlike the widget path, verifyPurchase() re-derives
-                // purchase by billing_email+product against only the latest completed order and
-                // false-negatives legit buyers (older order, non-"completed" status, billing-email
-                // mismatch). Trust the upstream link instead of re-deriving it here.
-                \add_comment_meta($commentId, 'verified', 1);
+                // purchase is already proven. Trust the upstream link instead of re-deriving it here.
+                WpWrite::addCommentMeta($commentId, 'verified', 1);
                 // Security: Use the submitted value or default to 0 instead of hard-coding 1.
                 $is_recommended = isset($data['reviews'][$index]['is_recommended']) ? \filter_var($data['reviews'][$index]['is_recommended'], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0 : 0;
-                \add_comment_meta($commentId, 'is_recommended', $is_recommended);
-                \add_comment_meta($commentId, 'rvx_attachments', []);
-                \add_comment_meta($commentId, 'rvx_review_version', 'v2');
+                WpWrite::addCommentMeta($commentId, 'is_recommended', $is_recommended);
+                WpWrite::addCommentMeta($commentId, 'rvx_attachments', []);
+                WpWrite::addCommentMeta($commentId, 'rvx_review_version', 'v2');
                 $id[] = $commentId;
                 // The rating meta is attached AFTER the insert, so the average/count has to be
                 // recomputed here rather than relying on the insert hook alone.
@@ -1535,15 +1685,26 @@ class ReviewService extends \ReviewX\Services\Service
     {
         return ['message' => "Thank you for sharing your review"];
     }
+    /**
+     * Storefront review caches. Never wp_slash() what goes into a transient:
+     * set_transient()/get_transient() round-trip the value untouched, so the
+     * cached branch of the storefront endpoints served "it\'s" on the second
+     * page load while the first (SaaS) load was clean.
+     */
     public function setAllReviewsMetaTransient($site_id, $post_type, $latest_reviews)
     {
         $post_type = $post_type != null ? $post_type : 'all';
-        \set_transient("rvx_{$site_id}_{$post_type}_reviews", \wp_slash($latest_reviews), 3600);
-        // Expires in 1 hour
+        // 1 hour, or seconds while a change is still reaching the cloud (Cache\Freshness)
+        Store::set("{$site_id}_{$post_type}_reviews", $latest_reviews, \ReviewX\Cache\Freshness::ttl(3600, \ReviewX\Cache\Freshness::STOREFRONT), Store::SITEWIDE);
     }
-    public function postMetaReviewInsert($id, $latest_reviews)
+    /**
+     * @param bool $fromCloud true for what the cloud itself sends after its jobs have run (settled,
+     *                        so kept for the full hour); false for what was just read from it
+     */
+    public function postMetaReviewInsert($id, $latest_reviews, bool $fromCloud = \false)
     {
-        \set_transient("rvx_{$id}_latest_reviews", \wp_slash($latest_reviews), 3600);
+        $ttl = $fromCloud ? 3600 : \ReviewX\Cache\Freshness::ttl(3600, \ReviewX\Cache\Freshness::STOREFRONT);
+        Store::set("{$id}_latest_reviews", $latest_reviews, $ttl);
         // Expires in 1 hour
     }
     public function allReviewApproveCount() : int
@@ -1562,82 +1723,14 @@ class ReviewService extends \ReviewX\Services\Service
     {
         $approveReviewCount = $this->allReviewApproveCount();
         $pendingReviewCount = $this->allReviewPendingCount();
-        $saasApproveReviewCount = \array_key_exists('published', $this->saasStatusReviewCount()) ? $this->saasStatusReviewCount()['published'] : 0;
-        $saasPendingReviewCount = \array_key_exists('pending', $this->saasStatusReviewCount()) ? $this->saasStatusReviewCount()['pending'] : 0;
+        $saasReviewCount = $this->saasStatusReviewCount();
+        $saasApproveReviewCount = \is_array($saasReviewCount) && \array_key_exists('published', $saasReviewCount) ? $saasReviewCount['published'] : 0;
+        $saasPendingReviewCount = \is_array($saasReviewCount) && \array_key_exists('pending', $saasReviewCount) ? $saasReviewCount['pending'] : 0;
         if ($approveReviewCount != $saasApproveReviewCount) {
             return \true;
         }
         if ($saasPendingReviewCount != $pendingReviewCount) {
             return \true;
-        }
-        return \false;
-    }
-    /**
-     * Verify that a purchase was made for the given product by the given email.
-     *
-     * Uses WooCommerce order data when available; otherwise returns false.
-     *
-     * @param int    $product_id     The WooCommerce product/post ID.
-     * @param string $reviewer_email The reviewer's email address.
-     * @return bool True if a completed purchase is found.
-     */
-    public function verifyPurchase(int $product_id, string $reviewer_email) : bool
-    {
-        if ($product_id <= 0 || empty($reviewer_email)) {
-            return \false;
-        }
-        // WooCommerce-specific verification.
-        if (!\function_exists('wc_get_orders')) {
-            return \false;
-        }
-        $orders = \wc_get_orders(['billing_email' => $reviewer_email, 'status' => ['wc-completed', 'completed'], 'limit' => 1, 'return' => 'ids']);
-        if (empty($orders)) {
-            return \false;
-        }
-        // Check if any completed order contains the product.
-        foreach ($orders as $order_id) {
-            $order = \wc_get_order($order_id);
-            if (!$order) {
-                continue;
-            }
-            foreach ($order->get_items() as $item) {
-                if ((int) $item->get_product_id() === $product_id || (int) $item->get_variation_id() === $product_id) {
-                    return \true;
-                }
-            }
-        }
-        return \false;
-    }
-    /**
-     * Verify purchase across any paid order status (completed, processing, on-hold).
-     * Used for My Account reviews where the customer is inherently the buyer.
-     *
-     * @param int    $product_id
-     * @param string $reviewer_email
-     * @return bool
-     */
-    public function verifyPurchaseAnyStatus(int $product_id, string $reviewer_email) : bool
-    {
-        if ($product_id <= 0 || empty($reviewer_email)) {
-            return \false;
-        }
-        if (!\function_exists('wc_get_orders')) {
-            return \false;
-        }
-        $orders = \wc_get_orders(['billing_email' => $reviewer_email, 'status' => ['wc-completed', 'completed', 'wc-processing', 'processing', 'wc-on-hold', 'on-hold'], 'limit' => -1, 'return' => 'ids']);
-        if (empty($orders)) {
-            return \false;
-        }
-        foreach ($orders as $order_id) {
-            $order = \wc_get_order($order_id);
-            if (!$order) {
-                continue;
-            }
-            foreach ($order->get_items() as $item) {
-                if ((int) $item->get_product_id() === $product_id || (int) $item->get_variation_id() === $product_id) {
-                    return \true;
-                }
-            }
         }
         return \false;
     }

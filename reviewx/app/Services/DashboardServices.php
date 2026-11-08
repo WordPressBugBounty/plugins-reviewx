@@ -37,7 +37,7 @@ class DashboardServices extends \ReviewX\Services\Service
     }
     public function chart($request)
     {
-        $time = $request['view'];
+        $time = $request['view'] ?? '';
         return (new DashboardApi())->chart($time);
     }
 }

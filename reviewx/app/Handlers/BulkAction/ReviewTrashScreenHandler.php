@@ -21,7 +21,7 @@ class ReviewTrashScreenHandler
         if (!$this->isManagedTrashEmptyRequest()) {
             return;
         }
-        check_admin_referer('bulk-comments');
+        \check_admin_referer('bulk-comments');
         $deleted = 0;
         foreach ($this->getScopedTrashCommentIds() as $comment_id) {
             if ($this->reviewService->deleteCommentTreeInWp((int) $comment_id)) {
@@ -277,7 +277,7 @@ class ReviewTrashScreenHandler
         if (!$redirect) {
             $redirect = \admin_url('edit-comments.php');
         }
-        $redirect = remove_query_arg(['delete_all', 'delete_all2', '_wpnonce', '_wp_http_referer', 'deleted'], $redirect);
+        $redirect = \remove_query_arg(['delete_all', 'delete_all2', '_wpnonce', '_wp_http_referer', 'deleted'], $redirect);
         return \add_query_arg('deleted', $deleted, $redirect);
     }
 }

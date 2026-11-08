@@ -81,7 +81,7 @@ final class ModuleNode extends Node
     }
     protected function compileClassHeader(Compiler $compiler)
     {
-        $compiler->write("\n\nnamespace ReviewX;\n\n");
+        $compiler->write($this->getAttribute('index') ? "\n\n" : "\n\nnamespace ReviewX;\n\n");
         if (!$this->getAttribute('index')) {
             $compiler->write("use \\ReviewX\\Twig\\Environment;\n")->write("use \\ReviewX\\Twig\\Error\\LoaderError;\n")->write("use \\ReviewX\\Twig\\Error\\RuntimeError;\n")->write("use \\ReviewX\\Twig\\Extension\\SandboxExtension;\n")->write("use \\ReviewX\\Twig\\Markup;\n")->write("use \\ReviewX\\Twig\\Sandbox\\SecurityError;\n")->write("use \\ReviewX\\Twig\\Sandbox\\SecurityNotAllowedTagError;\n")->write("use \\ReviewX\\Twig\\Sandbox\\SecurityNotAllowedFilterError;\n")->write("use \\ReviewX\\Twig\\Sandbox\\SecurityNotAllowedFunctionError;\n")->write("use \\ReviewX\\Twig\\Source;\n")->write("use \\ReviewX\\Twig\\Template;\n\n");
         }

@@ -20,6 +20,16 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
         }
         return $this->get('reviews');
     }
+    /** One page of the cloud's compact review index (orphan check). */
+    public function wpIndex(int $after = 0, int $limit = 1000) : Response
+    {
+        return $this->get('reviews/wp-index?' . \http_build_query(['after' => $after, 'limit' => $limit]));
+    }
+    /** Delete cloud reviews whose WordPress comments are gone. */
+    public function deleteOrphans(array $wpIds) : Response
+    {
+        return $this->withJson(['wp_ids' => \array_values($wpIds)])->post('reviews/orphans/delete');
+    }
     public function reviewList($data) : Response
     {
         if (!empty($data)) {
@@ -258,6 +268,15 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
      * @return Response
      * @throws Exception
      */
+    /** Site-wide rating summary (optionally per post type) for [rvx-review-list]. */
+    public function getWidgetAllInsightForSiteApi(string $site_id, ?string $post_type) : Response
+    {
+        $callableRoute = "/storefront/{$site_id}/all/insight";
+        if ($post_type) {
+            $callableRoute .= '?' . \http_build_query(['post_type' => $post_type]);
+        }
+        return $this->get($callableRoute);
+    }
     public function getWidgetAllReviewsForSiteApi($request, $site_id) : Response
     {
         $query_params = $request->get_params();

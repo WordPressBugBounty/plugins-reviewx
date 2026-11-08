@@ -77,7 +77,7 @@ class PostsRatingColumn
      */
     public function getStarsHtml($rating)
     {
-        $rating = \max(0, \min(5, $rating));
+        $rating = \max(0, \min(5, (float) $rating));
         // Ensure the rating is between 0 and 5
         $star_size = '22px';
         // Customize size if needed

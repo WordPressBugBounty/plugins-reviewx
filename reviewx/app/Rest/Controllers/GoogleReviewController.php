@@ -3,6 +3,7 @@
 namespace ReviewX\Rest\Controllers;
 
 \defined("ABSPATH") || exit;
+use ReviewX\Cache\Store;
 use Throwable;
 use ReviewX\Services\GoogleReviewService;
 use ReviewX\Utilities\Helper;
@@ -55,10 +56,8 @@ class GoogleReviewController implements InvokableContract
     {
         try {
             $response = $this->googleReviewService->googleReviewKey($request->get_params());
-            \delete_transient('rvx_google_api_settings');
-            // When settings is changed remove the cache wpdb transient data
-            \delete_transient('rvx_google_reviews_cache');
-            // When settings is changed remove the cache wpdb transient data
+            // Settings changed: drop the credential cache and every per-place review cache.
+            Store::flush(Store::GOOGLE);
             return Helper::saasResponse($response);
         } catch (Throwable $e) {
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review Bulk Fails', $e->getCode());
@@ -71,10 +70,8 @@ class GoogleReviewController implements InvokableContract
     {
         try {
             $response = $this->googleReviewService->googleReviewSetting($request->get_params());
-            \delete_transient('rvx_google_api_settings');
-            // When settings is changed remove the cache wpdb transient data
-            \delete_transient('rvx_google_reviews_cache');
-            // When settings is changed remove the cache wpdb transient data
+            // Settings changed: drop the credential cache and every per-place review cache.
+            Store::flush(Store::GOOGLE);
             return Helper::saasResponse($response);
         } catch (Throwable $e) {
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review Bulk Fails', $e->getCode());

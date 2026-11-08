@@ -1,72 +1,40 @@
-<style>
-    #rvx-review-list .rvx-masonry-layout {
-        columns: 4 320px;
-        column-gap: 16px;
-    }
-    #rvx-review-list p.rvx-review-user__name {
-        margin-bottom: 0px;
-    }
-    #rvx-review-list p {
-        margin-bottom: 5px;
-    }
-    .rvx-columns-box {
-        -moz-column-break-inside: avoid;
-        break-inside: avoid;
-    }
-    #rvx-review-list .rvx-review-info p {
-        margin-bottom: 5px;
-    }
-    [x-cloak] {
-        display: none !important;
-    }
-</style>
-
-<div id="rvx-review-list"
-     x-data="{
-         ...__reviewXState__(),  // Spread the state from the function
-         rawTitle: '{{ title }}',    // Set the title from Twig
-         isRvxUserLoggedIn: '{{ user_is_logged_in }}',
-     }"
-     id="review-list-container" 
-     class="rvx-container rvx-mx-auto"
-     x-init="
-         // Initialize the review list
-         await initializeAllReviewListShortCodes({ data: '{{ data|json_encode() }}' });
-     "
-     @notify-like-dislike="await fetchAllReviewListShortCodes()">
-
-    <h2 x-show="rawTitle !== 'false'"
-        x-cloak
-        class="rvx-text-1xl rvx-font-bold rvx-mb-[10px!important] rvx-mt-[5px!important]"
-        x-text="rawTitle">
-    </h2>
-
-    {% if data.filter == "on" %}
-
-        <template x-if="haveReviews || isFiltering">
-            <div>
-                {% include 'storefront/widget/Features/Reviews/Filter/ReviewAllFilterShortcode.twig' %}
-            </div>
-        </template>
-
+{# [rvx-review-list] — site-wide (or per post type) review feed. #}
+<div id="{{ rvx_root_id('rvx-review-list') }}"
+     class="rvx-storefront" {% if color_mode|default('') %}data-rvx-color-mode="{{ color_mode|e('html_attr') }}"{% endif %}
+     data-rvx-post-type="{{ config.product.postType|default('product')|e('html_attr') }}"
+     x-data="rvxStorefront($el)"
+     x-id="['rvx-filter-rating', 'rvx-filter-media']"
+     data-rvx-config="{{ config|json_encode|e('html_attr') }}"
+     data-rvx-view="all"
+     @keydown.escape.window="closeMenus(); shareFor = null">
+  {% if title != 'false' and title %}
+    <h2 class="rvx-review-shortcode__title rvx-text-2xl rvx-font-bold rvx-text-fg rvx-mb-space16">{{ title }}</h2>
+  {% endif %}
+  <div class="rvx-space-y-space24">
+    {% if data.graph == 'on' %}
+    <template x-if="status === 'loading'">{% include 'storefront/ui/skeleton.twig' with { variant: 'overview' } %}</template>
+    <template x-if="status === 'ready' && aggregation && totalReviews > 0">{% include 'storefront/widget/Features/Overview/index.twig' with { scope: 'site' } %}</template>
     {% endif %}
-
-    <template x-if="fetchReviewsIsLoading">
-            {% include "storefront/widget/Components/Skeleton/ReviewListSkeleton.twig" %}
+    {% if data.list != 'off' %}
+    <div class="rvx-space-y-space16">
+    {% if data.filter == 'on' %}
+    <div x-show="hasReviews || isFiltering">
+      {% include 'storefront/widget/Features/Reviews/Filter/ReviewFilter.twig' with { write_button: false } %}
+    </div>
+    {% endif %}
+    <template x-if="status === 'error' || listStatus === 'error'">{% include 'storefront/ui/error-state.twig' %}</template>
+    <template x-if="listStatus === 'loading'">{% include 'storefront/ui/skeleton.twig' with { variant: 'list' } %}</template>
+    <template x-if="listStatus === 'ready' && hasReviews"><div>{% include 'storefront/widget/Features/Reviews/ReviewsLayout.twig' %}</div></template>
+    <template x-if="listStatus === 'ready' && !hasReviews && isFiltering">
+      {% set clear_action %}{% include 'storefront/ui/button.twig' with { label: __('Clear filters', 'reviewx'), variant: 'secondary', size: 'sm', attrs: '@click="resetFilters()"' } %}{% endset %}
+      {% include 'storefront/ui/empty-state.twig' with { icon: 'filter', title: __('No reviews match these filters', 'reviewx'), action: clear_action } %}
     </template>
-
-    <template x-if="haveReviews && !fetchReviewsIsLoading && !fetchReviewsSettingsIsLoading" x-cloak>
-        <div>
-            {% include "storefront/widget/Features/Reviews/ReviewsAllLayout.twig" %}
-
-            {% include "storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig" %}
-        </div>
+    <template x-if="listStatus === 'ready' && !hasReviews && !isFiltering">
+      {% include 'storefront/ui/empty-state.twig' with { icon: 'chat', title: __('No reviews yet', 'reviewx') } %}
     </template>
-
-    <template x-if="!haveReviews && !fetchReviewsIsLoading" x-cloak>
-        <div class="rvx-bg-neutral-100 rvx-py-[64px] rvx-px-space24 rvx-rounded-md rvx-text-center">
-            {% include "storefront/widget/Components/EmptyPlaceholder.twig" %}
-        </div>
-    </template>
-
+    </div>
+    {% endif %}
+  </div>
+  {% include 'storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig' %}
+  {% include 'storefront/ui/toast.twig' %}
 </div>

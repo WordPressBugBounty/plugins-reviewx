@@ -82,7 +82,7 @@ class EmailTemplateController implements InvokableContract
         }
         $resp = $this->emailService->content();
         if ($resp->getStatusCode() >= 200 && $resp->getStatusCode() < 300) {
-            \set_transient(self::EMAIL_CONTENT_CACHE_KEY, $resp->getApiData(), HOUR_IN_SECONDS);
+            \set_transient(self::EMAIL_CONTENT_CACHE_KEY, $resp->getApiData(), \HOUR_IN_SECONDS);
         }
         return Helper::getApiResponse($resp);
     }
@@ -214,7 +214,7 @@ class EmailTemplateController implements InvokableContract
         }
         $resp = $this->emailService->reviewRequestSettings();
         if ($resp->getStatusCode() >= 200 && $resp->getStatusCode() < 300) {
-            \set_transient(self::REMINDER_SETTINGS_CACHE_KEY, $resp->getApiData(), HOUR_IN_SECONDS);
+            \set_transient(self::REMINDER_SETTINGS_CACHE_KEY, $resp->getApiData(), \HOUR_IN_SECONDS);
         }
         return Helper::getApiResponse($resp);
     }

@@ -7,6 +7,7 @@ use Exception;
 use ReviewX\Utilities\Helper;
 use ReviewX\WPDrill\Facades\DB;
 use ReviewX\Services\CategorySyncService;
+use ReviewX\Sync\Payload\ProductPayload;
 class ProductSyncService extends \ReviewX\Services\Service
 {
     protected $postMetaPriceRelation;
@@ -51,7 +52,9 @@ class ProductSyncService extends \ReviewX\Services\Service
             if (!empty($productIds)) {
                 $query->whereIn('post_id', $productIds);
             }
-            $query->chunk(100, function ($allPostMeta) use($relationMap) {
+            // chunk() pages with LIMIT/OFFSET; a unique order stops product meta (price,
+            // image, review counts) from being skipped on one page and repeated on another.
+            $query->orderBy('meta_id')->chunk(100, function ($allPostMeta) use($relationMap) {
                 foreach ($allPostMeta as $meta) {
                     $key = $meta->meta_key;
                     $pid = $meta->post_id;
@@ -100,7 +103,7 @@ class ProductSyncService extends \ReviewX\Services\Service
         $productCount = 0;
         $attachmentRelation = [];
         $this->postMetaAttachmentsRelation = [];
-        DB::table('posts')->select(['ID', 'post_type', 'post_title', 'post_name', 'post_excerpt', 'post_status', 'guid', 'post_modified', 'comment_count'])->orderBy('ID')->whereIn('post_type', [$post_type])->chunk(100, function ($products) use(&$attachmentRelation, &$buffer, &$productCount, $post_type) {
+        DB::table('posts')->select(['ID', 'post_type', 'post_title', 'post_name', 'post_status', 'post_modified_gmt', 'comment_count'])->orderBy('ID')->whereIn('post_type', [$post_type])->whereNotIn('post_status', ['auto-draft'])->chunk(100, function ($products) use(&$attachmentRelation, &$buffer, &$productCount, $post_type) {
             $productIds = [];
             foreach ($products as $product) {
                 $productIds[] = (int) $product->ID;
@@ -110,7 +113,7 @@ class ProductSyncService extends \ReviewX\Services\Service
             $this->postTermRelation = $this->syncedCategories->getPostTermRelation();
             foreach ($products as $product) {
                 $this->productids[] = $product->ID;
-                $productImage = get_the_post_thumbnail_url($product->ID, 'full') ? get_the_post_thumbnail_url($product->ID, 'full') : null;
+                $productImage = \get_the_post_thumbnail_url($product->ID, 'full') ? \get_the_post_thumbnail_url($product->ID, 'full') : null;
                 if ($product->post_type !== 'product') {
                     $this->postMetaReviewsCountRelation[$product->ID] = $product->comment_count;
                 }
@@ -163,7 +166,7 @@ class ProductSyncService extends \ReviewX\Services\Service
             }
             $ratingCounts = $this->ratingCountsConverter($ratingCount);
         }
-        return ['rid' => 'rid://Product/' . (int) $product->ID, "post_type" => $product->post_type ?? null, "wp_id" => (int) ($product->ID ?? 0), "title" => isset($product->post_title) ? \htmlspecialchars($product->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => $product->guid ?? '', "description" => $product->post_excerpt ?? null, "price" => isset($this->postMetaPriceRelation[$product->ID]) ? Helper::formatToTwoDecimalPlaces($this->postMetaPriceRelation[$product->ID]) : 0, "discounted_price" => isset($this->postMetaSalePriceRelation[$product->ID]) ? Helper::formatToTwoDecimalPlaces($this->postMetaSalePriceRelation[$product->ID]) : 0, "slug" => $product->post_name ?? '', "status" => $this->productStatus($product->post_status ?? ''), "total_reviews" => $reviewsCount, "avg_rating" => isset($this->postMetaAverageRatingRelation[$product->ID]) ? Helper::formatToTwoDecimalPlaces($this->postMetaAverageRatingRelation[$product->ID]) : 0, "stars" => ["one" => $ratingCounts["one"], "two" => $ratingCounts["two"], "three" => $ratingCounts["three"], "four" => $ratingCounts["four"], "five" => $ratingCounts["five"]], "one_stars" => $ratingCounts["one"], "two_stars" => $ratingCounts["two"], "three_stars" => $ratingCounts["three"], "four_stars" => $ratingCounts["four"], "five_stars" => $ratingCounts["five"], "modified_date" => Helper::validateReturnDate($product->post_modified) ?? null, "image" => $productImage, "category_ids" => isset($this->postTermRelation[(int) $product->ID]) && \is_array($this->postTermRelation[(int) $product->ID]) ? \array_map('intval', $this->postTermRelation[(int) $product->ID]) : []];
+        return ProductPayload::build(['wp_id' => (int) $product->ID, 'post_type' => $product->post_type ?? 'product', 'title' => $product->post_title ?? '', 'slug' => $product->post_name ?? '', 'url' => (string) \get_permalink((int) $product->ID), 'image' => $productImage, 'post_status' => $product->post_status ?? '', 'price' => $this->postMetaPriceRelation[$product->ID] ?? 0, 'discounted_price' => $this->postMetaSalePriceRelation[$product->ID] ?? 0, 'avg_rating' => $this->postMetaAverageRatingRelation[$product->ID] ?? 0, 'total_reviews' => $reviewsCount, 'stars' => $ratingCounts, 'modified_at' => $product->post_modified_gmt ?? null]);
     }
     private function ratingCountsConverter(array $ratingCount) : array
     {

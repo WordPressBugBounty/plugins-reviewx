@@ -50,6 +50,16 @@ class CptApi extends \ReviewX\Api\BaseApi
      * @return Response
      * @throws Exception
      */
+    /** v2 index: includes the synthetic built-in "product" row. 404 on an old SaaS. */
+    public function cptGetV2() : Response
+    {
+        return $this->v2()->get('custom-post-type');
+    }
+    /** v2: enable/disable product reviews (sites.product_reviews_enabled). */
+    public function productStatusChange(array $data) : Response
+    {
+        return $this->v2()->withJson($data)->put('custom-post-type/product/status-change');
+    }
     public function cptStatusChange(array $data, $uid) : Response
     {
         $url = 'custom-post-type/' . $uid . '/status-change';

@@ -2,6 +2,7 @@
 
 namespace ReviewX;
 
+\defined('ABSPATH') || exit;
 use ReviewX\WPDrill\DB\Migration\Migration;
 use ReviewX\WPDrill\DB\Migration\Sql;
 class create_sites_table extends Migration

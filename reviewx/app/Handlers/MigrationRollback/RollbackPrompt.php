@@ -127,7 +127,7 @@ class RollbackPrompt
             $reviews_data = $wpdb->get_results(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is a safe array_fill of %d
                 $wpdb->prepare("SELECT * FROM {$wpdb->comments} WHERE comment_ID IN ({$placeholders})", $comment_ids_int),
-                ARRAY_A
+                \ARRAY_A
             );
             \wp_cache_set($cache_key_data, $reviews_data, 'reviewx', 3600);
         }
@@ -138,7 +138,7 @@ class RollbackPrompt
             $meta_data = $wpdb->get_results(
                 // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is a safe array_fill of %d
                 $wpdb->prepare("SELECT comment_id, meta_key, meta_value FROM {$wpdb->commentmeta} WHERE comment_id IN ({$placeholders})", $comment_ids_int),
-                ARRAY_A
+                \ARRAY_A
             );
             \wp_cache_set($cache_key_meta, $meta_data, 'reviewx', 3600);
         }

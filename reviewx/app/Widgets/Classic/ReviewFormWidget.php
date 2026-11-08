@@ -12,7 +12,7 @@ class ReviewFormWidget extends WP_Widget
     }
     public function widget($args, $instance) : void
     {
-        echo $args['before_widget'];
+        echo \wp_kses_post($args['before_widget']);
         $title = !empty($instance['title']) ? \apply_filters('widget_title', $instance['title']) : '';
         $productId = !empty($instance['product_id']) ? \esc_attr($instance['product_id']) : '';
         $postId = !empty($instance['post_id']) ? \esc_attr($instance['post_id']) : '';
@@ -25,7 +25,7 @@ class ReviewFormWidget extends WP_Widget
         $attachment = !empty($instance['attachment']) ? 'on' : 'off';
         $perPage = !empty($instance['per_page']) ? \absint($instance['per_page']) : 10;
         if (!empty($title)) {
-            echo $args['before_title'] . \esc_html($title) . $args['after_title'];
+            echo \wp_kses_post($args['before_title']) . \esc_html($title) . \wp_kses_post($args['after_title']);
         }
         $shortcode = '[rvx-review-form';
         if ($productId) {
@@ -34,8 +34,11 @@ class ReviewFormWidget extends WP_Widget
             $shortcode .= ' post_id="' . $postId . '"';
         }
         $shortcode .= ' graph="' . $graph . '" filter="' . $filter . '" list="' . $list . '" form="' . $form . '" sort_by="' . $sortBy . '" rating="' . $rating . '" attachment="' . $attachment . '" per_page="' . $perPage . '"]';
-        echo do_shortcode($shortcode);
-        echo $args['after_widget'];
+        // The shortcode returns the review widget's own markup, which its templates
+        // already escape; running it through an escaper here would strip it.
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo \do_shortcode(\ReviewX\Widgets\Classic\ThemeField::apply($shortcode, (array) $instance));
+        echo \wp_kses_post($args['after_widget']);
     }
     public function form($instance) : void
     {
@@ -55,7 +58,7 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('title'));
         ?>"><?php 
-        _e('Title:', 'reviewx');
+        \esc_html_e('Title:', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('title'));
@@ -69,7 +72,7 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('product_id'));
         ?>"><?php 
-        _e('Product ID (Optional):', 'reviewx');
+        \esc_html_e('Product ID (Optional):', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('product_id'));
@@ -83,7 +86,7 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('post_id'));
         ?>"><?php 
-        _e('Post ID (Optional):', 'reviewx');
+        \esc_html_e('Post ID (Optional):', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('post_id'));
@@ -97,7 +100,7 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('per_page'));
         ?>"><?php 
-        _e('Reviews Per Page:', 'reviewx');
+        \esc_html_e('Reviews Per Page:', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('per_page'));
@@ -109,7 +112,7 @@ class ReviewFormWidget extends WP_Widget
         </p>
         <p>
             <input class="checkbox" type="checkbox" <?php 
-        checked($form);
+        \checked($form);
         ?> id="<?php 
         echo \esc_attr($this->get_field_id('form'));
         ?>" name="<?php 
@@ -118,12 +121,12 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('form'));
         ?>"><?php 
-        _e('Show Review Form', 'reviewx');
+        \esc_html_e('Show Review Form', 'reviewx');
         ?></label>
         </p>
         <p>
             <input class="checkbox" type="checkbox" <?php 
-        checked($graph);
+        \checked($graph);
         ?> id="<?php 
         echo \esc_attr($this->get_field_id('graph'));
         ?>" name="<?php 
@@ -132,12 +135,12 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('graph'));
         ?>"><?php 
-        _e('Show Rating Graph', 'reviewx');
+        \esc_html_e('Show Rating Graph', 'reviewx');
         ?></label>
         </p>
         <p>
             <input class="checkbox" type="checkbox" <?php 
-        checked($list);
+        \checked($list);
         ?> id="<?php 
         echo \esc_attr($this->get_field_id('list'));
         ?>" name="<?php 
@@ -146,12 +149,12 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('list'));
         ?>"><?php 
-        _e('Show Review List', 'reviewx');
+        \esc_html_e('Show Review List', 'reviewx');
         ?></label>
         </p>
         <p>
             <input class="checkbox" type="checkbox" <?php 
-        checked($filter);
+        \checked($filter);
         ?> id="<?php 
         echo \esc_attr($this->get_field_id('filter'));
         ?>" name="<?php 
@@ -160,12 +163,12 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('filter'));
         ?>"><?php 
-        _e('Enable Filters Bar', 'reviewx');
+        \esc_html_e('Enable Filters Bar', 'reviewx');
         ?></label>
         </p>
         <p>
             <input class="checkbox" type="checkbox" <?php 
-        checked($sortBy);
+        \checked($sortBy);
         ?> id="<?php 
         echo \esc_attr($this->get_field_id('sort_by'));
         ?>" name="<?php 
@@ -174,12 +177,12 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('sort_by'));
         ?>"><?php 
-        _e('Enable Sorting Dropdown', 'reviewx');
+        \esc_html_e('Enable Sorting Dropdown', 'reviewx');
         ?></label>
         </p>
         <p>
             <input class="checkbox" type="checkbox" <?php 
-        checked($rating);
+        \checked($rating);
         ?> id="<?php 
         echo \esc_attr($this->get_field_id('rating'));
         ?>" name="<?php 
@@ -188,12 +191,12 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('rating'));
         ?>"><?php 
-        _e('Enable Rating Filter', 'reviewx');
+        \esc_html_e('Enable Rating Filter', 'reviewx');
         ?></label>
         </p>
         <p>
             <input class="checkbox" type="checkbox" <?php 
-        checked($attachment);
+        \checked($attachment);
         ?> id="<?php 
         echo \esc_attr($this->get_field_id('attachment'));
         ?>" name="<?php 
@@ -202,10 +205,11 @@ class ReviewFormWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('attachment'));
         ?>"><?php 
-        _e('Enable Attachment Filter', 'reviewx');
+        \esc_html_e('Enable Attachment Filter', 'reviewx');
         ?></label>
         </p>
         <?php 
+        \ReviewX\Widgets\Classic\ThemeField::render($this, (array) $instance);
     }
     public function update($new_instance, $old_instance) : array
     {
@@ -221,6 +225,7 @@ class ReviewFormWidget extends WP_Widget
         $instance['sort_by'] = !empty($new_instance['sort_by']) ? 1 : 0;
         $instance['rating'] = !empty($new_instance['rating']) ? 1 : 0;
         $instance['attachment'] = !empty($new_instance['attachment']) ? 1 : 0;
+        $instance['theme'] = \ReviewX\Widgets\Classic\ThemeField::sanitize((array) $new_instance);
         return $instance;
     }
 }

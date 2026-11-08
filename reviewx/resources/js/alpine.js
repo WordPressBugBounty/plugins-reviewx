@@ -1,3 +1,7 @@
+/* ReviewX: Alpine 3.14.1 CDN build, guarded so a theme or another plugin that
+ * already ships Alpine is reused instead of booted twice (the storefront
+ * components attach to whichever instance fires alpine:init — see helper.js). */
+if (!window.Alpine) {
 (() => {
   // packages/alpinejs/src/scheduler.js
   var flushPending = false;
@@ -3384,3 +3388,4 @@ ${expression ? 'Expression: "' + expression + '"\n\n' : ""}`, el);
     src_default.start();
   });
 })();
+}

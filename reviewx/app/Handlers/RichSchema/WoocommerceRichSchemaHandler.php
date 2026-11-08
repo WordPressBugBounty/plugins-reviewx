@@ -23,6 +23,9 @@ class WoocommerceRichSchemaHandler
         if (\is_admin() || !\function_exists('is_product') || !\is_product()) {
             return $markup;
         }
+        if (!\ReviewX\CPT\CptHelper::productReviewsEnabled()) {
+            return $markup;
+        }
         if (!$product instanceof WC_Product) {
             return $markup;
         }
@@ -66,7 +69,7 @@ class WoocommerceRichSchemaHandler
                 if ($ratingValue !== null) {
                     $reviewCount++;
                     $averageRating += $ratingValue;
-                    $reviewItems[] = ['@type' => 'Review', 'author' => ['@type' => 'Person', 'name' => $review->comment_author], 'reviewRating' => ['@type' => 'Rating', 'ratingValue' => $ratingValue], 'datePublished' => get_comment_date('c', $review), 'reviewBody' => $review->comment_content];
+                    $reviewItems[] = ['@type' => 'Review', 'author' => ['@type' => 'Person', 'name' => $review->comment_author], 'reviewRating' => ['@type' => 'Rating', 'ratingValue' => $ratingValue], 'datePublished' => \get_comment_date('c', $review), 'reviewBody' => $review->comment_content];
                 }
             }
         }

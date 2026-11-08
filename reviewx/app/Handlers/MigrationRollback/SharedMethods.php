@@ -26,8 +26,8 @@ class SharedMethods
         $found_plugin = '';
         // Search for the ReviewX Pro plugin
         foreach ($plugins as $plugin_path => $plugin_data) {
-            if (\strpos($plugin_path, 'reviewx-pro') !== \false && \defined('WP_PLUGIN_DIR') && \file_exists(WP_PLUGIN_DIR . '/' . $plugin_path)) {
-                $plugin_file = WP_PLUGIN_DIR . '/' . $plugin_path;
+            if (\strpos($plugin_path, 'reviewx-pro') !== \false && \defined('WP_PLUGIN_DIR') && \file_exists(\WP_PLUGIN_DIR . '/' . $plugin_path)) {
+                $plugin_file = \WP_PLUGIN_DIR . '/' . $plugin_path;
                 // Check if the file contains a unique identifier
                 $plugin_content = \file_get_contents($plugin_file);
                 if (\strpos($plugin_content, 'REVIEWX_PRO_VERSION') !== \false) {
@@ -37,7 +37,7 @@ class SharedMethods
             }
         }
         // Activate the plugin if it is found and not already active
-        if ($found_plugin && !is_plugin_active($found_plugin)) {
+        if ($found_plugin && !\is_plugin_active($found_plugin)) {
             $result = \activate_plugin($found_plugin);
             if (\is_wp_error($result)) {
                 // Optionally, handle errors if activation fails
@@ -59,8 +59,8 @@ class SharedMethods
         $found_plugin = '';
         // Search for the ReviewX Pro plugin
         foreach ($plugins as $plugin_path => $plugin_data) {
-            if (\strpos($plugin_path, 'reviewx-pro') !== \false && \defined('WP_PLUGIN_DIR') && \file_exists(WP_PLUGIN_DIR . '/' . $plugin_path)) {
-                $plugin_file = WP_PLUGIN_DIR . '/' . $plugin_path;
+            if (\strpos($plugin_path, 'reviewx-pro') !== \false && \defined('WP_PLUGIN_DIR') && \file_exists(\WP_PLUGIN_DIR . '/' . $plugin_path)) {
+                $plugin_file = \WP_PLUGIN_DIR . '/' . $plugin_path;
                 $plugin_content = \file_get_contents($plugin_file);
                 if (\strpos($plugin_content, 'REVIEWX_PRO_VERSION') !== \false) {
                     $found_plugin = $plugin_path;
@@ -69,7 +69,7 @@ class SharedMethods
             }
         }
         // Deactivate the plugin if it is found and not already deactive
-        if ($found_plugin && is_plugin_active($found_plugin)) {
+        if ($found_plugin && \is_plugin_active($found_plugin)) {
             $result = \deactivate_plugins($found_plugin);
             if (\is_wp_error($result)) {
                 // Optionally, handle errors if deactivation fails

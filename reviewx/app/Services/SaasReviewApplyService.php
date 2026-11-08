@@ -3,6 +3,7 @@
 namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
+use ReviewX\Sync\WpWrite;
 use ReviewX\Enum\ReviewStatusEnum;
 use ReviewX\Utilities\Helper;
 use ReviewX\Utilities\SaasApplyContext;
@@ -28,6 +29,17 @@ class SaasReviewApplyService extends \ReviewX\Services\Service
      * @return array{applied: int, skipped: int, action: string}
      */
     public function apply(array $payload) : array
+    {
+        // These writes come FROM the cloud; sending them straight back would be
+        // a loop (and would overwrite the cloud with a half-applied state).
+        \ReviewX\Sync\Dispatcher::suspend();
+        try {
+            return $this->applyPayload($payload);
+        } finally {
+            \ReviewX\Sync\Dispatcher::resume();
+        }
+    }
+    private function applyPayload(array $payload) : array
     {
         $action = \sanitize_key(Helper::arrayGet($payload, 'action', ''));
         $reviews = Helper::arrayGet($payload, 'reviews', []);
@@ -123,23 +135,26 @@ class SaasReviewApplyService extends \ReviewX\Services\Service
             $commentData['comment_author_email'] = \sanitize_text_field((string) $review['reviewer_email']);
         }
         if (\count($commentData) > 1) {
-            \wp_update_comment($commentData);
+            WpWrite::updateComment($commentData);
         }
         if (\array_key_exists('title', $review)) {
             $title = \wp_strip_all_tags((string) $review['title']);
-            \update_comment_meta($commentId, 'rvx_comment_title', $title);
-            \update_comment_meta($commentId, 'rvx_title', $title);
+            WpWrite::updateCommentMeta($commentId, 'rvx_comment_title', $title);
+            WpWrite::updateCommentMeta($commentId, 'rvx_title', $title);
         }
         if (\array_key_exists('rating', $review) && \is_numeric($review['rating'])) {
-            \update_comment_meta($commentId, 'rating', (float) \round((float) $review['rating'], 2));
+            WpWrite::updateCommentMeta($commentId, 'rating', (float) \round((float) $review['rating'], 2));
         }
         if (\array_key_exists('criterias', $review)) {
             $criterias = $review['criterias'];
-            \update_comment_meta($commentId, 'rvx_criterias', \is_array($criterias) ? \wp_json_encode($criterias) : $criterias);
+            WpWrite::updateCommentMeta($commentId, 'rvx_criterias', \is_array($criterias) ? \wp_json_encode($criterias) : $criterias);
         }
-        foreach (['is_recommended' => 'is_recommended', 'is_anonymous' => 'is_anonymous'] as $key => $metaKey) {
+        // `verified` is included so an edit made in ReviewX Cloud keeps the shop owner's
+        // verified choice: the sync reads it back from this meta, and without it the next sync
+        // reverted the Cloud's value.
+        foreach (['is_recommended' => 'is_recommended', 'is_anonymous' => 'is_anonymous', 'verified' => 'verified', 'is_verified' => 'verified'] as $key => $metaKey) {
             if (\array_key_exists($key, $review)) {
-                \update_comment_meta($commentId, $metaKey, \filter_var($review[$key], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
+                WpWrite::updateCommentMeta($commentId, $metaKey, \filter_var($review[$key], \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
             }
         }
         if (\array_key_exists('status', $review) && $review['status'] !== null && $review['status'] !== '') {
@@ -187,7 +202,7 @@ class SaasReviewApplyService extends \ReviewX\Services\Service
      */
     private function applyMetaFlag(int $commentId, string $metaKey, $value) : bool
     {
-        \update_comment_meta($commentId, $metaKey, \filter_var($value, \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
+        WpWrite::updateCommentMeta($commentId, $metaKey, \filter_var($value, \FILTER_VALIDATE_BOOLEAN) ? 1 : 0);
         return \true;
     }
     /**

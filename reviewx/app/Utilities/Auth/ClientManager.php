@@ -26,63 +26,63 @@ class ClientManager
     public function getUid() : string
     {
         if ($this->has()) {
-            return $this->site->uid;
+            return (string) ($this->site->uid ?? '');
         }
         return '';
     }
     public function getSiteId() : int
     {
         if ($this->has()) {
-            return $this->site->site_id;
+            return (int) ($this->site->site_id ?? 0);
         }
         return 0;
     }
     public function getName() : string
     {
         if ($this->has()) {
-            return $this->site->name;
+            return (string) ($this->site->name ?? '');
         }
         return '';
     }
     public function getDomain() : string
     {
         if ($this->has()) {
-            return $this->site->domain;
+            return (string) ($this->site->domain ?? '');
         }
         return '';
     }
     public function getUrl() : string
     {
         if ($this->has()) {
-            return $this->site->url;
+            return (string) ($this->site->url ?? '');
         }
         return '';
     }
     public function getLocale() : string
     {
         if ($this->has()) {
-            return $this->site->locale;
+            return (string) ($this->site->locale ?? '');
         }
         return '';
     }
     public function getEmail() : string
     {
         if ($this->has()) {
-            return $this->site->email;
+            return (string) ($this->site->email ?? '');
         }
         return '';
     }
     public function getSecret() : string
     {
         if ($this->has()) {
-            return $this->site->secret;
+            return (string) ($this->site->secret ?? '');
         }
         return '';
     }
     public function getSync() : bool
     {
         if ($this->has()) {
-            return (bool) $this->site->is_saas_sync;
+            return (bool) ($this->site->is_saas_sync ?? \false);
         }
         return \false;
     }

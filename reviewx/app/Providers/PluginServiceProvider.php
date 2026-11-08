@@ -21,10 +21,9 @@ use ReviewX\Handlers\BulkAction\CustomBulkActionsForReviewsHandler;
 use ReviewX\Handlers\BulkAction\RegisterBulkActionsForReviewsHandler;
 use ReviewX\Handlers\BulkAction\ReviewTrashScreenHandler;
 use ReviewX\Handlers\CategoryCreateHandler;
+use ReviewX\Handlers\Coupon\CouponLinkHandler;
 use ReviewX\Handlers\CategoryDeleteHandler;
 use ReviewX\Handlers\CategoryUpdateHandler;
-use ReviewX\Handlers\Customize\WidgetCustomizeOptionsHandler;
-use ReviewX\Handlers\Customize\WidgetCustomizeOutputCSSHandler;
 use ReviewX\Handlers\MigrationRollback\UpgradeDBSettings;
 use ReviewX\Handlers\Notice\ReviewxAdminNoticeHandler;
 use ReviewX\Handlers\OrderCreateHandler;
@@ -60,6 +59,7 @@ use ReviewX\Utilities\Auth\ClientManager;
 use ReviewX\Utilities\Auth\WpUserManager;
 use ReviewX\Utilities\Auth\WpUser;
 use ReviewX\Utilities\UploadMimeSupport;
+use ReviewX\Utilities\StorefrontAssets;
 use ReviewX\Services\ReviewService;
 use ReviewX\Services\ImportExportServices;
 use ReviewX\Services\CacheServices;
@@ -89,10 +89,28 @@ class PluginServiceProvider extends ServiceProvider
         $this->plugin->bind(WpUserManager::class, function () {
             return new WpUserManager();
         });
+        // Storefront HTML is hardened against wptexturize (block themes run it over the
+        // whole page). Registered after WPDrill's own ViewServiceProvider, so this wins.
+        $this->plugin->bind(\ReviewX\WPDrill\Views\ViewManager::class, function () {
+            return new \ReviewX\Views\ViewManager($this->plugin);
+        });
     }
     public function boot() : void
     {
         UploadMimeSupport::bootstrapGlobalHooks();
+        StorefrontAssets::boot();
+        \ReviewX\Handlers\StorefrontPreviewHandler::boot();
+        \ReviewX\Handlers\ShortcodePreviewHandler::boot();
+        \ReviewX\Handlers\Upgrade\UpgradeRunner::boot();
+        \ReviewX\Cache\Headers::boot();
+        \ReviewX\Cache\MemberCookie::boot();
+        \ReviewX\Cache\ShortcodePages::boot();
+        \ReviewX\Sync\Hooks::boot();
+        \ReviewX\Sync\Bulk\AdminNotice::boot();
+        \ReviewX\Utilities\Plan::boot();
+        \ReviewX\Utilities\BillingNotices::boot();
+        \ReviewX\Handlers\Dashboard\AdminDashboardWidget::boot();
+        \ReviewX\Utilities\SiteCapabilities::boot();
         \add_action(ImportExportServices::IMPORT_EVENT_HOOK, [new ImportExportServices(), 'processScheduledImport'], 10, 1);
         \add_action(DataSyncService::SCHEDULED_SYNC_HOOK, [new DataSyncService(), 'processScheduledDataSync'], 10, 2);
         \add_action(DataSyncService::SCHEDULED_INITIAL_SYNC_HOOK, [new DataSyncService(), 'processScheduledInitialDataSync'], 10, 2);
@@ -118,6 +136,8 @@ class PluginServiceProvider extends ServiceProvider
         \add_action('admin_init', [new RepairCommentApprovedHandler(), 'run']);
         \add_action('wp_trash_post', new ProductDeleteHandler(), 10, 1);
         \add_action('untrash_post', new ProductUntrashHandler(), 10, 1);
+        // Opens the coupon from a reward email on the shopper's own cart (?rvx_coupon=CODE)
+        (new CouponLinkHandler())->register();
         \add_action('woocommerce_new_order', new OrderCreateHandler());
         \add_action('woocommerce_order_status_changed', new OrderStatusChangedHandler(), 10, 4);
         \add_action('woocommerce_delete_order', new OrderDeleteHandler());
@@ -280,8 +300,16 @@ class PluginServiceProvider extends ServiceProvider
                 }
                 $cacheServices = new \ReviewX\Services\CacheServices();
                 $cacheServices->removeCache();
-                \delete_transient("rvx_{$comment->comment_post_ID}_latest_reviews");
-                \delete_transient("rvx_{$comment->comment_post_ID}_latest_reviews_insight");
+                // The other places a deleted review shows: the product's own storefront copies, the
+                // site-wide lists, and the cached pages that carry its star rating or embed reviews.
+                // (Every other review write already goes through here; a delete did not.) Once per
+                // post and request: emptying the trash would otherwise purge the same pages per comment.
+                static $refreshed = [];
+                $postId = (int) $comment->comment_post_ID;
+                if (!isset($refreshed[$postId])) {
+                    $refreshed[$postId] = \true;
+                    (new ReviewService())->refreshPostReviewState($postId);
+                }
             }
         }, 999, 2);
         /**
@@ -318,8 +346,10 @@ class PluginServiceProvider extends ServiceProvider
         /*
          * Load Appearance -> Customize - ReviewX
          */
-        \add_action('customize_register', new WidgetCustomizeOptionsHandler(), 10);
-        \add_action('wp_head', new WidgetCustomizeOutputCSSHandler(), 20);
+        // Appearance → Customize → ReviewX (per post type; see app/Appearance).
+        \ReviewX\Appearance\Customizer::boot();
+        \ReviewX\Appearance\Output::boot();
+        \ReviewX\Appearance\ColorMode::boot();
         /*
          * Comment / Review Form Injection on Front-end
          */
@@ -331,17 +361,28 @@ class PluginServiceProvider extends ServiceProvider
         \add_action(CacheServices::PENDING_REVIEW_NOTICE_SYNC_HOOK, [$this, 'refreshPendingReviewNoticeSummarySync']);
         \add_action('admin_enqueue_scripts', [$this, 'localizeScripts'], 20);
         \add_action('admin_enqueue_scripts', [$this, 'enqueuePendingReviewNoticeScript'], 20);
-        \add_action('wp_enqueue_scripts', [$this, 'localizeScripts'], 20);
         \add_action('wp_ajax_rvx_pending_review_summary', [$this, 'handlePendingReviewSummaryAjax']);
     }
     public function localizeScripts() : void
     {
         $pendingReviewNotice = $this->getPendingReviewNoticeConfig();
-        $locals = ['rvx_localization_data_for_admin' => \ReviewX\Utilities\Helper::prepareLangArray(), 'rvx_full_domain_name' => \ReviewX\Utilities\Helper::domainSupport(), 'rvx_full_domain_api' => \ReviewX\Utilities\Helper::getRestAPIurl(), 'rvx_pending_review_notice' => $pendingReviewNotice];
-        // Localize for admin handles if they exist
+        $locals = [
+            'rvx_localization_data_for_admin' => \ReviewX\Utilities\Helper::prepareLangArray(),
+            'rvx_full_domain_name' => \ReviewX\Utilities\Helper::domainSupport(),
+            'rvx_full_domain_api' => \ReviewX\Utilities\Helper::getRestAPIurl(),
+            'rvx_pending_review_notice' => $pendingReviewNotice,
+            'rvx_capabilities' => (new \ReviewX\Utilities\SiteCapabilities())->toArray(),
+            'rvx_storefront_preview' => ['url' => \ReviewX\Handlers\StorefrontPreviewHandler::url()],
+            // ReviewX → Shortcodes configurator (live preview + post picker).
+            'rvx_shortcode_preview' => ['url' => \ReviewX\Handlers\ShortcodePreviewHandler::url(), 'postsUrl' => \ReviewX\Handlers\ShortcodePreviewHandler::postsUrl(), 'postTypes' => \ReviewX\Handlers\ShortcodePreviewHandler::postTypes()],
+            // Lets the sync overlay skip its check on a site whose first sync the cloud
+            // already confirmed (is_saas_sync), unless an export is running right now.
+            'rvx_site_synced' => Client::getSync() && !(new DataSyncService())->isProductSyncPending(),
+        ];
+        // Admin only. The storefront bundle receives everything it needs through
+        // each root's data-rvx-config (Form\StorefrontConfig), so no 20 KB of admin
+        // translations is inlined into shop pages.
         \wp_localize_script('rvx_user_access_script', 'rvx_locals', $locals);
-        // Localize for frontend handles if needed
-        \wp_localize_script('reviewx-storefront', 'rvx_locals', $locals);
     }
     public function enqueuePendingReviewNoticeScript() : void
     {
@@ -375,7 +416,7 @@ class PluginServiceProvider extends ServiceProvider
             return;
         }
         if (!\wp_next_scheduled(CacheServices::PENDING_REVIEW_NOTICE_SYNC_HOOK)) {
-            \wp_schedule_event(\time() + HOUR_IN_SECONDS, 'hourly', CacheServices::PENDING_REVIEW_NOTICE_SYNC_HOOK);
+            \wp_schedule_event(\time() + \HOUR_IN_SECONDS, 'hourly', CacheServices::PENDING_REVIEW_NOTICE_SYNC_HOOK);
         }
     }
     public function refreshPendingReviewNoticeSummarySync() : void

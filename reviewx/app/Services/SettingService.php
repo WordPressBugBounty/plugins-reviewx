@@ -3,6 +3,8 @@
 namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
+use ReviewX\Cache\Purger;
+use ReviewX\Cache\Store;
 use ReviewX\Api\SettingApi;
 class SettingService extends \ReviewX\Services\Service
 {
@@ -42,7 +44,7 @@ class SettingService extends \ReviewX\Services\Service
     public function getSettingsData($post_type = null) : array
     {
         $review_settings = $this->getReviewSettings($post_type);
-        $widget_settings = $this->getWidgetSettings();
+        $widget_settings = $this->getWidgetSettings($post_type);
         $security_settings = $this->getSecuritySettings();
         $reviewx_settings = $this->formatSettings($review_settings, $widget_settings, $security_settings);
         // Ensure we always return an array even if invalid data exists
@@ -61,7 +63,26 @@ class SettingService extends \ReviewX\Services\Service
         }
         return $reviewx_settings['setting']['review_settings'] ?? [];
     }
-    public function getWidgetSettings() : array
+    /**
+     * Widget settings for a post type: the site default (`_rvx_settings_widget`,
+     * what every 2.x plugin used globally) overlaid with the type's own override
+     * (`_rvx_settings_widget_{type}`) when one is stored and not inheriting.
+     * No post type / "product" = the default.
+     */
+    public function getWidgetSettings(?string $postType = null) : array
+    {
+        $default = $this->getDefaultWidgetSettings();
+        $postType = $this->normalizeWidgetPostType($postType);
+        if ($postType === 'product') {
+            return $default;
+        }
+        $override = \get_option('_rvx_settings_widget_' . $postType, \false);
+        if (!\is_array($override) || !empty($override['inherit']) || empty($override['setting']['widget_settings'])) {
+            return $default;
+        }
+        return \array_replace_recursive($default, $override['setting']['widget_settings']);
+    }
+    public function getDefaultWidgetSettings() : array
     {
         $option_name = '_rvx_settings_widget';
         $reviewx_settings = \get_option($option_name, \false);
@@ -70,11 +91,58 @@ class SettingService extends \ReviewX\Services\Service
         }
         return $reviewx_settings['setting']['widget_settings'] ?? [];
     }
+    /** ['inherit' => bool, 'has_override' => bool] for the admin UI. */
+    public function getWidgetOverrideState(?string $postType) : array
+    {
+        $postType = $this->normalizeWidgetPostType($postType);
+        if ($postType === 'product') {
+            return ['inherit' => \false, 'has_override' => \false];
+        }
+        $override = \get_option('_rvx_settings_widget_' . $postType, \false);
+        $has = \is_array($override) && empty($override['inherit']) && !empty($override['setting']['widget_settings']);
+        return ['inherit' => !$has, 'has_override' => $has];
+    }
+    /** Store (or clear with `$inherit`) a post type's override; product writes the default. */
+    public function updateWidgetSettingsForPostType(?string $postType, array $widget_settings, bool $inherit = \false) : void
+    {
+        $postType = $this->normalizeWidgetPostType($postType);
+        if ($postType === 'product') {
+            $this->updateWidgetSettings($widget_settings);
+            return;
+        }
+        $data = $inherit ? ['inherit' => \true, 'setting' => ['widget_settings' => []]] : ['inherit' => \false, 'setting' => ['widget_settings' => $widget_settings]];
+        $this->afterSettingsWrite(\update_option('_rvx_settings_widget_' . $postType, $data, \false));
+    }
+    private function normalizeWidgetPostType(?string $postType) : string
+    {
+        $postType = \strtolower(\trim((string) $postType));
+        return $postType === '' ? 'product' : \sanitize_key($postType);
+    }
     public function getSecuritySettings() : array
     {
         $all_settings_json = \get_option('rvx_all_setting_data', '{}');
         $all_settings = \json_decode($all_settings_json, \true) ?: [];
-        return $all_settings['security'] ?? [];
+        $security = $all_settings['security'] ?? [];
+        // The local copy is only written when the admin saves from this site.
+        // After a reinstall / migration it is empty even though the SaaS still
+        // holds the keys, which silently broke reCAPTCHA. Hydrate it once.
+        if (empty($security) && !\get_transient('rvx_security_settings_hydrated')) {
+            \set_transient('rvx_security_settings_hydrated', 1, 10 * \MINUTE_IN_SECONDS);
+            try {
+                $response = $this->getApiSecuritySettings();
+                if ($response->getStatusCode() === 200) {
+                    $remote = $response->getApiData()['security_settings'] ?? [];
+                    if (!empty($remote)) {
+                        $all_settings['security'] = $remote;
+                        \update_option('rvx_all_setting_data', \json_encode($all_settings));
+                        $security = $remote;
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Offline or not connected yet; fall through with the empty set.
+            }
+        }
+        return $security;
     }
     /**
      * Upadte Settings Data
@@ -82,7 +150,7 @@ class SettingService extends \ReviewX\Services\Service
      */
     public function updateSettingsData(array $data, $post_type = null) : void
     {
-        \update_option("_rvx_settings_data", $data);
+        $this->afterSettingsWrite(\update_option("_rvx_settings_data", $data));
     }
     public function updateReviewSettings(array $review_settings, $post_type = null) : void
     {
@@ -105,7 +173,7 @@ class SettingService extends \ReviewX\Services\Service
             // Merge the policy directly at the top level of "reviews"
             $data['setting']['review_settings']['reviews'] = \array_merge($policy, $data['setting']['review_settings']['reviews']);
         }
-        \update_option($option_name, $data);
+        $this->afterSettingsWrite(\update_option($option_name, $data));
     }
     public function updateReviewSettingsOnSync(array $review_settings, $post_type = null) : void
     {
@@ -127,7 +195,7 @@ class SettingService extends \ReviewX\Services\Service
             // Merge the policy directly at the top level of "reviews"
             $data['setting']['review_settings']['reviews'] = \array_merge($policy, $data['setting']['review_settings']['reviews']);
         }
-        \update_option($option_name, $data);
+        $this->afterSettingsWrite(\update_option($option_name, $data));
     }
     public function preserveStoredMulticriteria(array $review_settings, $post_type = null, bool $preserveWhenIncomingIsEmpty = \false) : array
     {
@@ -153,7 +221,24 @@ class SettingService extends \ReviewX\Services\Service
     public function updateWidgetSettings(array $widget_settings) : void
     {
         $data = ["setting" => ["widget_settings" => $widget_settings]];
-        \update_option("_rvx_settings_widget", $data);
+        $this->afterSettingsWrite(\update_option("_rvx_settings_widget", $data));
+    }
+    /**
+     * Settings shape every storefront page (layout, colours, likes, filters,
+     * verification…). When a stored value actually changed, drop the plugin's
+     * storefront cache and ask page caches/CDNs to rebuild their copies —
+     * otherwise merchants saw the old widget until the page cache expired.
+     * update_option() returns false for an unchanged value, so re-syncs that
+     * bring nothing new are free.
+     */
+    private function afterSettingsWrite(bool $changed) : void
+    {
+        if (!$changed) {
+            return;
+        }
+        Store::flush(Store::STOREFRONT);
+        Store::flush(Store::SITEWIDE);
+        Purger::all();
     }
     public function hasMeaningfulReviewSettings($review_settings) : bool
     {
@@ -190,6 +275,11 @@ class SettingService extends \ReviewX\Services\Service
     public function syncWooCommerceOptionsFromReviewSettings(array $review_settings, $post_type = 'product') : void
     {
         if ($this->normalizeReviewPostType($post_type) !== 'product') {
+            return;
+        }
+        // Product reviews switched off: WooCommerce's own review settings stay as the
+        // merchant set them there.
+        if (!\ReviewX\CPT\CptHelper::productReviewsEnabled()) {
             return;
         }
         $reviews = $this->extractReviewsPayload($review_settings);
@@ -266,18 +356,35 @@ class SettingService extends \ReviewX\Services\Service
     }
     public function saveSmtpSettings($data)
     {
-        return (new SettingApi())->saveSmtpSettings($data);
+        return (new SettingApi())->saveSmtpSettings($this->withVerificationRecipient($data));
     }
     public function testSmtpSettings($data)
     {
-        return (new SettingApi())->testSmtpSettings($data);
+        return (new SettingApi())->testSmtpSettings($this->withVerificationRecipient($data));
+    }
+    /**
+     * ReviewX Cloud sends the SMTP verification email to whoever saved the settings,
+     * but only WordPress knows who that is — so the address travels with the request.
+     * An explicit recipient typed into the test field always wins.
+     */
+    private function withVerificationRecipient(array $data) : array
+    {
+        if (!empty($data['notify_email'])) {
+            return $data;
+        }
+        $user = \wp_get_current_user();
+        $email = $user && !empty($user->user_email) ? $user->user_email : \get_option('admin_email');
+        if (\is_email($email)) {
+            $data['notify_email'] = \sanitize_email($email);
+        }
+        return $data;
     }
     public function allSettingsSave($data)
     {
         $settings = $data['settings'] ?? null;
         if (\is_array($settings)) {
             $payload_json = \json_encode($settings);
-            \update_option('rvx_all_setting_data', $payload_json);
+            $this->afterSettingsWrite(\update_option('rvx_all_setting_data', $payload_json));
         }
         return ['message' => \__('Settings saved successfully', 'reviewx'), 'data' => $settings];
     }
@@ -292,6 +399,8 @@ class SettingService extends \ReviewX\Services\Service
         // but TRUNCATE is a rare operation.
         \wp_cache_flush();
         // Drastic but TRUNCATE is also drastic.
+        // RVX-NOTICES: the old account's plan and notices must not show for the next one
+        \ReviewX\Utilities\Plan::forgetAll();
         if ($wpdb->last_error) {
             return ['message' => 'Error: ' . $wpdb->last_error];
         }
@@ -302,7 +411,7 @@ class SettingService extends \ReviewX\Services\Service
         global $wpdb;
         $table_name = \esc_sql($wpdb->prefix . 'rvx_sites');
         // --- Extract headers (headers come as arrays) ---
-        $user_email = isset($requestHeaders['x_user_email'][0]) ? sanitize_email($requestHeaders['x_user_email'][0]) : '';
+        $user_email = isset($requestHeaders['x_user_email'][0]) ? \sanitize_email($requestHeaders['x_user_email'][0]) : '';
         $user_name = isset($requestHeaders['x_user_name'][0]) ? \sanitize_text_field($requestHeaders['x_user_name'][0]) : '';
         $site_uid = isset($requestHeaders['x_site_uid'][0]) ? \sanitize_text_field($requestHeaders['x_site_uid'][0]) : '';
         // $site_id    = isset($requestHeaders['x_site_id'][0])    ? intval($requestHeaders['x_site_id'][0])                 : 0;
@@ -365,7 +474,7 @@ class SettingService extends \ReviewX\Services\Service
                     return ['status' => 'fail', 'message' => 'Invalid where clause columns.'];
             }
             // phpcs:ignore WordPress.DB.PreparedSQL.NotPrepared, WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Custom table query, caching implemented above
-            $existing = $wpdb->get_row($query, ARRAY_A);
+            $existing = $wpdb->get_row($query, \ARRAY_A);
             \wp_cache_set($cache_key, $existing, 'reviewx', 3600);
         }
         if (null === $existing) {
@@ -381,7 +490,7 @@ class SettingService extends \ReviewX\Services\Service
             }
         }
         if ($is_same) {
-            return ['status' => 'success', 'message' => 'No changes required — data already up to date.', 'data' => $data, 'where' => $where];
+            return ['status' => 'success', 'message' => 'No changes required - data already up to date.', 'data' => $data, 'where' => $where];
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Custom table update, no standard WP API available
         $updated = $wpdb->update($table_name, $data, $where, $format, $where_fmt);

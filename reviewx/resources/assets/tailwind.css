@@ -1,23 +1,10 @@
-/*@tailwind base;*/
+/*
+ * Storefront stylesheet source → resources/assets/widget.css
+ * (`npm run compile:css-widget`). Design tokens are shared with the admin so the
+ * shop widget and wp-admin speak the same colour / spacing / radius language.
+ */
+@import '../../frontend/libs/shared-tailwind/src/tokens.css';
+@import './storefront-base.css';
+
 @tailwind components;
 @tailwind utilities;
-
-/* Custom Scrollbar */
-.rvx-scrollbar::-webkit-scrollbar {
-    width: 6px; /* Width of the scrollbar */
-    height: 8px; /* Height of the scrollbar (for horizontal scrolling) */
-}
-
-.rvx-scrollbar::-webkit-scrollbar-track {
-    background: #f0f0f0; /* Track background color */
-}
-
-.rvx-scrollbar::-webkit-scrollbar-thumb {
-    background: #acabab; /* Thumb color */
-    border-radius: 4px; /* Rounded corners */
-}
-
-.rvx-scrollbar::-webkit-scrollbar-thumb:hover {
-    background: #857e7e; /* Hover color */
-}
-

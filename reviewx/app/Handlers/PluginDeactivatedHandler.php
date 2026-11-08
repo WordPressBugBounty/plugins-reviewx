@@ -10,6 +10,8 @@ class PluginDeactivatedHandler implements InvokableContract
     public function __invoke() : void
     {
         global $wpdb;
+        // RVX-NOTICES: stop the plan / billing-notice refreshes and drop the cached plan and notices
+        \ReviewX\Utilities\Plan::forgetAll();
         $rvxSites = \esc_sql($wpdb->prefix . 'rvx_sites');
         $cache_key = 'rvx_site_uid';
         $uid = \wp_cache_get($cache_key, 'reviewx');

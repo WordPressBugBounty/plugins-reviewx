@@ -20,6 +20,11 @@ class CategoryCreateHandler
     }
     public function __invoke($term_id)
     {
+        // Sync\Dispatcher owns this change when the cloud serves the live sync of
+        // API v2; this handler keeps its API v1 call for clouds that do not.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         $enabled_post_types = $this->cptHelper->usedCPT('used');
         $related_post_types = $this->taxonomyHandler->getPostTypesByTermId($term_id);
         if (empty(\array_intersect(\array_keys($enabled_post_types), $related_post_types))) {
@@ -45,7 +50,7 @@ class CategoryCreateHandler
     protected function syncTermCreate($term)
     {
         try {
-            $payload = ['wp_id' => $term->term_id, 'title' => $term->name, 'slug' => $term->slug, 'taxonomy' => $term->taxonomy, 'description' => $term->description, 'parent_wp_unique_id' => Client::getUid() . '-' . $term->parent ?? null];
+            $payload = ['wp_id' => $term->term_id, 'title' => $term->name, 'slug' => $term->slug, 'taxonomy' => $term->taxonomy, 'description' => $term->description, 'parent_wp_unique_id' => !empty($term->parent) && (int) $term->parent > 0 ? Client::getUid() . '-' . (int) $term->parent : null];
             $response = (new CategoryApi())->create($payload);
             if ($response->getStatusCode() !== Response::HTTP_OK) {
                 throw new Exception(\esc_html__("API status: ", 'reviewx') . $response->getStatusCode());

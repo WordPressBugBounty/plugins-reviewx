@@ -30,6 +30,11 @@ class DashboardController implements InvokableContract
     public function insight()
     {
         $resp = $this->dashboardServices->insight();
+        // Keep the WordPress dashboard widget showing the same totals as this screen.
+        if (\is_object($resp) && $resp->getStatusCode() >= 200 && $resp->getStatusCode() < 300) {
+            $data = $resp->getApiData();
+            \ReviewX\Handlers\Dashboard\AdminDashboardWidget::rememberInsight(\is_array($data) ? $data['aggregations'] ?? null : null);
+        }
         return Helper::getApiResponse($resp);
     }
     /**

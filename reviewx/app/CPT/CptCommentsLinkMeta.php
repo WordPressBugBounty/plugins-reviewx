@@ -26,7 +26,7 @@ class CptCommentsLinkMeta
             // No changes
         }
         $reviewCount = (new \ReviewX\CPT\CptReviewsCount())->newCount($post_id);
-        if (!empty($reviewCount[0]) && $reviewCount[0] > 0) {
+        if (\is_array($reviewCount) && !empty($reviewCount[0]) && $reviewCount[0] > 0) {
             // Return the filtered review count without replies
             return $reviewCount[0];
         } else {

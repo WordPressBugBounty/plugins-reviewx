@@ -159,11 +159,11 @@ if ($has_orders) {
                 \esc_attr_e('Details', 'reviewx');
                 ?>">
                                 <?php 
-                $has_reviewed = !empty(Helper::retrieveReviewId($order->get_id(), $product_id, \get_current_user_id()));
+                $has_reviewed = Helper::hasReviewForOrderItem((int) $order->get_id(), (int) $product_id, (int) $item_id, (int) \get_current_user_id());
                 $saas_product_settings = (new SettingService())->getReviewSettings('product');
                 $saas_order_status = $saas_product_settings['reviews']['review_eligibility'] ?? [];
                 $allow_multiple_reviews = !empty($saas_product_settings['reviews']['allow_multiple_reviews']);
-                $order_current_status = \str_replace(' ', '_', \strtolower(\wc_get_order_status_name($order->get_status())));
+                $order_current_status = \str_replace(' ', '_', \strtolower((string) \wc_get_order_status_name($order->get_status())));
                 if ($order_current_status === 'completed') {
                     $order_current_status = 'completed_payment';
                 } elseif ($order_current_status === 'pending') {
@@ -172,7 +172,7 @@ if ($has_orders) {
                 if (\is_array($saas_order_status) && \array_key_exists($order_current_status, $saas_order_status) && $saas_order_status[$order_current_status] === \true) {
                     if ($has_reviewed) {
                         ?>
-                                        <span style="color: #2e7d32; font-weight: 600; display: block; margin-bottom: 4px;"><?php 
+                                        <span class="rvx-storefront rvx-inline-flex rvx-items-center rvx-gap-[4px] rvx-rounded-pill rvx-bg-success-soft rvx-text-success rvx-border rvx-border-success-line rvx-px-space8 rvx-py-[2px] rvx-text-xs rvx-font-semibold rvx-mb-[6px]"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9Z"/></svg><?php 
                         \esc_html_e('Reviewed', 'reviewx');
                         ?></span>
                                     <?php 
@@ -190,6 +190,9 @@ if ($has_orders) {
                         ?>"
                                     data-item-id="<?php 
                         echo \esc_attr($item_id);
+                        ?>"
+                                    data-item-uid="<?php 
+                        echo \esc_attr(Client::getUid() . '-' . (int) $item_id);
                         ?>"
                                     data-product-name="<?php 
                         echo \esc_attr($product->get_name());
@@ -282,49 +285,32 @@ if ($has_orders) {
 
 <script>
     document.addEventListener("DOMContentLoaded", function () {
-        const rvxElems = document.querySelectorAll(".reviewx-elem");
-        rvxElems.forEach(function (rvxElem) {
+        var panel = document.getElementById("reviewxForm");
+        var table = document.getElementById("isShowTable");
+        if (!panel || !table) { return; }
+
+        document.querySelectorAll(".reviewx-elem").forEach(function (rvxElem) {
             rvxElem.addEventListener("click", function (event) {
                 event.preventDefault();
-                const orderId = rvxElem.getAttribute('data-order-id');
-                const productId = rvxElem.getAttribute('data-product-id');
-                const itemId = rvxElem.getAttribute('data-item-id');
-                const productName = rvxElem.getAttribute('data-product-name');
-                const productImageHtml = rvxElem.getAttribute('data-product-image');
-                const reviewId = rvxElem.getAttribute('data-review-id');
-
-                // Set product and order details in the modal
-                document.getElementById('reviewx-order-id-display').textContent = orderId;
-                document.getElementById('reviewx-product-id-display').textContent = productId;
-                document.getElementById('reviewx-product-name-display').textContent = productName;
-                document.getElementById('reviewx-product-image-display').innerHTML = productImageHtml;
-                document.getElementById('reviewx-review-id-display').innerHTML = reviewId;
-
-                // Show the product/order details
-                document.getElementById('reviewx-order-form').classList.remove('rvx-d-none');
-
-                // Show the modal and "Go Back" button
-                document.getElementById("reviewxForm").classList.remove("rvx-d-none");
-                document.querySelector("#isShowTable").classList.add("rvx-d-none");
-                
-                const alpineComponent = document.querySelector('[x-data="__reviewXState__()"]');
-                if (alpineComponent) {
-                    const alpineData = Alpine.$data(alpineComponent);
-                    if (alpineData) {
-                        alpineData.initializeMyAccountReviewFormOnProductChange(productId);
-                    }
+                if (window.rvxMyAccountOpenForm) {
+                    window.rvxMyAccountOpenForm(rvxElem.getAttribute('data-product-id'), {
+                        orderId: rvxElem.getAttribute('data-order-id'),
+                        orderItemUid: rvxElem.getAttribute('data-item-uid'),
+                    });
                 }
-
+                panel.classList.remove("rvx-d-none");
+                table.classList.add("rvx-d-none");
+                panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
             });
         });
 
-        // Handle "Go Back" button click
-        const backToPrev = document.getElementById("back-prev-elem");
-        backToPrev.addEventListener("click", function (event) {
-            event.preventDefault();
-            // Hide the product/order details
-            document.getElementById("reviewxForm").classList.add("rvx-d-none");
-            document.querySelector("#isShowTable").classList.remove("rvx-d-none");
-        });
+        var back = document.getElementById("back-prev-elem");
+        if (back) {
+            back.addEventListener("click", function (event) {
+                event.preventDefault();
+                panel.classList.add("rvx-d-none");
+                table.classList.remove("rvx-d-none");
+            });
+        }
     });
 </script><?php 

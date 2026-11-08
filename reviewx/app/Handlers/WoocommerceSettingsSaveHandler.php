@@ -10,6 +10,10 @@ class WoocommerceSettingsSaveHandler
 {
     public function wooProductSaveHandler()
     {
+        // While product reviews are off WooCommerce owns these options; nothing to mirror.
+        if (!\ReviewX\CPT\CptHelper::productReviewsEnabled()) {
+            return null;
+        }
         // Isset specific fields
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by WooCommerce before this hook fires
         $isset_label = isset($_POST['woocommerce_review_rating_verification_label']) ? \true : \false;

@@ -12,6 +12,11 @@ class UserHandler
     }
     public function __invoke($user_id)
     {
+        // Sync\Dispatcher owns this change when the cloud serves the live sync of
+        // API v2; this handler keeps its API v1 call for clouds that do not.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            return;
+        }
         $user = \get_userdata($user_id);
         if (!$user || empty($user->user_email)) {
             return \false;
@@ -30,7 +35,7 @@ class UserHandler
             'email' => $user->user_email,
             // 'display_name' => $user->display_name,
             // 'role' => $user->roles,
-            'avatar' => get_avatar_url($user->ID),
+            'avatar' => \get_avatar_url($user->ID),
             'city' => \get_user_meta($user->ID, 'billing_city', \true) ?? '',
             'phone' => \get_user_meta($user->ID, 'billing_phone', \true) ?? '',
             'address' => \get_user_meta($user->ID, 'billing_address_1', \true) ?? '',

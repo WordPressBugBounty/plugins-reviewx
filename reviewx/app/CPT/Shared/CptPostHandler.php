@@ -30,6 +30,12 @@ class CptPostHandler
         if ($post_status === 'trash') {
             return;
         }
+        // On a cloud with live sync v2, Sync\Dispatcher sends this post; only the
+        // local side (comments/reviews enabled on the post) is still done here.
+        if (\ReviewX\Sync\Dispatcher::handlesLive()) {
+            $this->enableCommentsReviews($post_id);
+            return;
+        }
         // WP Independent Sync: We execute logic, but SaaS failure MUST NOT roll back WP.
         $is_new_sync = \get_post_meta($post_id, 'rvx_sync_new_status', \true);
         if (!$is_new_sync) {
@@ -109,7 +115,7 @@ class CptPostHandler
         if (empty($discounted_price)) {
             $discounted_price = $price;
         }
-        return ["wp_id" => $product_id, "title" => isset($post->post_title) ? \htmlspecialchars($post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => get_permalink($product_id), "description" => isset($post->short_description) ? \htmlspecialchars($post->short_description, \ENT_QUOTES, 'UTF-8') : null, "price" => $price, "discounted_price" => $discounted_price, "slug" => $post->post_name, "image" => $product_images[0] ?? (string) '', "status" => $this->postStatus($post->post_status), "post_type" => $post->post_type, "total_reviews" => (int) $this->getReviewCount($product_id), "avg_rating" => (float) $this->getAverageRating($product_id), "stars" => $this->getStarCounts($product_id), "category_wp_unique_ids" => $this->getCategoryIds($product_id)];
+        return ["wp_id" => $product_id, "title" => isset($post->post_title) ? \htmlspecialchars((string) $post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => \get_permalink($product_id), "description" => isset($post->short_description) ? \htmlspecialchars((string) $post->short_description, \ENT_QUOTES, 'UTF-8') : null, "price" => $price, "discounted_price" => $discounted_price, "slug" => $post->post_name, "image" => $product_images[0] ?? (string) '', "status" => $this->postStatus($post->post_status), "post_type" => $post->post_type, "total_reviews" => (int) $this->getReviewCount($product_id), "avg_rating" => (float) $this->getAverageRating($product_id), "stars" => $this->getStarCounts($product_id), "category_wp_unique_ids" => $this->getCategoryIds($product_id)];
     }
     private function updatedProductData($product_id, $post)
     {
@@ -138,26 +144,26 @@ class CptPostHandler
         if (empty($discounted_price)) {
             $discounted_price = $price;
         }
-        return ["wp_id" => $product_id, "title" => isset($post->post_title) ? \htmlspecialchars($post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => get_permalink($product_id), "description" => isset($post->post_excerpt) ? \htmlspecialchars($post->post_excerpt, \ENT_QUOTES, 'UTF-8') : null, "price" => (float) $price, "discounted_price" => (float) $discounted_price, "slug" => $post->post_name, "image" => $product_images[0] ?? (string) '', "status" => $this->postStatus($post->post_status), "post_type" => $post->post_type, "total_reviews" => (int) $this->getReviewCount($product_id), "avg_rating" => (float) $this->getAverageRating($product_id), "category_wp_unique_ids" => $this->getCategoryIds($product_id)];
+        return ["wp_id" => $product_id, "title" => isset($post->post_title) ? \htmlspecialchars((string) $post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => \get_permalink($product_id), "description" => isset($post->post_excerpt) ? \htmlspecialchars((string) $post->post_excerpt, \ENT_QUOTES, 'UTF-8') : null, "price" => (float) $price, "discounted_price" => (float) $discounted_price, "slug" => $post->post_name, "image" => $product_images[0] ?? (string) '', "status" => $this->postStatus($post->post_status), "post_type" => $post->post_type, "total_reviews" => (int) $this->getReviewCount($product_id), "avg_rating" => (float) $this->getAverageRating($product_id), "category_wp_unique_ids" => $this->getCategoryIds($product_id)];
     }
     private function createPostData($post_id, $post)
     {
-        $image_url = get_the_post_thumbnail_url($post->ID, 'full');
+        $image_url = \get_the_post_thumbnail_url($post->ID, 'full');
         if (empty($image_url)) {
             $image_url = '';
         }
         // $average_rating calculated via helper in return array
-        $data = ["wp_id" => $post->ID, "title" => isset($post->post_title) ? \htmlspecialchars($post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => get_permalink($post->ID), "description" => isset($post->post_excerpt) ? \htmlspecialchars($post->post_excerpt, \ENT_QUOTES, 'UTF-8') : null, "price" => 0, "discounted_price" => 0, "slug" => $post->post_name, "image" => (string) $image_url, "status" => $this->postStatus($post->post_status), "post_type" => \get_post_type($post->ID), "total_reviews" => (int) $this->getReviewCount($post->ID), "avg_rating" => (float) $this->getAverageRating($post->ID), "stars" => $this->getStarCounts($post->ID), "category_wp_unique_ids" => $this->getCategoryIds($post_id)];
+        $data = ["wp_id" => $post->ID, "title" => isset($post->post_title) ? \htmlspecialchars((string) $post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => \get_permalink($post->ID), "description" => isset($post->post_excerpt) ? \htmlspecialchars((string) $post->post_excerpt, \ENT_QUOTES, 'UTF-8') : null, "price" => 0, "discounted_price" => 0, "slug" => $post->post_name, "image" => (string) $image_url, "status" => $this->postStatus($post->post_status), "post_type" => \get_post_type($post->ID), "total_reviews" => (int) $this->getReviewCount($post->ID), "avg_rating" => (float) $this->getAverageRating($post->ID), "stars" => $this->getStarCounts($post->ID), "category_wp_unique_ids" => $this->getCategoryIds($post_id)];
         return $data;
     }
     private function updatedPostData($post_id, $post)
     {
-        $image_url = get_the_post_thumbnail_url($post->ID, 'full');
+        $image_url = \get_the_post_thumbnail_url($post->ID, 'full');
         if (empty($image_url)) {
             $image_url = '';
         }
         // $average_rating calculated via helper in return array
-        $data = ["wp_id" => $post->ID, "title" => isset($post->post_title) ? \htmlspecialchars($post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => get_permalink($post->ID), "description" => isset($post->post_excerpt) ? \htmlspecialchars($post->post_excerpt, \ENT_QUOTES, 'UTF-8') : null, "price" => 0, "discounted_price" => 0, "slug" => $post->post_name, "image" => (string) $image_url, "status" => $this->postStatus($post->post_status), "post_type" => \get_post_type($post->ID), "total_reviews" => (int) $this->getReviewCount($post->ID), "avg_rating" => (float) $this->getAverageRating($post->ID), "stars" => $this->getStarCounts($post->ID), "category_wp_unique_ids" => $this->getCategoryIds($post_id)];
+        $data = ["wp_id" => $post->ID, "title" => isset($post->post_title) ? \htmlspecialchars((string) $post->post_title, \ENT_QUOTES, 'UTF-8') : null, "url" => \get_permalink($post->ID), "description" => isset($post->post_excerpt) ? \htmlspecialchars((string) $post->post_excerpt, \ENT_QUOTES, 'UTF-8') : null, "price" => 0, "discounted_price" => 0, "slug" => $post->post_name, "image" => (string) $image_url, "status" => $this->postStatus($post->post_status), "post_type" => \get_post_type($post->ID), "total_reviews" => (int) $this->getReviewCount($post->ID), "avg_rating" => (float) $this->getAverageRating($post->ID), "stars" => $this->getStarCounts($post->ID), "category_wp_unique_ids" => $this->getCategoryIds($post_id)];
         return $data;
     }
     private function postStatus($status)
@@ -182,7 +188,7 @@ class CptPostHandler
         // Determine the taxonomy: 'product_cat' for products, hierarchical taxonomy for others
         $taxonomy = $post_type === 'product' ? 'product_cat' : null;
         if (!$taxonomy) {
-            $taxonomies = get_object_taxonomies($post_type, 'objects');
+            $taxonomies = \get_object_taxonomies($post_type, 'objects');
             foreach ($taxonomies as $key => $taxonomy_obj) {
                 if ($taxonomy_obj->hierarchical) {
                     $taxonomy = $key;
@@ -225,10 +231,10 @@ class CptPostHandler
         }
         // Ensure the post type supports comments
         $post_type = $post->post_type;
-        $supports = post_type_supports($post_type, 'comments');
+        $supports = \post_type_supports($post_type, 'comments');
         if (!$supports) {
             // Dynamically add comment support for the post type
-            add_post_type_support($post_type, 'comments');
+            \add_post_type_support($post_type, 'comments');
         }
         // Update the comment status in the database
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery -- Direct update on posts table to open comments for a known post ID
@@ -246,7 +252,7 @@ class CptPostHandler
             return \false;
         }
         // Clear WordPress cache for this post
-        clean_post_cache($post_id);
+        \clean_post_cache($post_id);
         return \true;
     }
     private function getReviewCount($post_id)

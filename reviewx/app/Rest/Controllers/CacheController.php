@@ -2,6 +2,7 @@
 
 namespace ReviewX\Rest\Controllers;
 
+use ReviewX\Cache\Store;
 use ReviewX\Services\CacheServices;
 use WP_REST_Request;
 use WP_REST_Response;
@@ -13,6 +14,23 @@ class CacheController
     {
         $this->cacheService = new CacheServices();
     }
+    /**
+     * Everything at once: plugin caches (all groups, admin transients) plus a purge
+     * request to every page cache / CDN detected on the site. Returns what was found
+     * so the merchant can see the purge actually reached their cache layer.
+     */
+    public function clearAllCache(WP_REST_Request $request) : WP_REST_Response
+    {
+        Store::flushAll();
+        $this->cacheService->removeCache();
+        \ReviewX\Cache\Purger::all();
+        return Helper::rest(['success' => \true, 'detected' => \ReviewX\Cache\Purger::detected()])->success('All ReviewX caches cleared and page caches purged.');
+    }
+    /** Cache layers detected on this site (page caches, CDN, object cache) for Tools → Cache. */
+    public function diagnostics(WP_REST_Request $request) : WP_REST_Response
+    {
+        return Helper::rest(['detected' => \ReviewX\Cache\Purger::detected(), 'object_cache' => \wp_using_ext_object_cache(), 'versions' => ['storefront' => Store::version(Store::STOREFRONT), 'sitewide' => Store::version(Store::SITEWIDE)]])->success('Success');
+    }
     public function clearAdminCache(WP_REST_Request $request) : WP_REST_Response
     {
         $this->cacheService->removeCache();
@@ -22,9 +40,11 @@ class CacheController
     {
         $productId = $request->get_param('product_id');
         if ($productId === 'all') {
-            global $wpdb;
-            $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_rvx_%_latest_reviews%'");
-            $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_rvx_%_latest_reviews%'");
+            // Version bump: also covers persistent object caches, where an options-table
+            // DELETE never reaches the cached transients.
+            Store::flush(Store::STOREFRONT);
+            Store::flush(Store::SITEWIDE);
+            \ReviewX\Cache\Purger::all();
             return Helper::rest(['success' => \true])->success('All product caches cleared.');
         }
         if ($productId) {
@@ -37,23 +57,18 @@ class CacheController
     {
         $type = $request->get_param('type');
         if ($type === 'all') {
-            \delete_transient('rvx_review_shortcode');
-            \delete_transient('rvx_shortcode_transient');
-            \delete_transient('rvx_shortcode_all_reviews');
-            global $wpdb;
-            $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_rvx_google_reviews_cache_%'");
-            $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_rvx_google_reviews_cache_%'");
+            Store::flush(Store::SITEWIDE);
+            Store::flush(Store::GOOGLE);
             return Helper::rest(['success' => \true])->success('All shortcode caches cleared.');
         }
         if ($type) {
             if ($type === 'google_review_list') {
-                global $wpdb;
-                $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_rvx_google_reviews_cache_%'");
-                $wpdb->query("DELETE FROM {$wpdb->options} WHERE option_name LIKE '_transient_timeout_rvx_google_reviews_cache_%'");
+                Store::flush(Store::GOOGLE);
+                // per-place keys are not enumerable
             } else {
-                \delete_transient('rvx_review_shortcode');
-                \delete_transient('rvx_shortcode_transient');
-                \delete_transient('rvx_shortcode_all_reviews');
+                Store::forget('review_shortcode', Store::SITEWIDE);
+                Store::forget('shortcode_transient', Store::SITEWIDE);
+                Store::forget('shortcode_all_reviews', Store::SITEWIDE);
             }
             return Helper::rest(['success' => \true])->success('Specific shortcode cache cleared.');
         }

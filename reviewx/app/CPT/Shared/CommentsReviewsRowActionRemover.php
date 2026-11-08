@@ -40,6 +40,9 @@ class CommentsReviewsRowActionRemover
     }
     private function isReviewxManagedComment($comment) : bool
     {
+        if (!\is_object($comment) || !isset($comment->comment_post_ID)) {
+            return \false;
+        }
         $enabled_post_types = $this->cptHelper->enabledCPT();
         $post_type = \get_post_type($comment->comment_post_ID);
         return \in_array($post_type, $enabled_post_types, \true) && \in_array($comment->comment_type, ['comment', 'review'], \true);

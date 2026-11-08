@@ -3,140 +3,83 @@
 namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
-use DateTime;
-use ReviewX\Utilities\Auth\Client;
+use ReviewX\Sync\Payload\CustomerPayload;
+use ReviewX\Sync\Payload\LineItemPayload;
+use ReviewX\Sync\Payload\OrderPayload;
 use ReviewX\Utilities\Helper;
-use ReviewX\WPDrill\Facades\DB;
+/**
+ * Orders and their product line items for the bulk export.
+ *
+ * Reads through `wc_get_orders()`, so HPOS, legacy post storage and sync
+ * mode all work (the previous direct `wc_orders` query exported nothing on
+ * legacy stores). Guest buyers are emitted once as customers so their orders
+ * and reviews resolve on the cloud.
+ */
 class OrderItemSyncService extends \ReviewX\Services\Service
 {
-    protected $orderFullfillmentStatusRelation;
-    protected $validOrderIds = [];
-    protected $validOrdersMetaIds = [];
-    protected $orderItems = [];
-    protected $orderItemCount = 0;
-    protected $orderFullfillmentAtRelation;
-    protected $orderItemOrderRelation = [];
-    protected $orderItemProductRelation = [];
-    protected $orderItemQtyRelation = [];
-    protected $orderItemPriceRelation = [];
-    protected $emittedGuestHashes = [];
+    public const WINDOW_DAYS = 60;
+    public const PAGE = 100;
+    /** @var array<int, \WC_Order> orders exported by syncOrder(), consumed by syncOrderItem() */
+    protected array $orders = [];
+    protected array $emittedGuestHashes = [];
+    /** Initial sync: the last WINDOW_DAYS. Manual "full" syncs pass 0. */
+    public int $windowDays = self::WINDOW_DAYS;
     public function syncOrder(&$buffer) : int
     {
-        $orderCount = 0;
-        $this->orderStat();
-        $startDate = (new DateTime())->modify('-60 days')->format('Y-m-d H:i:s');
-        $endDate = (new DateTime())->format('Y-m-d H:i:s');
-        DB::table('wc_orders')->select(['id', 'customer_id', 'total_amount', 'tax_amount', 'status', 'date_created_gmt', 'date_updated_gmt'])->whereBetween('date_created_gmt', $startDate, $endDate)->chunk(100, function ($orders) use(&$buffer, &$orderCount) {
+        $this->orders = [];
+        $this->emittedGuestHashes = [];
+        if (!\function_exists('wc_get_orders')) {
+            return 0;
+        }
+        $count = 0;
+        $page = 1;
+        $args = ['type' => 'shop_order', 'status' => \array_map(static fn($s) => 'wc-' . $s, OrderPayload::STATUSES), 'limit' => self::PAGE, 'orderby' => 'ID', 'order' => 'ASC', 'paginate' => \true];
+        if ($this->windowDays > 0) {
+            $args['date_created'] = '>=' . (\time() - $this->windowDays * \DAY_IN_SECONDS);
+        }
+        do {
+            $args['page'] = $page;
+            $result = \wc_get_orders($args);
+            $orders = \is_object($result) && isset($result->orders) ? $result->orders : (array) $result;
+            $pages = \is_object($result) && isset($result->max_num_pages) ? (int) $result->max_num_pages : 1;
             foreach ($orders as $order) {
-                $this->validOrderIds[] = (int) $order->id;
-                $order->fulfillment_status = $this->orderFullfillmentStatusRelation[(int) $order->id] ?? null;
-                $order->fulfilled_at = $this->orderFullfillmentAtRelation[(int) $order->id] ?? null;
-                $wc_order = \wc_get_order($order->id);
-                $email = '';
-                if ($wc_order) {
-                    $user = $wc_order->get_user();
-                    $email = $user ? $user->user_email : $wc_order->get_billing_email();
-                    $name = \trim($wc_order->get_billing_first_name() . ' ' . $wc_order->get_billing_last_name());
-                    if (!$user && !empty($email)) {
-                        $email_hash = \md5(\strtolower($email));
-                        // Emit each guest customer once, and COUNT the line. These lines
-                        // were previously uncounted, so the SaaS-side total was lower than
-                        // the real line count and the progress math never added up.
-                        if (!isset($this->emittedGuestHashes[$email_hash])) {
-                            $this->emittedGuestHashes[$email_hash] = \true;
-                            $guest_wp_unique_id = Client::getUid() . '-' . $email_hash;
-                            $guestCustomer = ['rid' => 'rid://Customer/guest_' . $email_hash, 'wp_id' => 0, 'wp_unique_id' => $guest_wp_unique_id, 'name' => $name, 'email' => $email, 'status' => 1];
-                            if (Helper::appendToJsonl($buffer, $guestCustomer)) {
-                                $orderCount++;
-                            }
+                if (!$order instanceof \WC_Order) {
+                    continue;
+                }
+                $row = OrderPayload::fromOrder($order);
+                if (!$order->get_customer_id() && $row['customer_email'] !== '') {
+                    $hash = \md5($row['customer_email']);
+                    if (!isset($this->emittedGuestHashes[$hash])) {
+                        $this->emittedGuestHashes[$hash] = \true;
+                        if (Helper::appendToJsonl($buffer, CustomerPayload::guest($row['customer_email'], $row['customer_name']))) {
+                            $count++;
                         }
                     }
                 }
-                $order->billing_email = $email;
-                $formattedOrder = $this->formatOrderData($order);
-                if (Helper::appendToJsonl($buffer, $formattedOrder)) {
-                    $orderCount++;
+                if (Helper::appendToJsonl($buffer, $row)) {
+                    $count++;
+                    $this->orders[$order->get_id()] = $order;
                 }
             }
-        });
-        return $orderCount;
-    }
-    public function formatOrderData($order) : array
-    {
-        $paid_at = !empty($order->fulfilled_at) && \strtotime($order->fulfilled_at) ? \wp_date('Y-m-d H:i:s', \strtotime($order->fulfilled_at)) : null;
-        $email = $order->billing_email ?? '';
-        $customer_wp_unique_id = $order->customer_id === 0 && !empty($email) ? Client::getUid() . '-' . \md5(\strtolower($email)) : ($order->customer_id ? Client::getUid() . '-' . $order->customer_id : null);
-        return ['rid' => 'rid://Order/' . (int) $order->id, 'wp_id' => (int) $order->id, 'customer_wp_unique_id' => $customer_wp_unique_id, 'customer_email' => $email, 'subtotal' => Helper::formatToTwoDecimalPlaces($order->total_amount ?? 0.0), 'tax' => Helper::formatToTwoDecimalPlaces($order->tax_amount ?? 0.0), 'total' => Helper::formatToTwoDecimalPlaces($order->total_amount ?? 0.0), 'status' => isset($order->status) ? Helper::orderStatus(Helper::rvxGetOrderStatus($order->status)) : null, 'review_request_email_sent_at' => null, 'review_reminder_email_sent_at' => null, 'photo_review_email_sent_at' => null, 'paid_at' => $paid_at, 'created_at' => !empty($order->date_created_gmt) ? Helper::validateReturnDate($order->date_created_gmt) : null, 'updated_at' => !empty($order->date_updated_gmt) ? Helper::validateReturnDate($order->date_updated_gmt) : null];
-    }
-    public function orderStat()
-    {
-        $startDate = (new DateTime())->modify('-60 days')->format('Y-m-d H:i:s');
-        $endDate = (new DateTime())->format('Y-m-d H:i:s');
-        DB::table('wc_order_stats')->whereBetween('date_created', $startDate, $endDate)->chunk(100, function ($orderStats) {
-            foreach ($orderStats as $orderStat) {
-                $this->orderFullfillmentStatusRelation[(int) $orderStat->order_id] = Helper::orderItemStatus(Helper::rvxGetOrderStatus($orderStat->status));
-                $this->orderFullfillmentAtRelation[(int) $orderStat->order_id] = $orderStat->date_completed ?? $orderStat->date_paid ?? null;
-            }
-        });
+            $page++;
+        } while ($page <= $pages && !empty($orders));
+        return $count;
     }
     public function syncOrderItem(&$buffer) : int
     {
-        $orderItemCount = 0;
-        // Early exit if no valid orders to process
-        if (empty($this->validOrderIds)) {
-            // No valid orders found, skipping order item sync.
-            return 0;
-        }
-        // Step 1: Collect valid order items and their IDs
-        $this->validOrdersMetaIds = [];
-        $this->orderItems = [];
-        // Store full order item objects keyed by order_item_id
-        // Only real product line items. fee/coupon/tax rows have no product, so on the SaaS
-        // side they can never resolve a product and end as guaranteed failures/noise.
-        DB::table('woocommerce_order_items')->whereIn('order_item_type', ['line_item'])->whereIn('order_id', $this->validOrderIds)->chunk(500, function ($orderItems) {
-            foreach ($orderItems as $orderItem) {
-                $this->validOrdersMetaIds[] = $orderItem->order_item_id;
-                $this->orderItems[$orderItem->order_item_id] = $orderItem;
-            }
-        });
-        // Early exit if no valid order items found
-        if (empty($this->validOrdersMetaIds)) {
-            // No valid order items found, skipping meta sync.
-            return 0;
-        }
-        // Step 2: Fetch associated meta data for the collected order items
-        $this->getOrderItemMeta();
-        // Step 3: Format and write each order item to the file
-        foreach ($this->orderItems as $orderItemId => $orderItem) {
-            $orderItem->product_id = $this->orderItemProductRelation[$orderItemId] ?? 0;
-            $orderItem->quantity = $this->orderItemQtyRelation[$orderItemId] ?? 0;
-            $orderItem->price = $this->orderItemPriceRelation[$orderItemId] ?? 0.0;
-            $formattedOrderItem = $this->formatOrderItem($orderItem);
-            if (Helper::appendToJsonl($buffer, $formattedOrderItem)) {
-                $orderItemCount++;
-            }
-        }
-        return $orderItemCount;
-    }
-    public function formatOrderItem($orderItem) : array
-    {
-        $productId = (int) ($orderItem->product_id ?? 0);
-        return ['rid' => 'rid://LineItem/' . (int) $orderItem->order_item_id, 'wp_id' => (int) $orderItem->order_item_id, "wp_unique_id" => Client::getUid() . '-' . (int) $orderItem->order_item_id, 'order_id' => (int) $orderItem->order_id, 'product_wp_unique_id' => Client::getUid() . '-' . $productId, 'name' => $orderItem->order_item_name ?? null, 'quantity' => (int) ($orderItem->quantity ?? 0), 'price' => Helper::formatToTwoDecimalPlaces($orderItem->price ?? 0.0), 'review_id' => null, 'site_id' => Client::getSiteId(), 'fulfillment_status' => $this->orderFullfillmentStatusRelation[(int) $orderItem->order_id] ?? null, 'fulfilled_at' => !empty($this->orderFullfillmentAtRelation[(int) $orderItem->order_id]) ? Helper::validateReturnDate($this->orderFullfillmentAtRelation[(int) $orderItem->order_id]) : null, 'reviewed_at' => null];
-    }
-    public function getOrderItemMeta() : void
-    {
-        DB::table('woocommerce_order_itemmeta')->whereIn('order_item_id', $this->validOrdersMetaIds)->whereIn('meta_key', ['_product_id', '_qty', '_line_total'])->chunk(100, function ($orderItemMeta) {
-            foreach ($orderItemMeta as $item) {
-                if ($item->meta_key === '_product_id') {
-                    $this->orderItemProductRelation[$item->order_item_id] = $item->meta_value;
+        $count = 0;
+        foreach ($this->orders as $order) {
+            foreach ($order->get_items('line_item') as $item) {
+                if (!$item instanceof \ReviewX\WC_Order_Item_Product || !$item->get_product_id()) {
+                    continue;
+                    // fees/shipping/coupons have no product and can never be reviewed
                 }
-                if ($item->meta_key === '_qty') {
-                    $this->orderItemQtyRelation[$item->order_item_id] = $item->meta_value;
-                }
-                if ($item->meta_key === '_line_total') {
-                    $this->orderItemPriceRelation[$item->order_item_id] = $item->meta_value;
+                if (Helper::appendToJsonl($buffer, LineItemPayload::fromItem($item, $order))) {
+                    $count++;
                 }
             }
-        });
+        }
+        $this->orders = [];
+        return $count;
     }
 }

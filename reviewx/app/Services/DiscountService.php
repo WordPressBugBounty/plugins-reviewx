@@ -33,7 +33,7 @@ class DiscountService extends \ReviewX\Services\Service
     }
     private function setBasicCouponData($data)
     {
-        $coupon_data = ['code' => \sanitize_text_field($data['code']), 'discount_type' => \sanitize_text_field($data['discount_type']), 'amount' => \sanitize_text_field($data['amount'])];
+        $coupon_data = ['code' => \sanitize_text_field($data['code'] ?? ''), 'discount_type' => \sanitize_text_field($data['discount_type'] ?? ''), 'amount' => \sanitize_text_field($data['amount'] ?? '')];
         $coupon = new WC_Coupon();
         $coupon->set_props($coupon_data);
         return $coupon;
@@ -100,7 +100,11 @@ class DiscountService extends \ReviewX\Services\Service
         if ($response->getStatusCode() >= 200 && $response->getStatusCode() < 300) {
             $content = $response->autoParse();
             $data = \is_array($content['data'] ?? null) ? $content['data'] : ['coupon_codes' => []];
-            \set_transient($cacheKey, $data, HOUR_IN_SECONDS);
+            // Not while a coupon change is still reaching the cloud (Cache\Freshness): the list
+            // would be the old one for the next hour.
+            if (\ReviewX\Cache\Freshness::mayStore(\ReviewX\Cache\Freshness::COUPONS)) {
+                \set_transient($cacheKey, $data, \HOUR_IN_SECONDS);
+            }
             return $data;
         }
         return ['coupon_codes' => []];

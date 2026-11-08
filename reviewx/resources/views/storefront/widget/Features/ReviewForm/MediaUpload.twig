@@ -1,51 +1,29 @@
-<div x-data="__rvxMediaUploadComponent__()" 
-@notify-review-added.window="clearAll" class="rvx-flex rvx-flex-wrap rvx-gap-space16">
-    <label for="add-review-upload-media"
-           class="rvx-block rvx-py-[11px] rvx-px-[9px] rvx-rounded-md rvx-cursor-pointer rvx-text-center rvx-box-border rvx-self-baseline rvx-review-form__attachment--upload rvx-border-2 rvx-border-solid rvx-border-transparent"
-           :class="`${isDragging ? 'rvx-bg-neutral-100 !rvx-border-neutral-600 rvx-border-dashed' : 'rvx-bg-neutral-200'}`"
-           @dragenter.prevent="dragEnterHandler"
-           @dragover.prevent="dragEnterHandler"
-           @dragleave.prevent="dragLeaveHandler"
-           @drop.prevent="dropHandler">
-
-        <input type="file" @change="onUpload" :multiple="multiple" :accept="accept"
-               :disabled="disabled"
-               id="add-review-upload-media" class="!rvx-hidden">
-        <span class="material-symbols-rounded rvx-block rvx-mb-space5 rvx-review-form__attachment--upload--icon">{{__('backup', 'reviewx')}}</span>
-        
-        <span x-show="ready && (isPhotoReviewsAllowed || isVideoReviewsAllowed)"
-            class="!rvx-text-[12px] rvx-block rvx-review-form__attachment--upload--text !rvx-font-nunito">
-            <span x-show="isPhotoReviewsAllowed && !isVideoReviewsAllowed">
-                {{ __('Upload Photo', 'reviewx') }}
-            </span>
-            <span x-show="isVideoReviewsAllowed && !isPhotoReviewsAllowed">
-                {{ __('Upload Video', 'reviewx') }}
-            </span>
-            <span x-show="isPhotoReviewsAllowed && isVideoReviewsAllowed">
-                {{ __('Upload Photo / Video', 'reviewx') }}
-            </span>
-        </span>
-
-        <span class="!rvx-text-[12px] !rvx-font-nunito rvx-block rvx-review-form__attachment--upload--count">
-            <span x-text="files.urls.length"></span>/<span x-text="maxFileCount"></span>
-        </span>
-    
-    </label>
-
-    <p x-show="maxFileCountError" class="rvx-text-[12px] rvx-text-danger !rvx-font-nunito" x-text="maxFileCountError"></p>
-    <p x-show="maxFileSizeError" class="rvx-text-[12px] rvx-text-danger !rvx-font-nunito" x-text="maxFileSizeError"></p>
-    
-    <template x-for="(file, index) in files.urls">
-        <div class="rvx-relative">
-            <div x-show="file.type === 'image'">
-                <img class="!rvx-size-[80px] rvx-rounded-md rvx-object-cover rvx-object-top" :src="file.path ?? ''" alt="uploaded images"/>
-            </div>
-            <div x-show="file.type === 'video'">
-                <video :src="file.path" class="!rvx-size-[80px] rvx-rounded-md rvx-object-cover rvx-object-top"></video>
-<!--                <img  :src="file.path ?? ''" alt="uploaded images"/>-->
-            </div>
-            <span @click="remove(index)" class="material-symbols-rounded rvx-absolute rvx-top-0 rvx-right-0 rvx-cursor-pointer rvx-text-danger-700 rvx-bg-white hover:rvx-bg-danger-50 rvx-rounded-[4px] !rvx-text-[20px]"> {{__('delete', 'reviewx')}}</span>
-        </div>
+{# Drop zone + previews. State: files[], fileError, dragging. #}
+<div class="rvx-space-y-space8">
+  <label class="rvx-review-form__attachment--upload rvx-flex rvx-cursor-pointer rvx-items-center rvx-gap-space12 rvx-rounded-control rvx-border-2 rvx-border-dashed rvx-px-space16 rvx-py-space12 rvx-transition rvx-duration-fast"
+         :class="dragging ? 'rvx-border-merchant rvx-bg-merchant-soft' : 'rvx-border-line-strong rvx-bg-surface-sunken hover:rvx-border-fg-subtle'"
+         @dragenter.prevent="dragging = true" @dragover.prevent="dragging = true" @dragleave.prevent="dragging = false" @drop.prevent="onDrop($event)">
+    <input type="file" class="rvx-sr-only" :id="$id('rvx-upload')" multiple :accept="acceptTypes" @change="onFileInput($event)" :disabled="files.length >= 5" />
+    <span class="rvx-review-form__attachment--upload--icon rvx-grid rvx-size-10 rvx-shrink-0 rvx-place-items-center rvx-rounded-pill rvx-bg-surface rvx-text-merchant rvx-shadow-xs">
+      {% include 'storefront/ui/icon.twig' with { name: 'upload', size: 22 } %}
+    </span>
+    <span class="rvx-min-w-0">
+      <span class="rvx-review-form__attachment--upload--text rvx-block rvx-text-base rvx-font-semibold rvx-text-fg" x-text="uploadLabel"></span>
+      <span class="rvx-review-form__attachment--upload--count rvx-block rvx-text-xs rvx-text-fg-subtle">
+        {{ __('Drag & drop or click to browse', 'reviewx') }} · <span x-text="files.length"></span>/5 · {{ __('max 10 MB each', 'reviewx') }}
+      </span>
+    </span>
+  </label>
+  <p x-show="fileError" class="rvx-text-xs rvx-text-danger" x-text="fileError" role="alert"></p>
+  <ul class="rvx-flex rvx-flex-wrap rvx-gap-space8" x-show="files.length">
+    <template x-for="(f, i) in files" :key="f.url">
+      <li class="rvx-relative">
+        <template x-if="f.kind === 'image'"><img :src="f.url" alt="" class="rvx-size-20 rvx-rounded-control rvx-object-cover rvx-border rvx-border-line-subtle" /></template>
+        <template x-if="f.kind === 'video'"><video :src="f.url" class="rvx-size-20 rvx-rounded-control rvx-object-cover rvx-border rvx-border-line-subtle rvx-bg-black" muted playsinline></video></template>
+        <button type="button" class="rvx-absolute -rvx-top-space5 -rvx-end-space5 rvx-grid rvx-size-6 rvx-place-items-center rvx-rounded-pill rvx-bg-surface rvx-text-fg-muted rvx-shadow-md rvx-border rvx-border-line hover:rvx-text-danger" @click="removeFile(i)" :aria-label="'{{ __('Remove file', 'reviewx')|e('js') }} ' + (i + 1)">
+          {% include 'storefront/ui/icon.twig' with { name: 'close', size: 14 } %}
+        </button>
+      </li>
     </template>
-
+  </ul>
 </div>

@@ -3,6 +3,7 @@
 namespace ReviewX\Rest\Controllers;
 
 \defined("ABSPATH") || exit;
+use ReviewX\Services\CacheServices;
 use ReviewX\Services\SettingService;
 use ReviewX\Utilities\Auth\Client;
 use ReviewX\Utilities\Helper;
@@ -19,11 +20,19 @@ class SettingController
     {
         $data = ["cpt_type" => $cpt_type];
         $response = $this->settingService->getApiReviewSettings($data);
-        return \json_decode($response, \true);
+        // The API returns a response object, not a string. An is_string() guard added for
+        // PHP 8 compatibility therefore made this always return [], which broke creating a
+        // custom post type (TypeError on the missing review settings) and made the
+        // post-sync settings restore merge against nothing. The response renders its raw
+        // JSON body when cast to string.
+        $body = \is_string($response) ? $response : (\is_object($response) && \method_exists($response, '__toString') ? (string) $response : '');
+        $decoded = \json_decode($body, \true);
+        return \is_array($decoded) ? $decoded : [];
     }
     public function getApiReviewSettings($request) : Response
     {
-        $cpt_type = \strtolower($request->get_param('cpt_type')) ? \strtolower($request->get_param('cpt_type')) : \false;
+        $cpt_param = \is_object($request) && \method_exists($request, 'get_param') ? $request->get_param('cpt_type') : null;
+        $cpt_type = !empty($cpt_param) && \is_string($cpt_param) ? \strtolower($cpt_param) : \false;
         $data = ["cpt_type" => $cpt_type];
         $response = $this->settingService->getApiReviewSettings($data);
         return Helper::getApiResponse($response);
@@ -59,6 +68,8 @@ class SettingController
                 }
                 $this->settingService->syncWooCommerceOptionsFromReviewSettings($review_settings, $post_type);
                 $this->settingService->updateReviewSettings($review_settings, $post_type);
+                // Cached storefront pages were built with the previous page size / display rules.
+                (new CacheServices())->removeAllStorefrontReviewCache();
             }
             return Helper::saasResponse($response);
         } catch (Throwable $e) {
@@ -83,25 +94,69 @@ class SettingController
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review settings saved failed', $e->getCode());
         }
     }
+    /** WooCommerce / product-reviews availability for the admin apps (reminder + discount gating). */
+    public function capabilities()
+    {
+        return Helper::rest((new \ReviewX\Utilities\SiteCapabilities())->toArray())->success('Success');
+    }
     public function getApiWidgetSettingsOnSync() : array
     {
         $response = $this->settingService->getApiWidgetSettings();
-        return \json_decode($response, \true);
+        $decoded = \is_string($response) ? \json_decode($response, \true) : [];
+        return \is_array($decoded) ? $decoded : [];
     }
-    public function getApiWidgetSettings() : Response
+    public function getApiWidgetSettings($request = null) : Response
     {
+        $postType = \is_object($request) && \method_exists($request, 'get_param') ? (string) $request->get_param('post_type') : '';
+        $postType = \strtolower(\trim($postType)) ?: 'product';
+        if ($postType !== 'product') {
+            $response = (new \ReviewX\Api\SettingApi())->getWidgetSettingsForPostType($postType);
+            if (\ReviewX\Api\BaseApi::isV2Missing($response)) {
+                // Old SaaS: no per-type settings; the UI hides the selector.
+                return Helper::rest(['post_type' => $postType, 'widget_settings' => $this->settingService->getDefaultWidgetSettings(), 'default_widget_settings' => $this->settingService->getDefaultWidgetSettings(), 'inherit' => \true, 'has_override' => \false, 'supports_per_post_type' => \false])->success('Success');
+            }
+            if ($response->getStatusCode() === Response::HTTP_OK) {
+                $data = $response->getApiData();
+                // Keep the local mirror (what the storefront reads) in step with the SaaS.
+                $this->settingService->updateWidgetSettingsForPostType($postType, $data['widget_settings'] ?? [], !empty($data['inherit']));
+                $data['supports_per_post_type'] = \true;
+                return Helper::rest($data)->success('Success');
+            }
+            return Helper::getApiResponse($response);
+        }
         $response = $this->settingService->getApiWidgetSettings();
         return Helper::getApiResponse($response);
     }
     public function userCurrentPlan()
     {
         $response = $this->settingService->userCurrentPlan();
+        // Keep the local plan cache warm so screens outside the ReviewX admin apps
+        // (the WordPress dashboard widget) can tell free from paid without a request.
+        if (\is_object($response) && $response->getStatusCode() >= 200 && $response->getStatusCode() < 300) {
+            $data = $response->getApiData();
+            \ReviewX\Utilities\Plan::rememberResponse($data);
+        }
         return Helper::getApiResponse($response);
     }
     public function saveApiWidgetSettings($request)
     {
         try {
-            $response = $this->settingService->saveWidgetSettings($request->get_params());
+            $params = $request->get_params();
+            $postType = \strtolower(\trim((string) ($params['post_type'] ?? ''))) ?: 'product';
+            if ($postType !== 'product') {
+                $inherit = \filter_var($params['inherit'] ?? \false, \FILTER_VALIDATE_BOOLEAN) || ($params['is_default'] ?? '') === 'true';
+                $response = (new \ReviewX\Api\SettingApi())->saveWidgetSettingsForPostType($params + ['post_type' => $postType, 'inherit' => $inherit]);
+                if (\ReviewX\Api\BaseApi::isV2Missing($response)) {
+                    return Helper::rvxApi(['error' => 'unsupported'])->fails('Per post type widget settings need a newer ReviewX Cloud.', 409);
+                }
+                if ($response->getStatusCode() === Response::HTTP_OK) {
+                    $data = $response->getApiData();
+                    $this->settingService->updateWidgetSettingsForPostType($postType, $data['widget_settings'] ?? [], !empty($data['inherit']));
+                }
+                return Helper::saasResponse($response);
+            }
+            unset($params['post_type'], $params['inherit']);
+            $response = $this->settingService->saveWidgetSettings($params);
             if ($response->getStatusCode() === Response::HTTP_OK) {
                 // Update Widget Settings
                 $widget_settings = $response->getApiData()['widget_settings'];

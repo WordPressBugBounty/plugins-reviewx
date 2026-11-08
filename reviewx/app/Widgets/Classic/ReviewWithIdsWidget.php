@@ -12,30 +12,34 @@ class ReviewWithIdsWidget extends WP_Widget
     }
     public function widget($args, $instance) : void
     {
-        echo $args['before_widget'];
+        echo \wp_kses_post($args['before_widget']);
         $title = !empty($instance['title']) ? \apply_filters('widget_title', $instance['title']) : '';
         $reviewIds = !empty($instance['review_ids']) ? \esc_attr($instance['review_ids']) : '';
         if (!empty($title)) {
-            echo $args['before_title'] . \esc_html($title) . $args['after_title'];
+            echo \wp_kses_post($args['before_title']) . \esc_html($title) . \wp_kses_post($args['after_title']);
         }
         $shortcode = '[rvx-reviews';
         if ($reviewIds) {
             $shortcode .= ' review_ids="' . $reviewIds . '"';
         }
-        $shortcode .= ']';
-        echo do_shortcode($shortcode);
-        echo $args['after_widget'];
+        $shortcode .= ' product="' . (!empty($instance['product']) ? 'on' : 'off') . '"]';
+        // The shortcode returns the review widget's own markup, which its templates
+        // already escape; running it through an escaper here would strip it.
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+        echo \do_shortcode(\ReviewX\Widgets\Classic\ThemeField::apply($shortcode, (array) $instance));
+        echo \wp_kses_post($args['after_widget']);
     }
     public function form($instance) : void
     {
         $title = $instance['title'] ?? \__('Featured Reviews', 'reviewx');
         $reviewIds = $instance['review_ids'] ?? '';
+        $product = isset($instance['product']) ? (bool) $instance['product'] : \true;
         ?>
         <p>
             <label for="<?php 
         echo \esc_attr($this->get_field_id('title'));
         ?>"><?php 
-        _e('Title:', 'reviewx');
+        \esc_html_e('Title:', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('title'));
@@ -49,7 +53,7 @@ class ReviewWithIdsWidget extends WP_Widget
             <label for="<?php 
         echo \esc_attr($this->get_field_id('review_ids'));
         ?>"><?php 
-        _e('Review IDs (Comma-separated, e.g. 1, 2, 3):', 'reviewx');
+        \esc_html_e('Review IDs (Comma-separated, e.g. 1, 2, 3):', 'reviewx');
         ?></label>
             <input class="widefat" id="<?php 
         echo \esc_attr($this->get_field_id('review_ids'));
@@ -59,13 +63,30 @@ class ReviewWithIdsWidget extends WP_Widget
         echo \esc_attr($reviewIds);
         ?>">
         </p>
+        <p>
+            <input class="checkbox" type="checkbox" <?php 
+        \checked($product);
+        ?> id="<?php 
+        echo \esc_attr($this->get_field_id('product'));
+        ?>" name="<?php 
+        echo \esc_attr($this->get_field_name('product'));
+        ?>" />
+            <label for="<?php 
+        echo \esc_attr($this->get_field_id('product'));
+        ?>"><?php 
+        \esc_html_e('Show reviewed product (link)', 'reviewx');
+        ?></label>
+        </p>
         <?php 
+        \ReviewX\Widgets\Classic\ThemeField::render($this, (array) $instance);
     }
     public function update($new_instance, $old_instance) : array
     {
         $instance = [];
         $instance['title'] = !empty($new_instance['title']) ? \sanitize_text_field($new_instance['title']) : '';
         $instance['review_ids'] = !empty($new_instance['review_ids']) ? \sanitize_text_field($new_instance['review_ids']) : '';
+        $instance['product'] = !empty($new_instance['product']) ? 1 : 0;
+        $instance['theme'] = \ReviewX\Widgets\Classic\ThemeField::sanitize((array) $new_instance);
         return $instance;
     }
 }
