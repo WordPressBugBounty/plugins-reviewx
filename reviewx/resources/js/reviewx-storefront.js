@@ -461,7 +461,7 @@
                 if (!cursor || this.loadingMore) return;
                 this.fetchReviews({ cursor });
             },
-            async api(path, { method = 'GET', body = null, raw = false, _retry = false } = {}) {
+            async api(path, { method = 'GET', body = null, raw = false, _retry = false, _attempt = 0 } = {}) {
                 const opts = { method, headers: {}, credentials: 'same-origin', cache: 'no-store' };
                 const nonce = await session.nonceFor(this.config, _retry);
                 if (nonce) opts.headers['X-WP-Nonce'] = nonce;
@@ -471,7 +471,27 @@
                 // whenever ReviewX invalidates its storefront cache.
                 const sep = path.includes('?') ? '&' : '?';
                 const url = `${this.baseRestUrl}${path}${method === 'GET' ? `${sep}_rvx=${encodeURIComponent(this.config.cacheVersion || 0)}` : ''}`;
-                const res = await fetch(url, opts);
+                let res;
+                try {
+                    res = await fetch(url, opts);
+                } catch (networkError) {
+                    // Offline blip: retry reads a couple of times before showing the error state.
+                    if (method === 'GET' && _attempt < 2) {
+                        await new Promise((r) => setTimeout(r, 800 * (_attempt + 1)));
+                        return this.api(path, { method, body, raw, _retry, _attempt: _attempt + 1 });
+                    }
+                    throw networkError;
+                }
+                // Rate limited or a gateway hiccup: back off and retry reads (never writes),
+                // so the widget does not sit on loading skeletons forever.
+                if (method === 'GET' && [429, 502, 503, 504].includes(res.status) && _attempt < 3) {
+                    const retryAfter = Number(res.headers.get('Retry-After'));
+                    const wait = Number.isFinite(retryAfter) && retryAfter > 0
+                        ? Math.min(retryAfter, 10) * 1000
+                        : 600 * 2 ** _attempt + Math.floor(Math.random() * 300);
+                    await new Promise((r) => setTimeout(r, wait));
+                    return this.api(path, { method, body, raw, _retry, _attempt: _attempt + 1 });
+                }
                 const json = await res.json().catch(() => ({}));
                 // A member with a nonce that expired (page cached for > 24h, or a login in
                 // another tab): fetch a fresh one and retry once.

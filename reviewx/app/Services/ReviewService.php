@@ -106,7 +106,8 @@ class ReviewService extends \ReviewX\Services\Service
                         throw new Exception(\esc_html__('File size exceeds 100MB limit', 'reviewx'));
                     }
                 }
-                $attachments = $this->fileUpload($uploaded_images);
+                // SVG only for a live administrator; it is still sanitised below.
+                $attachments = $this->fileUpload($uploaded_images, \current_user_can('manage_options'));
             } else {
                 $attachments = $data->get_params()['attachments'] ? $data->get_params()['attachments'] : [];
             }
@@ -278,7 +279,11 @@ class ReviewService extends \ReviewX\Services\Service
     {
         return $this->reviewApi->aiReviewCount();
     }
-    public function fileUpload($uploaded_images)
+    /**
+     * @param array $uploaded_images $_FILES-style array.
+     * @param bool  $allowSvg        True only for trusted admin uploads. Storefront visitors never get SVG.
+     */
+    public function fileUpload($uploaded_images, bool $allowSvg = \false)
     {
         if (!isset($uploaded_images['name']) || !\is_array($uploaded_images['name'])) {
             return [];
@@ -286,10 +291,15 @@ class ReviewService extends \ReviewX\Services\Service
         $uploaded_urls = [];
         foreach ($uploaded_images['name'] as $key => $image_name) {
             $file = ['name' => $uploaded_images['name'][$key], 'type' => $uploaded_images['type'][$key], 'tmp_name' => $uploaded_images['tmp_name'][$key], 'error' => $uploaded_images['error'][$key], 'size' => $uploaded_images['size'][$key]];
-            $upload = UploadMimeSupport::withAllowedUploads(function () use($file) {
-                return \wp_handle_upload($file, UploadMimeSupport::getWpHandleUploadOverrides());
-            });
-            if (isset($upload['url'])) {
+            if (!UploadMimeSupport::isAllowedAttachmentFile((string) $file['name'], (string) $file['type'], $allowSvg)) {
+                continue;
+            }
+            $upload = UploadMimeSupport::withAllowedUploads(function () use($file, $allowSvg) {
+                return \wp_handle_upload($file, UploadMimeSupport::getWpHandleUploadOverrides([], $allowSvg));
+            }, $allowSvg);
+            if (!isset($upload['error']) && isset($upload['url'])) {
+                // A rolled-back review must not leave this file behind.
+                TransactionManager::trackUpload((string) $upload['file']);
                 // Sanitize SVG files to prevent Stored XSS.
                 $uploadedType = $upload['type'] ?? '';
                 if (\strtolower($uploadedType) === 'image/svg+xml' || \preg_match('/\\.svgz?$/i', $upload['file'] ?? '')) {
@@ -302,6 +312,9 @@ class ReviewService extends \ReviewX\Services\Service
                     }
                 }
                 $attachment_id = \wp_insert_attachment(['guid' => $upload['url'], 'post_mime_type' => $upload['type'], 'post_title' => \sanitize_file_name($file['name']), 'post_content' => '', 'post_status' => 'publish'], $upload['file']);
+                if ($attachment_id && !\is_wp_error($attachment_id)) {
+                    TransactionManager::trackUpload((string) $upload['file'], (int) $attachment_id);
+                }
                 $attachment_data = UploadMimeSupport::generateAttachmentMetadata($attachment_id, $upload['file'], $upload['type'] ?? null);
                 if (!empty($attachment_data)) {
                     \wp_update_attachment_metadata($attachment_id, $attachment_data);
@@ -1438,6 +1451,7 @@ class ReviewService extends \ReviewX\Services\Service
                                 return \wp_handle_upload($file_info, UploadMimeSupport::getWpHandleUploadOverrides());
                             });
                             if (!isset($upload['error']) && isset($upload['url'])) {
+                                TransactionManager::trackUpload((string) $upload['file']);
                                 // Sanitize SVG files to prevent Stored XSS.
                                 $uploadedType = $upload['type'] ?? '';
                                 if (\strtolower($uploadedType) === 'image/svg+xml' || \preg_match('/\\.svgz?$/i', $upload['file'] ?? '')) {

@@ -402,10 +402,8 @@ class DataSyncService extends Service
             require_once \ABSPATH . 'wp-admin/includes/file.php';
             \WP_Filesystem();
         }
-        $storage_dir = \WP_CONTENT_DIR . '/uploads/reviewx';
-        if (!$wp_filesystem->is_dir($storage_dir)) {
-            $wp_filesystem->mkdir($storage_dir, 0777);
-        }
+        // Private, unguessable directory: the file holds customer and order data.
+        $storage_dir = \ReviewX\Utilities\PrivateStorage::dir();
         $file_path = $storage_dir . '/manual_sync.jsonl';
         $buffer = "";
         // Append this action's output straight to the manual-sync file, streaming large

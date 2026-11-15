@@ -261,9 +261,16 @@ class StorefrontSubmissionGuard
         foreach ($names as $index => $name) {
             $tmp = $files['attachments']['tmp_name'][$index] ?? '';
             $declared = (string) ($files['attachments']['type'][$index] ?? '');
-            $check = $tmp && \is_readable($tmp) ? \wp_check_filetype_and_ext($tmp, (string) $name) : ['type' => \false];
-            $mime = (string) ($check['type'] ?? \false ?: $declared);
-            $isImage = \strpos($mime, 'image/') === 0;
+            // Visitors may only send raster images and videos: never SVG (XML, scriptable).
+            if (!\ReviewX\Utilities\UploadMimeSupport::isAllowedAttachmentFile((string) $name, $declared)) {
+                return $this->reject('attachment_type', \__('One of the attached files is not an accepted type.', 'reviewx'), 422);
+            }
+            // The type WordPress detects from the file decides; the client-declared type is not trusted.
+            $check = $tmp && \is_readable($tmp) ? \ReviewX\Utilities\UploadMimeSupport::withAllowedUploads(function () use($tmp, $name) {
+                return \wp_check_filetype_and_ext($tmp, (string) $name, \ReviewX\Utilities\UploadMimeSupport::getAllowedUploadMimes());
+            }) : ['type' => \false];
+            $mime = (string) ($check['type'] ?? '');
+            $isImage = \strpos($mime, 'image/') === 0 && \stripos($mime, 'svg') === \false;
             $isVideo = \strpos($mime, 'video/') === 0;
             if ($isImage && !$photos || $isVideo && !$videos || !$isImage && !$isVideo) {
                 return $this->reject('attachment_type', \__('One of the attached files is not an accepted type.', 'reviewx'), 422);

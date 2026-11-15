@@ -22,7 +22,7 @@ class ImportProductHandler
     }
     public function appendToJsonl($payload, $file_name = 'imported_product.jsonl')
     {
-        $file_path = REVIEWX_DIR_PATH . $file_name;
+        $file_path = \ReviewX\Utilities\PrivateStorage::dir() . '/' . $file_name;
         $json_data = \wp_json_encode($payload) . \PHP_EOL;
         global $wp_filesystem;
         if (empty($wp_filesystem)) {
@@ -65,7 +65,7 @@ class ImportProductHandler
     }
     public function productJsonlFileRead()
     {
-        $url = REVIEWX_DIR_PATH . 'imported_product.jsonl';
+        $url = \ReviewX\Utilities\PrivateStorage::dir() . '/imported_product.jsonl';
         global $wp_filesystem;
         if (empty($wp_filesystem)) {
             require_once \ABSPATH . 'wp-admin/includes/file.php';
@@ -84,7 +84,7 @@ class ImportProductHandler
                 $result = \is_string($line) ? \json_decode($line) : null;
                 if ($result) {
                     $payload = $this->productPrepareForSync($result);
-                    $sync_file = REVIEWX_DIR_PATH . 'product_sync.jsonl';
+                    $sync_file = \ReviewX\Utilities\PrivateStorage::dir() . '/product_sync.jsonl';
                     $sync_json = \wp_json_encode($payload) . \PHP_EOL;
                     $current_sync = $wp_filesystem->exists($sync_file) ? $wp_filesystem->get_contents($sync_file) : '';
                     $wp_filesystem->put_contents($sync_file, $current_sync . $sync_json, \FS_CHMOD_FILE);

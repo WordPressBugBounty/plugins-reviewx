@@ -38,7 +38,7 @@ final class BillingNotices
         }
         \set_transient(self::TRANSIENT, \array_values(\array_filter(\array_map([self::class, 'clean'], $notices))), self::TTL);
     }
-    /** @return array<int, array{key: string, type: string, level: string, title: string, message: string, action: ?array, dismissible: bool}> */
+    /** @return array<int, array{key: string, type: string, level: string, title: string, message: string, action: ?array, dismissible: bool, image: ?array, ends_at: ?string}> */
     public static function get() : array
     {
         $notices = \get_transient(self::TRANSIENT);
@@ -59,8 +59,13 @@ final class BillingNotices
     public static function visible(array $notices, string $screenId, array $dismissed) : array
     {
         $reviewxScreen = $screenId === 'dashboard' || \strpos($screenId, 'reviewx') !== \false;
-        return \array_values(\array_filter($notices, static function (array $n) use($reviewxScreen, $dismissed) {
+        $now = \time();
+        return \array_values(\array_filter($notices, static function (array $n) use($reviewxScreen, $dismissed, $now) {
             if ($n['dismissible'] && \in_array($n['key'], $dismissed, \true)) {
+                return \false;
+            }
+            // A campaign ends on time even when the cached list is up to an hour old
+            if (!empty($n['ends_at']) && \strtotime($n['ends_at']) <= $now) {
                 return \false;
             }
             $needsAction = !$n['dismissible'] || \in_array($n['level'], ['warning', 'danger'], \true);
@@ -88,12 +93,22 @@ final class BillingNotices
         // heading), where they were squeezed into the header. The spacing and the dark-theme colours
         // are in the admin stylesheet (rvx-notice).
         $inline = \strpos($screenId, 'reviewx') !== \false;
+        if (\array_filter($visible, static fn($n) => $n['type'] === 'announcement')) {
+            self::printStyles();
+        }
         foreach ($visible as $n) {
+            if ($n['type'] === 'announcement') {
+                self::renderAnnouncement($n, $inline);
+                continue;
+            }
             $action = '';
             if (!empty($n['action']['url'])) {
                 $action = \sprintf(' <a class="button button-small" href="%1$s" target="_blank" rel="noopener">%2$s</a>', \esc_url($n['action']['url']), \esc_html($n['action']['label'] ?: \__('Open', 'reviewx')));
             }
             \printf('<div class="notice rvx-notice rvx-billing-notice %1$s%2$s" data-rvx-billing-notice="%3$s"><p><strong>%4$s</strong> %5$s%6$s</p></div>', \esc_attr((self::LEVELS[$n['level']] ?? 'notice-info') . ($inline ? ' inline' : '')), $n['dismissible'] ? ' is-dismissible' : '', \esc_attr($n['key']), \esc_html($n['title']), \esc_html($n['message']), $action);
+        }
+        if (\array_filter($visible, static fn($n) => !empty($n['ends_at']))) {
+            self::printCountdownScript();
         }
         if (!\array_filter($visible, static fn($n) => $n['dismissible'])) {
             return;
@@ -141,6 +156,68 @@ final class BillingNotices
         if (!empty($n['action']['url']) && \is_string($n['action']['url'])) {
             $action = ['label' => (string) ($n['action']['label'] ?? ''), 'url' => (string) $n['action']['url']];
         }
-        return ['key' => (string) $n['key'], 'type' => (string) ($n['type'] ?? ''), 'level' => isset(self::LEVELS[$n['level'] ?? '']) ? (string) $n['level'] : 'info', 'title' => (string) $n['title'], 'message' => (string) ($n['message'] ?? ''), 'action' => $action, 'dismissible' => (bool) ($n['dismissible'] ?? \true)];
+        $image = null;
+        if (!empty($n['image']['url']) && \is_string($n['image']['url']) && \strpos($n['image']['url'], 'https://') === 0) {
+            $image = ['url' => $n['image']['url'], 'alt' => (string) ($n['image']['alt'] ?? '')];
+        }
+        $endsAt = !empty($n['ends_at']) && \is_string($n['ends_at']) && \strtotime($n['ends_at']) ? $n['ends_at'] : null;
+        return ['key' => (string) $n['key'], 'type' => (string) ($n['type'] ?? ''), 'level' => isset(self::LEVELS[$n['level'] ?? '']) ? (string) $n['level'] : 'info', 'title' => (string) $n['title'], 'message' => (string) ($n['message'] ?? ''), 'action' => $action, 'dismissible' => (bool) ($n['dismissible'] ?? \true), 'image' => $image, 'ends_at' => $endsAt];
+    }
+    /**
+     * An announcement from the ReviewX team as a card: an optional banner image, the title and
+     * text, a countdown when it has an end time, and its button.
+     */
+    private static function renderAnnouncement(array $n, bool $inline) : void
+    {
+        $url = $n['action']['url'] ?? '';
+        $label = $n['action'] ? $n['action']['label'] ?: \__('Learn more', 'reviewx') : '';
+        $banner = '';
+        if ($n['image']) {
+            $img = \sprintf('<img src="%1$s" alt="%2$s" loading="lazy" decoding="async" referrerpolicy="no-referrer">', \esc_url($n['image']['url']), \esc_attr($n['image']['alt'] ?: $n['title']));
+            $banner = $url ? \sprintf('<a class="rvx-ann__banner" href="%1$s" target="_blank" rel="noopener" tabindex="-1">%2$s</a>', \esc_url($url), $img) : '<div class="rvx-ann__banner">' . $img . '</div>';
+        }
+        $countdown = '';
+        if ($n['ends_at']) {
+            $countdown = \sprintf(
+                '<span class="rvx-ann__countdown" data-rvx-ends="%1$s" data-rvx-label="%2$s" hidden></span>',
+                \esc_attr((string) \strtotime($n['ends_at'])),
+                /* translators: %s: time left, such as "3d 04h 12m" */
+                esc_attr__('Ends in %s', 'reviewx')
+            );
+        }
+        $button = $url ? \sprintf('<a class="button button-primary rvx-ann__cta" href="%1$s" target="_blank" rel="noopener">%2$s</a>', \esc_url($url), \esc_html($label)) : '';
+        \printf(
+            '<div class="notice rvx-notice rvx-billing-notice rvx-ann rvx-ann--%1$s%2$s%3$s%4$s" data-rvx-billing-notice="%5$s">%6$s' . '<div class="rvx-ann__body"><span class="rvx-ann__mark dashicons dashicons-megaphone" aria-hidden="true"></span>' . '<div class="rvx-ann__text"><p class="rvx-ann__title">%7$s</p>%8$s</div>' . '%9$s</div></div>',
+            \esc_attr($n['level']),
+            $inline ? ' inline' : '',
+            $n['dismissible'] ? ' is-dismissible' : '',
+            $banner ? ' rvx-ann--has-banner' : '',
+            \esc_attr($n['key']),
+            $banner,
+            // escaped above
+            \esc_html($n['title']),
+            $n['message'] !== '' ? '<p class="rvx-ann__msg">' . \esc_html($n['message']) . '</p>' : '',
+            $countdown || $button ? '<div class="rvx-ann__actions">' . $countdown . $button . '</div>' : ''
+        );
+    }
+    /** The card's look, printed once: it shows on the WordPress dashboard too, where no ReviewX stylesheet loads. */
+    private static function printStyles() : void
+    {
+        static $printed = \false;
+        if ($printed) {
+            return;
+        }
+        $printed = \true;
+        echo '<style id="rvx-ann-css">' . '.notice.rvx-ann{--rvx-ann-accent:#0043dd;--rvx-ann-soft:#eef3ff;padding:0;border:1px solid #dcdcde;border-left:4px solid var(--rvx-ann-accent);border-radius:8px;overflow:hidden;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06)}' . '.notice.rvx-ann.is-dismissible{padding-right:0}' . '.notice.rvx-ann--success{--rvx-ann-accent:#008a20;--rvx-ann-soft:#edfaef}' . '.notice.rvx-ann--warning{--rvx-ann-accent:#996800;--rvx-ann-soft:#fcf9e8}' . '.notice.rvx-ann--danger{--rvx-ann-accent:#d63638;--rvx-ann-soft:#fcf0f1}' . '.rvx-ann__banner{display:block;line-height:0;background:var(--rvx-ann-soft)}' . '.rvx-ann__banner img{display:block;width:100%;height:auto}' . '.rvx-ann__body{display:flex;align-items:center;flex-wrap:wrap;gap:12px 16px;padding:14px 44px 14px 16px}' . '.rvx-ann__mark{flex:none;width:36px;height:36px;border-radius:8px;background:var(--rvx-ann-soft);color:var(--rvx-ann-accent);font-size:20px;line-height:36px;text-align:center}' . '.rvx-ann--has-banner .rvx-ann__mark{display:none}' . '.rvx-ann__text{flex:1 1 260px;min-width:0}' . '.notice.rvx-ann p.rvx-ann__title{margin:0;padding:0;font-size:14px;font-weight:600;line-height:1.4;color:#1d2327}' . '.notice.rvx-ann p.rvx-ann__msg{margin:2px 0 0;padding:0;font-size:13px;line-height:1.5;color:#50575e}' . '.rvx-ann__actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px;flex:none}' . '.rvx-ann__countdown{padding:4px 10px;border-radius:999px;background:var(--rvx-ann-soft);color:var(--rvx-ann-accent);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}' . '.notice.rvx-ann .button.rvx-ann__cta{background:var(--rvx-ann-accent);border-color:var(--rvx-ann-accent);color:#fff;border-radius:6px;padding:2px 14px;min-height:32px;line-height:28px;font-weight:600}' . '.notice.rvx-ann .button.rvx-ann__cta:hover,.notice.rvx-ann .button.rvx-ann__cta:focus{filter:brightness(.92);color:#fff}' . '.rvx-ann--has-banner .notice-dismiss{top:8px;right:8px;padding:6px;border-radius:999px;background:rgba(255,255,255,.9)}' . '@media (max-width:782px){.rvx-ann__actions{flex-basis:100%}}' . "html[data-rvx-theme='dark'] #wpbody-content .notice.rvx-ann{background:rgb(var(--rvx-c-surface));border-color:rgb(var(--rvx-c-line));border-left-color:var(--rvx-ann-accent)}" . "html[data-rvx-theme='dark'] #wpbody-content .notice.rvx-ann p.rvx-ann__title{color:rgb(var(--rvx-c-fg))}" . "html[data-rvx-theme='dark'] #wpbody-content .rvx-ann__countdown,html[data-rvx-theme='dark'] #wpbody-content .rvx-ann__mark{background:rgba(255,255,255,.08);color:rgb(var(--rvx-c-fg))}" . "html[data-rvx-theme='dark'] #wpbody-content .notice.rvx-ann p.rvx-ann__msg{color:rgb(var(--rvx-c-fg-muted,var(--rvx-c-fg)))}" . '</style>';
+    }
+    /** "Ends in 3d 04h 12m", counting down live; the card closes itself when the time is up. */
+    private static function printCountdownScript() : void
+    {
+        static $printed = \false;
+        if ($printed) {
+            return;
+        }
+        $printed = \true;
+        echo '<script>(function(){var p=function(n){return(n<10?"0":"")+n};function tick(){var now=Date.now()/1000;document.querySelectorAll("[data-rvx-ends]").forEach(function(el){var left=Math.floor(+el.getAttribute("data-rvx-ends")-now);if(left<=0){var card=el.closest(".notice");if(card)card.remove();return}var d=Math.floor(left/86400),h=Math.floor(left%86400/3600),m=Math.floor(left%3600/60),s=left%60;el.textContent=el.getAttribute("data-rvx-label").replace("%s",d>0?d+"d "+p(h)+"h "+p(m)+"m":p(h)+"h "+p(m)+"m "+p(s)+"s");el.hidden=false})}tick();setInterval(tick,1000)})();</script>';
     }
 }

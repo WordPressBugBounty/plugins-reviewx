@@ -55,12 +55,34 @@ class BaseApi extends AbstractApi
     private function guard(string $method, string $uri, callable $send)
     {
         try {
-            return $send();
+            $response = $send();
+            self::noteSiteKeyState($response);
+            return $response;
         } catch (\ReviewX\GuzzleHttp\Exception\TransferException $e) {
             // TransferException covers ConnectException and a RequestException that
             // never received a response. A response-bearing error cannot reach here
             // because http_errors is off.
             return $this->unreachableResponse($method, $uri, $e);
+        }
+    }
+    /**
+     * The cloud answers 401 `site_key_missing` when it no longer holds this store's key
+     * (older clouds wiped it on uninstall). Remember it, so wp-admin can ask the merchant
+     * to reconnect; clear it again on the next successful call.
+     */
+    private static function noteSiteKeyState($response) : void
+    {
+        if (!\is_object($response) || !\method_exists($response, 'getStatusCode')) {
+            return;
+        }
+        $code = (int) $response->getStatusCode();
+        if ($code === 401) {
+            $body = \json_decode((string) $response, \true);
+            if (($body['data']['error'] ?? null) === 'site_key_missing') {
+                \update_option('rvx_site_key_missing', 1, \false);
+            }
+        } elseif ($code >= 200 && $code < 300 && \get_option('rvx_site_key_missing')) {
+            \delete_option('rvx_site_key_missing');
         }
     }
     /**

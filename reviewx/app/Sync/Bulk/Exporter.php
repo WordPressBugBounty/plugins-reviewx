@@ -16,7 +16,7 @@ use ReviewX\Services\UserSyncService;
 use ReviewX\Sync\Payload\Line;
 use ReviewX\Utilities\Helper;
 /**
- * Writes one post type's bulk export (JSONL) to `uploads/reviewx/`.
+ * Writes one post type's bulk export (JSONL) to the private sync directory (see PrivateStorage).
  *
  * Streams through a `.part` file and renames it into place, so the published
  * file is always whole. Each source runs in its own try/catch: one broken
@@ -45,7 +45,8 @@ final class Exporter
     }
     public static function directory() : string
     {
-        return \WP_CONTENT_DIR . '/uploads/' . self::DIR;
+        // Private, unguessable directory: the export holds customer and order data.
+        return \ReviewX\Utilities\PrivateStorage::dir();
     }
     /** Fixed per-type file name — the pull endpoint (`synced/data`) serves it. */
     public static function fileName(string $postType) : string

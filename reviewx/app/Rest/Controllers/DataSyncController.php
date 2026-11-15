@@ -56,6 +56,13 @@ class DataSyncController
             return Helper::rvxApi()->fails('run_id missing', 422);
         }
         Reporter::applyReport($report);
+        // The cloud has the data now; do not keep the export (customer and order data) on disk.
+        if (\in_array($report['status'] ?? '', ['completed', 'partial'], \true)) {
+            $exportFile = \ReviewX\Sync\Bulk\Exporter::directory() . '/' . \ReviewX\Sync\Bulk\Exporter::fileName(\sanitize_key((string) ($report['post_type'] ?? 'product')));
+            if (\is_file($exportFile)) {
+                \wp_delete_file($exportFile);
+            }
+        }
         if (($report['post_type'] ?? 'product') === 'product' && \in_array($report['status'] ?? '', ['completed', 'partial'], \true)) {
             $this->updateSettingsOnSync();
             (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
@@ -198,7 +205,7 @@ class DataSyncController
         } else {
             $file_name = "{$post_type}-cpt-bulk-data.jsonl";
         }
-        $file_path = \WP_CONTENT_DIR . '/uploads/reviewx/' . $file_name;
+        $file_path = \ReviewX\Sync\Bulk\Exporter::directory() . '/' . $file_name;
         global $wp_filesystem;
         if (empty($wp_filesystem)) {
             require_once \ABSPATH . 'wp-admin/includes/file.php';

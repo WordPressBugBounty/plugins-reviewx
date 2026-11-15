@@ -30,9 +30,21 @@ class UpgradeDBSettings
         if (!Client::getSync()) {
             return;
         }
-        if (\get_option('_rvx_db_upgrade_216', \false) === \true) {
+        // WordPress stores `true` as "1", so the old `=== true` never matched and this
+        // routine called the cloud on every admin and admin-ajax request.
+        if ((bool) \get_option('_rvx_db_upgrade_216', \false)) {
             return;
         }
+        // admin_init also fires for admin-ajax.php (storefront AJAX, heartbeat) and cron:
+        // never make a visitor-facing or background request wait on the cloud here.
+        if (\wp_doing_ajax() || \wp_doing_cron()) {
+            return;
+        }
+        // At most one attempt per hour while the cloud is unreachable.
+        if (\get_transient('_rvx_db_upgrade_216_wait')) {
+            return;
+        }
+        \set_transient('_rvx_db_upgrade_216_wait', 1, \HOUR_IN_SECONDS);
         // Retrieve the current settings.
         $product_settings = \get_option('_rvx_settings_product');
         $widget_settings = \get_option('_rvx_settings_widget');

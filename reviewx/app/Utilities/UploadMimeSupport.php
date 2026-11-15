@@ -6,44 +6,67 @@ namespace ReviewX\Utilities;
 class UploadMimeSupport
 {
     private static int $activeScopes = 0;
+    /**
+     * Number of open scopes that explicitly allow SVG. SVG is never allowed by default:
+     * it is XML (entity attacks) and can carry script, so only trusted, sanitised
+     * admin flows opt in.
+     */
+    private static int $svgScopes = 0;
     public static function bootstrapGlobalHooks() : void
     {
         \add_filter('upload_mimes', [self::class, 'filterUploadMimes']);
         \add_filter('wp_check_filetype_and_ext', [self::class, 'fixSvgFiletype'], 10, 4);
         \add_filter('wp_prepare_attachment_for_js', [self::class, 'prepareAttachmentForJs'], 10, 3);
     }
-    public static function withAllowedUploads(callable $callback)
+    /**
+     * Run an upload with the plugin's media types allowed.
+     *
+     * @param bool $allowSvg Only for trusted admin uploads that are run through SvgSanitizer.
+     *                       Never pass true for storefront visitors or emailed customers.
+     */
+    public static function withAllowedUploads(callable $callback, bool $allowSvg = \false)
     {
-        self::enable();
+        self::enable($allowSvg);
         try {
             return $callback();
         } finally {
-            self::disable();
+            self::disable($allowSvg);
         }
     }
-    public static function getAllowedUploadMimes() : array
+    public static function getAllowedUploadMimes(bool $allowSvg = \false) : array
     {
-        return ['jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'svg' => 'image/svg+xml', 'svgz' => 'image/svg+xml', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogg' => 'video/ogg'];
-    }
-    public static function getAllowedAttachmentMimeTypesForValidation() : array
-    {
-        return \array_values(\array_unique(\array_values(self::getAllowedUploadMimes())));
-    }
-    public static function isAllowedAttachmentFile(string $fileName = '', string $mimeType = '') : bool
-    {
-        $mimeType = \strtolower(\trim($mimeType));
-        if ($mimeType !== '' && \in_array($mimeType, self::getAllowedAttachmentMimeTypesForValidation(), \true)) {
-            return \true;
+        $mimes = ['jpg|jpeg|jpe' => 'image/jpeg', 'png' => 'image/png', 'gif' => 'image/gif', 'webp' => 'image/webp', 'mp4' => 'video/mp4', 'webm' => 'video/webm', 'ogg' => 'video/ogg'];
+        if ($allowSvg) {
+            $mimes['svg'] = 'image/svg+xml';
         }
+        return $mimes;
+    }
+    public static function getAllowedAttachmentMimeTypesForValidation(bool $allowSvg = \false) : array
+    {
+        return \array_values(\array_unique(\array_values(self::getAllowedUploadMimes($allowSvg))));
+    }
+    public static function isAllowedAttachmentFile(string $fileName = '', string $mimeType = '', bool $allowSvg = \false) : bool
+    {
+        // The file name decides: a client-declared mime type alone is never trusted.
         if ($fileName === '') {
             return \false;
         }
-        $fileType = \wp_check_filetype($fileName, self::getAllowedUploadMimes());
-        return !empty($fileType['type']);
+        if (!$allowSvg && self::hasSvgExtension($fileName)) {
+            return \false;
+        }
+        $fileType = \wp_check_filetype($fileName, self::getAllowedUploadMimes($allowSvg));
+        if (empty($fileType['type'])) {
+            return \false;
+        }
+        $mimeType = \strtolower(\trim($mimeType));
+        if (!$allowSvg && self::isSvgMimeType($mimeType)) {
+            return \false;
+        }
+        return \true;
     }
-    public static function getWpHandleUploadOverrides(array $overrides = []) : array
+    public static function getWpHandleUploadOverrides(array $overrides = [], bool $allowSvg = \false) : array
     {
-        return \array_merge(['test_form' => \false, 'mimes' => self::getAllowedUploadMimes()], $overrides);
+        return \array_merge(['test_form' => \false, 'mimes' => self::getAllowedUploadMimes($allowSvg)], $overrides);
     }
     public static function generateAttachmentMetadata(int $attachmentId, string $filePath, ?string $mimeType = null) : array
     {
@@ -56,7 +79,7 @@ class UploadMimeSupport
     }
     public static function filterUploadMimes(array $mimes) : array
     {
-        return \array_merge($mimes, self::getAllowedUploadMimes());
+        return \array_merge($mimes, self::getAllowedUploadMimes(self::$svgScopes > 0));
     }
     public static function fixSvgFiletype($data, $file, $filename, $mimes)
     {
@@ -65,7 +88,7 @@ class UploadMimeSupport
             return $data;
         }
         $extension = \strtolower((string) \pathinfo($filename, \PATHINFO_EXTENSION));
-        if ($extension === 'svg' || $extension === 'svgz') {
+        if ($extension === 'svg' && self::$svgScopes > 0) {
             $data['ext'] = $extension;
             $data['type'] = 'image/svg+xml';
             $data['proper_filename'] = $filename;
@@ -101,16 +124,22 @@ class UploadMimeSupport
         $response['sizes']['full'] = ['url' => $url, 'width' => $response['width'] ?? 0, 'height' => $response['height'] ?? 0, 'orientation' => 'landscape'];
         return $response;
     }
-    private static function enable() : void
+    private static function enable(bool $allowSvg = \false) : void
     {
+        if ($allowSvg) {
+            self::$svgScopes++;
+        }
         if (self::$activeScopes === 0) {
             \add_filter('upload_mimes', [self::class, 'filterUploadMimes']);
             \add_filter('wp_check_filetype_and_ext', [self::class, 'fixSvgFiletype'], 10, 4);
         }
         self::$activeScopes++;
     }
-    private static function disable() : void
+    private static function disable(bool $allowSvg = \false) : void
     {
+        if ($allowSvg && self::$svgScopes > 0) {
+            self::$svgScopes--;
+        }
         if (self::$activeScopes <= 0) {
             self::$activeScopes = 0;
             return;

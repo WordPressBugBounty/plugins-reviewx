@@ -463,8 +463,9 @@ class ReviewController implements InvokableContract
     public function aggregationMeta($request)
     {
         try {
-            $response = $this->reviewService->aggregationMeta($request);
-            return Helper::saasResponse($response);
+            // aggregationMeta() already answers with a local REST response; saasResponse()
+            // expects a cloud API response and threw on it, so every push reported a failure.
+            return $this->reviewService->aggregationMeta($request);
         } catch (Throwable $e) {
             return Helper::rvxApi(['error' => $e->getMessage()])->fails('Review Bulk Fails', $e->getCode());
         }

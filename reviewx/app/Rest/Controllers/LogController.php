@@ -150,7 +150,7 @@ class LogController implements InvokableContract
                 $order->syncOrder($file_buffer);
                 $order->syncOrderItem($file_buffer);
             }
-            $file_path = REVIEWX_DIR_PATH . 'sync.jsonl';
+            $file_path = \ReviewX\Utilities\PrivateStorage::dir() . '/sync.jsonl';
             $wp_filesystem->put_contents($file_path, $file_buffer, \FS_CHMOD_FILE);
             \esc_html_e('jsonl create done', 'reviewx');
         } catch (Exception $e) {
@@ -159,7 +159,7 @@ class LogController implements InvokableContract
     }
     public function downloadJsonl()
     {
-        $syncJsonlDownload = REVIEWX_DIR_PATH . 'sync.jsonl';
+        $syncJsonlDownload = \ReviewX\Utilities\PrivateStorage::dir() . '/sync.jsonl';
         global $wp_filesystem;
         if (empty($wp_filesystem)) {
             require_once \ABSPATH . 'wp-admin/includes/file.php';

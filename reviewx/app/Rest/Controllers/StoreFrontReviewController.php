@@ -286,9 +286,34 @@ class StoreFrontReviewController implements InvokableContract
     {
         $response = $this->reviewService->getWidgetInsight($request);
         if ($response->getStatusCode() !== Response::HTTP_OK) {
+            // The cloud does not know this product (it never reached it): send it once,
+            // so the next page view finds it instead of failing on every visit.
+            if (\in_array($response->getStatusCode(), [Response::HTTP_NOT_FOUND, Response::HTTP_BAD_REQUEST], \true)) {
+                self::requestProductResync((int) $request['product_id']);
+            }
             return \false;
         }
         return $response->getApiData();
+    }
+    /**
+     * Queue a live-sync upsert for one product the cloud is missing. At most once per
+     * product every 6 hours, so a broken product cannot turn into a request storm.
+     */
+    public static function requestProductResync(int $productId) : void
+    {
+        if ($productId <= 0 || !Client::getSync()) {
+            return;
+        }
+        $post = \get_post($productId);
+        if (!$post || $post->post_status !== 'publish') {
+            return;
+        }
+        $key = 'rvx_resync_product_' . $productId;
+        if (\get_transient($key)) {
+            return;
+        }
+        \set_transient($key, 1, 6 * \HOUR_IN_SECONDS);
+        \ReviewX\Sync\Dispatcher::enqueue('Product', $productId, 'upsert', ['post_type' => $post->post_type]);
     }
     public function getWidgetInsight($request)
     {
@@ -447,10 +472,11 @@ class StoreFrontReviewController implements InvokableContract
         $aggregationData = Helper::arrayGet($request->get_params(), "aggregation");
         $productId = Helper::arrayGet($aggregationData, "product_wp_id");
         if (!$productId) {
-            return;
+            return Helper::rest()->fails("Missing product_wp_id", 422);
         }
         $this->storeReviewMeta($productId, $reviewData);
         $this->storeAggregationMeta($productId, $aggregationData);
+        return Helper::rest()->success("Success");
     }
     public function storeReviewMeta($productId, $payload)
     {
@@ -539,6 +565,13 @@ class StoreFrontReviewController implements InvokableContract
             unset($data['setting']['security_settings']['google_recaptcha']['secret_key']);
             return Helper::rest($data)->success("Success");
         } else {
+            // Public route: refetch from the cloud at most every 10 minutes, not on every
+            // visitor request while the local copy is missing.
+            $waitKey = 'rvx_local_settings_wait_' . \sanitize_key($post_type);
+            if (\get_transient($waitKey)) {
+                return Helper::rest([])->success("Success");
+            }
+            \set_transient($waitKey, 1, 10 * \MINUTE_IN_SECONDS);
             $response = $this->settingService->getLocalSettings($post_type);
             $apiResponse = Helper::getApiResponse($response);
             $review_setting = $apiResponse->data['data']['setting']['review_settings'] ?? [];

@@ -28,19 +28,12 @@ use ReviewX\Rest\Controllers\PingController;
 use ReviewX\Rest\Controllers\ReachabilityController;
 use ReviewX\Rest\Middleware\AuthSaasMiddleware;
 Route::group(['prefix' => '/api/v1'], function () {
-    Route::post('/login', [AuthController::class, 'login']);
-    Route::post('/login/key', [AuthController::class, 'license_key']);
-    Route::post('/forget/password', [AuthController::class, 'forgetPassword']);
-    Route::post('/reset/password', [AuthController::class, 'resetPassword']);
-    Route::post('/register', [AuthController::class, 'register']);
     /**
      * Site reachability. `challenge` is called by the SaaS before this site has
      * any credentials, so it is public — the single-use challenge authenticates
-     * it. `verify` is the admin-side trigger used by the onboarding screen.
+     * it. The admin-side `verify` trigger lives in the AdminMiddleware group.
      */
     Route::get('/reachability', [ReachabilityController::class, 'challenge']);
-    Route::post('/reachability/verify', [ReachabilityController::class, 'verify']);
-    Route::get('/migration/prompt', [AuthController::class, 'migrationPrompt']);
     /**
      * Frontend API — Storefront (Read-Only / Public)
      */
@@ -113,7 +106,6 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
      */
     Route::post('/reviews/create/ai', [ReviewController::class, 'aiReview']);
     Route::get('reviews/ai/count', [ReviewController::class, 'aiReviewCount']);
-    Route::post('/reviews/product/aggregation/meta', [ReviewController::class, 'aggregationMeta']);
     /**
      * Reviews Import and Export
      */
@@ -299,6 +291,8 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthSaasMiddleware::class],
     Route::post('data/sync/report', [DataSyncController::class, 'dataSyncReport']);
     Route::post('reviews/single/action/product/meta', [StoreFrontReviewController::class, 'singleActionProductMata']);
     Route::post('/setting/meta', [StoreFrontReviewController::class, 'settingMeta']);
+    // Pushed by the cloud only; it never carries an admin cookie, so it needs the site token.
+    Route::post('/reviews/product/aggregation/meta', [ReviewController::class, 'aggregationMeta']);
     /**
      * Remove/Update table and user/site information
      */
@@ -310,6 +304,18 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthSaasMiddleware::class],
     Route::get('/ping', [PingController::class, 'ping']);
 });
 Route::group(['prefix' => '/api/v1', 'middleware' => AdminMiddleware::class], function () {
+    /**
+     * Onboarding: connect this site to a ReviewX account. Administrators only.
+     * These were public, which let anyone bind a store to their own account and
+     * receive its customers, orders and reviews through the next sync.
+     */
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::post('/login/key', [AuthController::class, 'license_key']);
+    Route::post('/forget/password', [AuthController::class, 'forgetPassword']);
+    Route::post('/reset/password', [AuthController::class, 'resetPassword']);
+    Route::post('/register', [AuthController::class, 'register']);
+    Route::post('/reachability/verify', [ReachabilityController::class, 'verify']);
+    Route::get('/migration/prompt', [AuthController::class, 'migrationPrompt']);
     Route::get('/reviewx/error/log/', [LogController::class, 'rvxRecentLog']);
     Route::get('/append/json/', [LogController::class, 'appendJsonSync']);
     Route::get('/data/manual/sync', [DataSyncController::class, 'dataManualSync']);

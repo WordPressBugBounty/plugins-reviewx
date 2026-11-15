@@ -24,7 +24,10 @@ class AuthMiddleware
     public function handle(WP_REST_Request $request) : bool
     {
         // Validate by WP User
-        if (WpUser::isLoggedIn() && WpUser::can()) {
+        // Checked at request time, not from the state cached at rest_api_init: by now
+        // WordPress has dropped a cookie session that came without a valid REST nonce,
+        // so a cross-site request can no longer act as the logged-in admin (CSRF).
+        if (\is_user_logged_in() && (\current_user_can('manage_options') || \current_user_can('edit_others_posts') || \current_user_can('manage_woocommerce'))) {
             return \true;
         }
         // Validate by Bearer Token

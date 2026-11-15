@@ -31,7 +31,8 @@ class CptController
     {
         $response = $this->cptService->cptGet();
         $status = $this->cptSettings($response);
-        $decoded = \is_string($response) ? \json_decode($response, \true) : [];
+        $raw = \is_string($response) ? $response : (\is_object($response) && \method_exists($response, '__toString') ? (string) $response : '');
+        $decoded = $raw !== '' ? \json_decode($raw, \true) : [];
         return [$status, \is_array($decoded) ? $decoded : []];
     }
     /**
@@ -368,7 +369,17 @@ class CptController
     public function cptSettings($response)
     {
         $status = \false;
-        $dataArray = \is_string($response) ? \json_decode($response, \true) : null;
+        // Callers pass the API response object, not a string. The old string-only check
+        // threw every response away, so CPT settings were never stored and the upgrade
+        // routine kept refetching them on every admin request.
+        if (\is_object($response) && \method_exists($response, 'getStatusCode')) {
+            $code = (int) $response->getStatusCode();
+            if ($code < 200 || $code >= 300) {
+                return \false;
+            }
+        }
+        $raw = \is_string($response) ? $response : (\is_object($response) && \method_exists($response, '__toString') ? (string) $response : '');
+        $dataArray = $raw !== '' ? \json_decode($raw, \true) : null;
         if (\is_array($dataArray) && isset($dataArray['data'])) {
             $data = $dataArray['data'];
             $rows = \is_array($data['reviews'] ?? null) ? $data['reviews'] : [];

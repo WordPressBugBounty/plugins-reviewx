@@ -125,6 +125,15 @@ class PluginServiceProvider extends ServiceProvider
             WpUser::setAbility(\is_user_logged_in() && (\current_user_can('manage_options') || \current_user_can('edit_others_posts') || \current_user_can('manage_woocommerce')) ? \true : \false);
         }, 5);
         \add_action('init', new ReviewXoldPluginDeactivateHandler(), 10);
+        // The cloud lost this store's key: ask an administrator to reconnect.
+        \add_action('admin_notices', function () {
+            if (!\get_option('rvx_site_key_missing') || !\current_user_can('manage_options')) {
+                return;
+            }
+            \printf('<div class="notice notice-error"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>', \esc_html__('ReviewX is disconnected from ReviewX Cloud.', 'reviewx'), \esc_html__('Reviews and settings cannot sync until you reconnect this site.', 'reviewx'), \esc_url(\admin_url('admin.php?page=reviewx')), \esc_html__('Reconnect ReviewX', 'reviewx'));
+        });
+        // Older versions left sync exports (customer and order data) at fixed public URLs.
+        \add_action('init', [\ReviewX\Utilities\PrivateStorage::class, 'purgeLegacyFiles'], 5);
         \add_action('init', new PageBuilderHandler(), 20);
         // add_action('upgrader_process_complete', new ResetProductMetaHandler(), 5, 2);
         \add_action('upgrader_process_complete', new UpgradeReviewxDeactiveProHandler(), 10, 2);
@@ -370,6 +379,8 @@ class PluginServiceProvider extends ServiceProvider
             'rvx_localization_data_for_admin' => \ReviewX\Utilities\Helper::prepareLangArray(),
             'rvx_full_domain_name' => \ReviewX\Utilities\Helper::domainSupport(),
             'rvx_full_domain_api' => \ReviewX\Utilities\Helper::getRestAPIurl(),
+            // Sent as X-WP-Nonce on every admin REST call (CSRF protection).
+            'rvx_rest_nonce' => \wp_create_nonce('wp_rest'),
             'rvx_pending_review_notice' => $pendingReviewNotice,
             'rvx_capabilities' => (new \ReviewX\Utilities\SiteCapabilities())->toArray(),
             'rvx_storefront_preview' => ['url' => \ReviewX\Handlers\StorefrontPreviewHandler::url()],

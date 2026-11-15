@@ -72,7 +72,15 @@ class ReviewListShortcode implements ShortcodeContract
             } else {
                 $title = \wp_strip_all_tags((string) $attrs['title']);
             }
-            $config = StorefrontConfig::build(['mode' => 'all', 'params' => $data['params'], 'show' => ['graph' => $data['graph'], 'filter' => $data['filter'], 'product' => $data['product'], 'list' => $data['list']], 'forceFilters' => \true]);
+            $config = StorefrontConfig::build([
+                'mode' => 'all',
+                'params' => $data['params'],
+                'show' => ['graph' => $data['graph'], 'filter' => $data['filter'], 'product' => $data['product'], 'list' => $data['list']],
+                'forceFilters' => \true,
+                // Without the post type the storefront loaded product criteria and the
+                // product layout for a custom post type feed.
+                'product' => ['id' => 0, 'postType' => $postType !== 'rvx_no_post_type' && !empty($attrs['post_type']) ? $postType : 'product', 'postTitle' => ''],
+            ]);
             return View::render('storefront/shortcode/reviewList', ['color_mode' => \ReviewX\Appearance\ColorMode::sanitizeTheme($attrs['theme'] ?? ''), 'title' => $title, 'data' => $data, 'config' => $config]);
         }
         return $this->notice(\__('Please, make sure you have provided necessary parameter\'(s) in the shortcode. Please, follow documentation.', 'reviewx'));

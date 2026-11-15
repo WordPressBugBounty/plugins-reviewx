@@ -56,32 +56,45 @@ class SvgSanitizer
      */
     public static function sanitize(string $svgContent) : ?string
     {
-        // Prevent XXE (XML External Entity) attacks.
-        // libxml_disable_entity_loader() is deprecated in PHP 8.0+ where entity loading is disabled by default.
+        // Only plain UTF-8 is accepted. UTF-16/32 input (NUL bytes) would hide a
+        // DOCTYPE from the byte check below.
+        if (\strpos($svgContent, "\x00") !== \false || \preg_match('//u', $svgContent) !== 1) {
+            return null;
+        }
+        // An SVG never needs a DTD. Refuse any document that declares one, so no
+        // entity (external, parameter or recursive) ever reaches the parser.
+        if (\preg_match('/<!\\s*(DOCTYPE|ENTITY|ATTLIST|ELEMENT|NOTATION)/i', $svgContent)) {
+            return null;
+        }
+        // Defence in depth for PHP < 8.0, where the external entity loader is on by default.
         if (\PHP_VERSION_ID < 80000) {
+            // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions.libxml_disable_entity_loaderDeprecated
             $previousValue = \libxml_disable_entity_loader(\true);
         }
-        \libxml_use_internal_errors(\true);
+        $previousErrors = \libxml_use_internal_errors(\true);
         $dom = new \DOMDocument();
         $dom->formatOutput = \false;
         $dom->preserveWhiteSpace = \true;
         $dom->strictErrorChecking = \false;
-        // Load the SVG as XML.
-        $loaded = $dom->loadXML($svgContent, \LIBXML_NOENT | \LIBXML_NONET | \LIBXML_COMPACT);
+        // Never pass LIBXML_NOENT (it substitutes entities, including external ones)
+        // or LIBXML_DTDLOAD / LIBXML_DTDATTR. LIBXML_NONET blocks network fetches.
+        $loaded = $dom->loadXML($svgContent, \LIBXML_NONET | \LIBXML_COMPACT);
         // Restore previous libxml settings.
         if (\PHP_VERSION_ID < 80000 && isset($previousValue)) {
+            // phpcs:ignore PHPCompatibility.FunctionUse.RemovedFunctions.libxml_disable_entity_loaderDeprecated
             \libxml_disable_entity_loader($previousValue);
         }
         \libxml_clear_errors();
-        if (!$loaded) {
+        \libxml_use_internal_errors($previousErrors);
+        if (!$loaded || !$dom->documentElement || \strtolower((string) $dom->documentElement->localName) !== 'svg') {
             return null;
         }
-        // Remove the DOCTYPE if present (prevent entity expansion attacks).
-        foreach ($dom->childNodes as $child) {
-            if ($child instanceof \DOMDocumentType) {
-                $dom->removeChild($child);
-                break;
-            }
+        // Belt and braces: a document type or entity reference must never survive.
+        if ($dom->doctype !== null) {
+            return null;
+        }
+        if (self::containsEntityReference($dom->documentElement)) {
+            return null;
         }
         // Remove processing instructions (e.g. <?xml-stylesheet ... )
         $xpathPI = new \DOMXPath($dom);
@@ -97,6 +110,21 @@ class SvgSanitizer
         self::sanitizeNode($dom->documentElement);
         $result = $dom->saveXML($dom->documentElement);
         return \is_string($result) ? $result : null;
+    }
+    /**
+     * True when the tree holds an unexpanded entity reference node.
+     */
+    private static function containsEntityReference(\DOMNode $node) : bool
+    {
+        foreach ($node->childNodes as $child) {
+            if ($child instanceof \DOMEntityReference) {
+                return \true;
+            }
+            if ($child->hasChildNodes() && self::containsEntityReference($child)) {
+                return \true;
+            }
+        }
+        return \false;
     }
     /**
      * Recursively sanitize a DOM node and its children.

@@ -7,7 +7,7 @@ Tested up to: 7.1
 Requires PHP: 7.4
 WC requires at least: 3.1
 WC tested up to: 11.2
-Stable tag: 3.0.1
+Stable tag: 3.0.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -69,7 +69,6 @@ Upgrade when you are ready for the full toolkit. Pro covers one store; Agency pl
 * **Automatic review reminders** with follow-up and photo request emails, smart timing and more emails each month.
 * **Reply to reviews** with your logo, **edit** and **moderate** reviews, **approval rules** and review limits per customer.
 * **Highlight** your best reviews and let shoppers vote on **helpful** reviews.
-* **Stars, thumbs or emoji** rating styles.
 * **Share reviews** on social media.
 * **Add reviews manually** and **import reviews** from CSV and other tools.
 * **Instant alerts** for new reviews and your logo in review emails.
@@ -164,6 +163,18 @@ Yes. ReviewX is translation ready and works with WPML and Loco Translate.
 15. Widget settings for every post type, with a live preview.
 
 == Changelog ==
+= 3.0.2 - 11-15-2026 =
+- Security: fixed an XML external entity (XXE) issue in SVG review attachments that could expose server files. Storefront visitors can no longer upload SVG files.
+- Security: sync exports (customers, orders, coupons) are no longer written to a public uploads URL; old export files are removed on update.
+- Security: support and onboarding endpoints now require an administrator, and the admin app uses WordPress REST nonces.
+- Fixed ReviewX contacting ReviewX Cloud on every admin request when custom post type settings were missing.
+- Fixed custom post type settings not being saved.
+- Fixed the review list shortcode loading product settings for a custom post type.
+- The storefront now retries briefly when ReviewX Cloud is busy instead of staying on loading placeholders.
+- Products missing in ReviewX Cloud are sent again automatically the next time their reviews are viewed.
+- Files uploaded with a review that could not be saved are now deleted.
+- A notice asks you to reconnect when ReviewX Cloud no longer recognises your site.
+
 = 3.0.1 - 11-08-2026 =
 - Complete ReviewX admin redesigned from scratch: new design system, fully responsive on every screen size.
 - Storefront reviews widget, review form, shortcodes, blocks and My Account form redesigned on the same design system: responsive, RTL-ready, keyboard accessible, lighter (assets load only on pages that show reviews).
@@ -466,6 +477,9 @@ Yes. ReviewX is translation ready and works with WPML and Loco Translate.
 Older versions: see the [full changelog](https://reviewx.io/changelog/).
 
 == Upgrade Notice ==
+
+= 3.0.2 =
+Security release. Update now: fixes a file disclosure issue in review attachments and removes publicly reachable sync exports.
 
 = 3.0.1 =
 ReviewX 3 is a major release with a rebuilt admin and storefront, light and dark mode and settings per post type. Back up your site before updating, especially if you customised ReviewX templates or styles.
