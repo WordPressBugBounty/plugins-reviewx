@@ -27,13 +27,18 @@ class CouponLinkHandler
     /** Read the code from the link, apply or remember it, then drop it from the address. */
     public function capture() : void
     {
+        // A coupon link from a review email: no form, so no nonce. The code is only ever
+        // applied if it names an existing coupon, and WooCommerce checks its own rules.
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         if (!isset($_GET[self::PARAM]) || \is_admin() || \wp_doing_ajax() || \defined('REST_REQUEST') && \REST_REQUEST) {
             return;
         }
         if (!$this->woocommerceReady()) {
             return;
         }
-        $code = $this->cleanCode(\wp_unslash($_GET[self::PARAM]));
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $raw = \is_string($_GET[self::PARAM]) ? \sanitize_text_field(\wp_unslash($_GET[self::PARAM])) : '';
+        $code = $this->cleanCode($raw);
         if ($code !== '' && $this->couponExists($code)) {
             // Make sure the visitor has a cart session cookie before anything is stored in it
             if (!WC()->session->has_session()) {
@@ -88,7 +93,7 @@ class CouponLinkHandler
     }
     private function woocommerceReady() : bool
     {
-        if (!\function_exists('ReviewX\\WC') || !\class_exists('WooCommerce')) {
+        if (!\function_exists('WC') || !\class_exists('WooCommerce')) {
             return \false;
         }
         if (!WC()->cart && \function_exists('wc_load_cart')) {

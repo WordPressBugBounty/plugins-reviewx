@@ -15,6 +15,7 @@ use ReviewX\WPDrill\Facade;
  * @method static string getDomain()
  * @method static string getUrl()
  * @method static bool getSync()
+ * @method static bool getSyncFlag()
  * @method static string getSecret()
  * @package ReviewX\Utilities\Auth
  */

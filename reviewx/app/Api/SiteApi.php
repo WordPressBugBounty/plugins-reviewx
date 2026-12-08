@@ -14,4 +14,24 @@ class SiteApi extends \ReviewX\Api\BaseApi
     {
         return $this->v2()->withJson($data)->post('site/capabilities');
     }
+    /**
+     * This site now runs on another domain (see SiteMove). Sent once per move, so the
+     * portal can show it on the store.
+     *
+     * @param array{domain: string, url: string} $data
+     */
+    public function moved(array $data) : Response
+    {
+        return $this->withJson($data)->post('site/moved');
+    }
+    /**
+     * The admin agreed to start over on the new domain: new cloud site and license key,
+     * old site marked duplicate and deleted.
+     *
+     * @param array{domain: string, url: string, site_locale?: string, confirm: bool} $data
+     */
+    public function relocate(array $data) : Response
+    {
+        return $this->withJson($data)->post('site/relocate');
+    }
 }

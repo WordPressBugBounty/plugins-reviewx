@@ -52,6 +52,8 @@ Route::group(['prefix' => '/api/v1'], function () {
  */
 Route::group(['prefix' => '/api/v1', 'middleware' => StorefrontNonceMiddleware::class], function () {
     Route::post('/storefront/reviews', [StoreFrontReviewController::class, 'saveWidgetReviewsForProduct']);
+    // A review email's link to the product page: pre-fills the form for that order item.
+    Route::get('/storefront/review-link', [\ReviewX\Rest\Controllers\ReviewLinkController::class, 'show']);
     Route::post('/storefront/request/review/email/attachments/items', [StoreFrontReviewController::class, 'requestReviewEmailAttachment']);
     Route::post('/storefront/reviews/(?P<uniq_id>[a-zA-Z0-9-]+)/preference', [StoreFrontReviewController::class, 'likeDislikePreference']);
     Route::post('/storefront/request/review/email/(?P<uid>[a-zA-Z0-9-]+)/store/items', [StoreFrontReviewController::class, 'reviewRequestStoreItem']);
@@ -319,4 +321,7 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AdminMiddleware::class], fu
     Route::get('/reviewx/error/log/', [LogController::class, 'rvxRecentLog']);
     Route::get('/append/json/', [LogController::class, 'appendJsonSync']);
     Route::get('/data/manual/sync', [DataSyncController::class, 'dataManualSync']);
+    // A site that moved to another domain: resync it there, or disconnect a staging copy.
+    Route::post('/site/moved/resync', [\ReviewX\Rest\Controllers\SiteMoveController::class, 'resync']);
+    Route::post('/site/moved/disconnect', [\ReviewX\Rest\Controllers\SiteMoveController::class, 'disconnect']);
 });

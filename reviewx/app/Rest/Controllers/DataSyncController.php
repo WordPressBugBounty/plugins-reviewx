@@ -175,13 +175,18 @@ class DataSyncController
     {
         try {
             $response = $this->dataSyncService->dataManualSync($request->get_params());
+            if (!\is_object($response) || !\method_exists($response, 'autoParse')) {
+                // Every step but the last (`action=api`) only writes the export file and
+                // has no cloud answer to pass on.
+                return Helper::rvxApi(['done' => \false])->success(\__('Sync data prepared', 'reviewx'));
+            }
             if ($this->isSuccessfulApiResponse($response)) {
                 (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
                 $this->cacheServices->refreshPendingReviewNoticeSummary();
             }
             return Helper::saasResponse($response);
         } catch (Throwable $e) {
-            return Helper::rvxApi(['error' => $e->getMessage()])->fails('General settings saved failed', $e->getCode());
+            return Helper::rvxApi(['error' => $e->getMessage()])->fails(\__('Manual sync failed', 'reviewx'), $e->getCode() ?: 500);
         }
     }
     public function syncedData(WP_REST_Request $request)

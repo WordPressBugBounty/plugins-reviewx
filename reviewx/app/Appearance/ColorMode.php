@@ -130,7 +130,7 @@ final class ColorMode
         $service = new SettingService();
         $widget = $service->getWidgetSettings($postType);
         if (empty($widget['brand_color_code'])) {
-            throw new RuntimeException(\__('Open ReviewX → Reviews → Widget settings once, then try again.', 'reviewx'));
+            throw new RuntimeException(\esc_html__('Open ReviewX → Reviews → Widget settings once, then try again.', 'reviewx'));
         }
         if (\array_key_exists('mode', $fields)) {
             $widget[self::KEY_MODE] = self::sanitize($fields['mode']);
@@ -144,7 +144,7 @@ final class ColorMode
         $api = new \ReviewX\Api\SettingApi();
         $response = $postType === 'product' ? $service->saveWidgetSettings($widget) : $api->saveWidgetSettingsForPostType($widget + ['post_type' => $postType, 'inherit' => \false]);
         if (!\is_object($response) || $response->getStatusCode() !== 200) {
-            throw new RuntimeException(\__('ReviewX Cloud did not save the colour mode. Please try again.', 'reviewx'));
+            throw new RuntimeException(\esc_html__('ReviewX Cloud did not save the colour mode. Please try again.', 'reviewx'));
         }
         $saved = $response->getApiData()['widget_settings'] ?? $widget;
         $service->updateWidgetSettingsForPostType($postType, \is_array($saved) ? $saved : $widget, \false);

@@ -167,7 +167,7 @@ class DiscountController
             if (empty($code)) {
                 return Helper::rvxApi()->fails('Coupon code is required');
             }
-            if (!\function_exists('ReviewX\\WC') || !WC()->cart) {
+            if (!\function_exists('WC') || !WC()->cart) {
                 return Helper::rvxApi()->fails('WooCommerce cart not available');
             }
             $applied = WC()->cart->apply_coupon($code);

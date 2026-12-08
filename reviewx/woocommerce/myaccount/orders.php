@@ -161,15 +161,13 @@ if ($has_orders) {
                                 <?php 
                 $has_reviewed = Helper::hasReviewForOrderItem((int) $order->get_id(), (int) $product_id, (int) $item_id, (int) \get_current_user_id());
                 $saas_product_settings = (new SettingService())->getReviewSettings('product');
-                $saas_order_status = $saas_product_settings['reviews']['review_eligibility'] ?? [];
                 $allow_multiple_reviews = !empty($saas_product_settings['reviews']['allow_multiple_reviews']);
-                $order_current_status = \str_replace(' ', '_', \strtolower((string) \wc_get_order_status_name($order->get_status())));
-                if ($order_current_status === 'completed') {
-                    $order_current_status = 'completed_payment';
-                } elseif ($order_current_status === 'pending') {
-                    $order_current_status = 'pending_payment';
-                }
-                if (\is_array($saas_order_status) && \array_key_exists($order_current_status, $saas_order_status) && $saas_order_status[$order_current_status] === \true) {
+                // Same rule as the review endpoint (StorefrontSubmissionGuard): the order's
+                // status slug, mapped like custom statuses are (OrderStatus). The translated
+                // status name used before never matched on a non-English store.
+                $rvx_eligible_statuses = (new \ReviewX\Services\StorefrontSubmissionGuard())->eligibleOrderStatuses($saas_product_settings['reviews'] ?? []);
+                $rvx_order_meaning = \ReviewX\Utilities\OrderStatus::normalize($order) ?? \ReviewX\Utilities\OrderStatus::slug((string) $order->get_status());
+                if (\in_array($rvx_order_meaning, $rvx_eligible_statuses, \true)) {
                     if ($has_reviewed) {
                         ?>
                                         <span class="rvx-storefront rvx-inline-flex rvx-items-center rvx-gap-[4px] rvx-rounded-pill rvx-bg-success-soft rvx-text-success rvx-border rvx-border-success-line rvx-px-space8 rvx-py-[2px] rvx-text-xs rvx-font-semibold rvx-mb-[6px]"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm-2 15-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9Z"/></svg><?php 

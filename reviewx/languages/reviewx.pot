@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ReviewX – Multi-Criteria Product Reviews, Review Reminders & Google Reviews 3.0.2\n"
+"Project-Id-Version: ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings 3.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/reviewx/\n"
 "Last-Translator: ReviewX <support@reviewx.io>\n"
 "Language-Team: ReviewX <support@reviewx.io>\n"
@@ -10,14 +10,14 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-15T13:39:44+00:00\n"
+"POT-Creation-Date: 2026-12-07T12:01:36+00:00\n"
 "PO-Revision-Date: 2026-09-30 00:00+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: reviewx\n"
 
 #. Plugin Name of the plugin
 #: reviewx.php
-msgid "ReviewX – Multi-Criteria Product Reviews, Review Reminders & Google Reviews"
+msgid "ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings"
 msgstr ""
 
 #. Plugin URI of the plugin
@@ -28,7 +28,7 @@ msgstr ""
 
 #. Description of the plugin
 #: reviewx.php
-msgid "Advanced Multi-Criteria Rating & Reviews for WooCommerce. Turn customer reviews into sales by leveraging reviews with multiple criteria, reminder emails, Google reviews, review schemas, and incentives like discounts."
+msgid "WooCommerce product reviews with photo reviews, review reminder emails, discounts for reviews, multi-criteria ratings and Google rich snippets. Works on any post type."
 msgstr ""
 
 #. Author of the plugin
@@ -36,7 +36,11 @@ msgstr ""
 msgid "ReviewX"
 msgstr ""
 
-#: app/Api/BaseApi.php:141
+#: app/Api/BaseApi.php:143
+msgid "ReviewX is paused because this site moved to a new domain. Resync it from the ReviewX dashboard."
+msgstr ""
+
+#: app/Api/BaseApi.php:164 app/Utilities/SiteMove.php:265
 msgid "ReviewX Cloud could not be reached. Please try again in a moment."
 msgstr ""
 
@@ -1843,7 +1847,7 @@ msgstr ""
 #. translators: %d: number of files a shopper may attach.
 #. translators: %d: maximum number of files
 #: app/Form/StorefrontConfig.php:93
-#: app/Services/StorefrontSubmissionGuard.php:335
+#: app/Services/StorefrontSubmissionGuard.php:382
 #, php-format
 msgid "You can attach up to %d files."
 msgstr ""
@@ -1922,7 +1926,7 @@ msgid "API status: "
 msgstr ""
 
 #. translators: %s: coupon code
-#: app/Handlers/Coupon/CouponLinkHandler.php:54
+#: app/Handlers/Coupon/CouponLinkHandler.php:59
 #, php-format
 msgid "Your coupon %s is saved. It is applied when you add something to your cart."
 msgstr ""
@@ -2056,48 +2060,48 @@ msgstr ""
 msgid "This is not a ReviewX shortcode."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:295
+#: app/Handlers/ShortcodePreviewHandler.php:296
 msgid "2 weeks ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:295
+#: app/Handlers/ShortcodePreviewHandler.php:296
 msgid "Friendly staff and quick delivery. The order arrived well packed and exactly as described."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:296
 #: app/Handlers/ShortcodePreviewHandler.php:297
+#: app/Handlers/ShortcodePreviewHandler.php:298
 msgid "a month ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:296
+#: app/Handlers/ShortcodePreviewHandler.php:297
 msgid "Great selection and fair prices. Support answered my sizing question within the hour."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:297
+#: app/Handlers/ShortcodePreviewHandler.php:298
 msgid "Good quality products. Shipping took a little longer than expected, but everything was fine."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:298
+#: app/Handlers/ShortcodePreviewHandler.php:299
 msgid "2 months ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:298
+#: app/Handlers/ShortcodePreviewHandler.php:299
 msgid "Second order here and just as happy as the first time. Will recommend to friends."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:299
+#: app/Handlers/ShortcodePreviewHandler.php:300
 msgid "3 months ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:299
+#: app/Handlers/ShortcodePreviewHandler.php:300
 msgid "Easy checkout and helpful follow-up emails. Would shop again."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:300
+#: app/Handlers/ShortcodePreviewHandler.php:301
 msgid "4 months ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:300
+#: app/Handlers/ShortcodePreviewHandler.php:301
 msgid "Excellent service from start to finish. The team clearly cares about their customers and it shows in every detail of the experience."
 msgstr ""
 
@@ -2106,60 +2110,60 @@ msgid "You are not allowed to preview the review widget."
 msgstr ""
 
 #: app/Handlers/StorefrontPreviewHandler.php:52
-#: app/Handlers/StorefrontPreviewHandler.php:126
-#: app/Handlers/StorefrontPreviewHandler.php:164
+#: app/Handlers/StorefrontPreviewHandler.php:127
+#: app/Handlers/StorefrontPreviewHandler.php:165
 msgid "Sample product"
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:110
+#: app/Handlers/StorefrontPreviewHandler.php:111
 msgid "Exactly as pictured"
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:110
+#: app/Handlers/StorefrontPreviewHandler.php:111
 msgid "Fits true to size and the fabric feels premium. Washed it twice already and it still looks new."
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:111
+#: app/Handlers/StorefrontPreviewHandler.php:112
 msgid "Great value"
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:111
+#: app/Handlers/StorefrontPreviewHandler.php:112
 msgid "Good quality for the price. Delivery took a couple of days longer than expected, but the product itself is solid."
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:111
+#: app/Handlers/StorefrontPreviewHandler.php:112
 msgid "Thanks for the feedback - we are working with our courier to speed things up."
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:112
+#: app/Handlers/StorefrontPreviewHandler.php:113
 msgid "Would buy again"
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:112
+#: app/Handlers/StorefrontPreviewHandler.php:113
 msgid "Second time ordering. Consistent quality and the colours match the photos."
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:113
+#: app/Handlers/StorefrontPreviewHandler.php:114
 msgid "Decent, not perfect"
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:113
+#: app/Handlers/StorefrontPreviewHandler.php:114
 msgid "Comfortable, but the stitching on one seam came loose after a month."
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:114
+#: app/Handlers/StorefrontPreviewHandler.php:115
 msgid "Perfect gift"
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:114
+#: app/Handlers/StorefrontPreviewHandler.php:115
 msgid "Bought this for my partner and they loved it. Packaging was lovely too."
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:115
+#: app/Handlers/StorefrontPreviewHandler.php:116
 msgid "Nice everyday piece"
 msgstr ""
 
-#: app/Handlers/StorefrontPreviewHandler.php:115
+#: app/Handlers/StorefrontPreviewHandler.php:116
 msgid "Lightweight and easy to style. Runs slightly large, so consider sizing down."
 msgstr ""
 
@@ -2170,10 +2174,6 @@ msgstr ""
 
 #: app/Handlers/WcTemplates/WcOrderTableRvxReviewHandler.php:24
 msgid "View Details"
-msgstr ""
-
-#: app/Handlers/WcTemplates/WcSendEmailPermissionHandler.php:11
-msgid "I want to subscribe email"
 msgstr ""
 
 #: app/Handlers/WcTemplates/WoocommerceCustomColumnsHandler.php:10
@@ -2192,12 +2192,20 @@ msgstr ""
 msgid "Reconnect ReviewX"
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:504
+#: app/Providers/PluginServiceProvider.php:506
 msgid "You are not allowed to access pending review summary."
 msgstr ""
 
 #: app/Rest/Controllers/DataSyncController.php:112
 msgid "A sync is already running. It will finish on its own; try again in a few minutes."
+msgstr ""
+
+#: app/Rest/Controllers/DataSyncController.php:226
+msgid "Sync data prepared"
+msgstr ""
+
+#: app/Rest/Controllers/DataSyncController.php:234
+msgid "Manual sync failed"
 msgstr ""
 
 #: app/Rest/Controllers/LogController.php:73
@@ -2266,6 +2274,26 @@ msgstr ""
 
 #: app/Rest/Controllers/ReviewController.php:780
 msgid "Orphan review scan completed successfully."
+msgstr ""
+
+#: app/Rest/Controllers/SiteMoveController.php:26
+msgid "Only administrators can resync ReviewX."
+msgstr ""
+
+#: app/Rest/Controllers/SiteMoveController.php:32
+msgid "Please confirm that you read the warning and type this site's domain."
+msgstr ""
+
+#: app/Rest/Controllers/SiteMoveController.php:47
+msgid "Only administrators can disconnect ReviewX."
+msgstr ""
+
+#: app/Rest/Controllers/SiteMoveController.php:50
+msgid "This site is on its connected domain."
+msgstr ""
+
+#: app/Rest/Controllers/SiteMoveController.php:55
+msgid "This copy is disconnected. Connect it to a ReviewX account to use ReviewX here."
 msgstr ""
 
 #: app/Rest/Controllers/StoreFrontReviewController.php:513
@@ -2485,59 +2513,59 @@ msgstr ""
 msgid "Settings saved successfully"
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:108
+#: app/Services/StorefrontSubmissionGuard.php:135
 msgid "Your review could not be submitted."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:113
+#: app/Services/StorefrontSubmissionGuard.php:140
 msgid "This product could not be found."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:120
+#: app/Services/StorefrontSubmissionGuard.php:147
 msgid "Reviews are not accepted for this item."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:129
-#: app/Services/StorefrontSubmissionGuard.php:147
+#: app/Services/StorefrontSubmissionGuard.php:156
+#: app/Services/StorefrontSubmissionGuard.php:174
 msgid "Please log in to submit a review."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:134
+#: app/Services/StorefrontSubmissionGuard.php:161
 msgid "Please enter a valid email address."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:137
+#: app/Services/StorefrontSubmissionGuard.php:164
 msgid "Please enter your name."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:142
+#: app/Services/StorefrontSubmissionGuard.php:169
 msgid "Please write your review."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:150
+#: app/Services/StorefrontSubmissionGuard.php:177
 msgid "Only customers who have purchased this product can leave a review."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:155
+#: app/Services/StorefrontSubmissionGuard.php:182
 msgid "You have already reviewed this product."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:161
+#: app/Services/StorefrontSubmissionGuard.php:188
 msgid "Please accept the terms before submitting your review."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:330
+#: app/Services/StorefrontSubmissionGuard.php:377
 msgid "Attachments are not accepted for this product."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:346
-#: app/Services/StorefrontSubmissionGuard.php:361
+#: app/Services/StorefrontSubmissionGuard.php:393
+#: app/Services/StorefrontSubmissionGuard.php:408
 msgid "One of the attached files is not an accepted type."
 msgstr ""
 
 #: app/Shortcodes/GoogleReviewLIst.php:43
 #: app/Shortcodes/Products/ReviewGraphShortcode.php:33
-#: app/Shortcodes/Products/ReviewListFormShortcode.php:98
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:128
 #: app/Shortcodes/Products/ReviewListShortcode.php:52
 #: app/Shortcodes/Products/ReviewShowWIthIdsShortcode.php:32
 #: app/Shortcodes/Products/ReviewStarCountShortcode.php:31
@@ -2558,22 +2586,22 @@ msgstr ""
 msgid "Please use only one of \"product_id\" or \"post_id\" in the shortcode."
 msgstr ""
 
-#: app/Shortcodes/Products/ReviewListFormShortcode.php:52
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:62
 #: app/Shortcodes/Products/ReviewListShortcode.php:86
 #: app/Shortcodes/Products/ReviewStarCountShortcode.php:75
 msgid "This post type isn't enabled in ReviewX."
 msgstr ""
 
-#: app/Shortcodes/Products/ReviewListFormShortcode.php:56
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:66
 msgid "Unable to determine the `post type` and `id`. Please provide one parameter `post_id` or `product_id`."
 msgstr ""
 
-#: app/Shortcodes/Products/ReviewListFormShortcode.php:101
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:131
 #: app/Shortcodes/Products/WooReviewsFormShortcode.php:37
 msgid "Please provide one parameter (graph, list, form) value as `on` in the shortcode."
 msgstr ""
 
-#: app/Shortcodes/Products/ReviewListFormShortcode.php:104
+#: app/Shortcodes/Products/ReviewListFormShortcode.php:134
 msgid "Please provide either `post_id` or `product_id`. Both are not supported."
 msgstr ""
 
@@ -2601,11 +2629,11 @@ msgstr ""
 msgid "Please provide one parameter `post_id` or `product_id`. Both in the same shortcode isn't supported."
 msgstr ""
 
-#: app/Shortcodes/ShortcodeNotice.php:36
+#: app/Shortcodes/ShortcodeNotice.php:40
 msgid "ReviewX shortcode"
 msgstr ""
 
-#: app/Shortcodes/ShortcodeNotice.php:38
+#: app/Shortcodes/ShortcodeNotice.php:42 app/Utilities/SiteMove.php:439
 msgid "Only visible to editors and administrators."
 msgstr ""
 
@@ -2629,24 +2657,80 @@ msgid_plural "%1$d records could not be synced for \"%2$s\". See Tools → Data 
 msgstr[0] ""
 msgstr[1] ""
 
-#: app/Utilities/BillingNotices.php:119
+#: app/Utilities/BillingNotices.php:127
 msgid "Open"
 msgstr ""
 
-#: app/Utilities/BillingNotices.php:218
+#: app/Utilities/BillingNotices.php:226
 msgid "Learn more"
 msgstr ""
 
 #. translators: %s: time left, such as "3d 04h 12m"
-#: app/Utilities/BillingNotices.php:238
+#: app/Utilities/BillingNotices.php:246
 #, php-format
 msgid "Ends in %s"
 msgstr ""
 
 #. translators: %s: Template name
-#: app/Utilities/Helper.php:313
+#: app/Utilities/Helper.php:317
 #, php-format
 msgid "Template file not found: %s"
+msgstr ""
+
+#: app/Utilities/SiteMove.php:252
+msgid "This site is on its connected domain. There is nothing to resync."
+msgstr ""
+
+#: app/Utilities/SiteMove.php:276
+msgid "The resync could not be started."
+msgstr ""
+
+#: app/Utilities/SiteMove.php:282
+msgid "ReviewX Cloud sent an incomplete answer. Please try again."
+msgstr ""
+
+#: app/Utilities/SiteMove.php:287
+msgid "This site is now connected on its new domain. The sync has started."
+msgstr ""
+
+#: app/Utilities/SiteMove.php:370
+msgid "ReviewX is paused: this site moved to a new domain."
+msgstr ""
+
+#. translators: 1: domain ReviewX is connected to, 2: this site's domain
+#: app/Utilities/SiteMove.php:373
+#, php-format
+msgid "ReviewX is connected to %1$s, but this site now runs on %2$s. Your storefront shows the standard WooCommerce reviews until you resync."
+msgstr ""
+
+#: app/Utilities/SiteMove.php:378
+msgid "Review and resync"
+msgstr ""
+
+#. translators: %s: domain ReviewX is connected to
+#: app/Utilities/SiteMove.php:403
+#, php-format
+msgid "(was %s)"
+msgstr ""
+
+#: app/Utilities/SiteMove.php:414
+msgid "ReviewX needs a resync on these sites."
+msgstr ""
+
+#: app/Utilities/SiteMove.php:415
+msgid "They moved to a new domain. An administrator of each site can resync it from its ReviewX dashboard."
+msgstr ""
+
+#: app/Utilities/SiteMove.php:422
+msgid "ReviewX is paused because this site moved to a new domain. Shoppers see the standard WooCommerce reviews. An administrator can resync ReviewX from its dashboard to turn it back on."
+msgstr ""
+
+#: app/Utilities/SiteMove.php:436
+msgid "ReviewX needs a resync"
+msgstr ""
+
+#: app/Utilities/SiteMove.php:438
+msgid "Open ReviewX"
 msgstr ""
 
 #: app/Widgets/Blocks/ReviewXBlocks.php:67
@@ -2947,23 +3031,23 @@ msgstr ""
 msgid "Details"
 msgstr ""
 
-#: woocommerce/myaccount/orders.php:119
+#: woocommerce/myaccount/orders.php:117
 msgid "Reviewed"
 msgstr ""
 
-#: woocommerce/myaccount/orders.php:130
+#: woocommerce/myaccount/orders.php:128
 msgid "Add Review"
 msgstr ""
 
-#: woocommerce/myaccount/orders.php:155
+#: woocommerce/myaccount/orders.php:153
 msgid "Previous"
 msgstr ""
 
-#: woocommerce/myaccount/orders.php:160
+#: woocommerce/myaccount/orders.php:158
 msgid "Next"
 msgstr ""
 
-#: woocommerce/myaccount/orders.php:167
+#: woocommerce/myaccount/orders.php:165
 msgid "No order has been made yet."
 msgstr ""
 

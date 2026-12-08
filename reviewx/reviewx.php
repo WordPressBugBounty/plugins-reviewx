@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name: ReviewX – Multi-Criteria Product Reviews, Review Reminders & Google Reviews
+ * Plugin Name: ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings
  * Plugin URI:  https://reviewx.io
- * Description: Advanced Multi-Criteria Rating & Reviews for WooCommerce. Turn customer reviews into sales by leveraging reviews with multiple criteria, reminder emails, Google reviews, review schemas, and incentives like discounts.
- * Version:     3.0.2
+ * Description: WooCommerce product reviews with photo reviews, review reminder emails, discounts for reviews, multi-criteria ratings and Google rich snippets. Works on any post type.
+ * Version:     3.1.0
  * Author:      ReviewX
  * Author URI:  https://reviewx.io
  * Text Domain: reviewx
@@ -25,35 +25,49 @@ if (defined('REVIEWX_BOOTSTRAPPED')) {
 
 define('REVIEWX_BOOTSTRAPPED', true);
 
-// phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-@ini_set('display_errors', 0);
-
-defined('REVIEWX_VERSION') || define('REVIEWX_VERSION', '3.0.2');
+defined('REVIEWX_VERSION') || define('REVIEWX_VERSION', '3.1.0');
 defined('REVIEWX_DIR_PATH') || define('REVIEWX_DIR_PATH', plugin_dir_path(__FILE__));
 defined('REVIEWX_DIR_NAME') || define('REVIEWX_DIR_NAME', basename(REVIEWX_DIR_PATH));
 defined('REVIEWX_PREFIX') || define('REVIEWX_PREFIX', 'rvx_');
 defined('REVIEWX_FILE') || define('REVIEWX_FILE', __FILE__);
 defined('REVIEWX_URL') || define('REVIEWX_URL', plugins_url('/', __FILE__));
 defined('REVIEWX_CUSTOMIZER_URL') || define('REVIEWX_CUSTOMIZER_URL', REVIEWX_URL . 'app/Customize/');
-// Silence PHP deprecation warnings from third-party vendor packages & CLI tools across PHP 8.0 to 8.5+
-// phpcs:ignore WordPress.PHP.DevelopmentFunctions.prevent_path_disclosure_error_reporting
-error_reporting(error_reporting() & ~E_DEPRECATED & ~E_USER_DEPRECATED);
 
-// Only deprecations raised inside third-party packages are swallowed; everything else
-// is handed straight back to WordPress.
-// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler
-set_error_handler(function ($errno, $errstr, $errfile, $errline) {
-    if ($errno === E_DEPRECATED || $errno === E_USER_DEPRECATED) {
-        $file = str_replace('\\', '/', $errfile);
-        if (
-            strpos($file, '/vendor/') !== false ||
-            strpos($file, 'wp-cli.phar') !== false ||
-            strpos($file, 'Colors.php') !== false ||
-            strpos($file, 'php-cli-tools') !== false
-        ) {
-            return true; // Suppress deprecation notices from third-party vendor libraries & CLI tools
-        }
+// ReviewX reads and writes orders only through the WooCommerce CRUD API (wc_get_order,
+// wc_get_orders, order meta), so it works with High-Performance Order Storage. Declared before
+// the CLI bail-out below so `wp wc hpos` also sees it.
+add_action('before_woocommerce_init', static function () {
+    if (class_exists(\Automattic\WooCommerce\Utilities\FeaturesUtil::class)) {
+        \Automattic\WooCommerce\Utilities\FeaturesUtil::declare_compatibility('custom_order_tables', __FILE__, true);
     }
+});
+// The header name above is the WordPress.org name and has to match readme.txt. On the Plugins
+// screen it would wrap over several lines in the narrow name column, so that list shows a
+// short name instead.
+add_filter('all_plugins', static function ($plugins) {
+    $file = plugin_basename(__FILE__);
+    if (is_array($plugins) && isset($plugins[$file]['Name'])) {
+        $plugins[$file]['Name'] = 'ReviewX - Product Reviews';
+    }
+
+    return $plugins;
+});
+// Deprecation notices raised inside ReviewX's own bundled libraries (vendor/) are not
+// actionable for site owners, so they are dropped. Every other error, from ReviewX or
+// anything else, goes on to the handler that was there before (Query Monitor, a host's
+// logger) or to PHP's own handling, so the site's error settings stay untouched.
+$reviewxVendorDir = str_replace('\\', '/', __DIR__) . '/vendor/';
+$reviewxPreviousErrorHandler = null;
+// phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_set_error_handler -- chains to the previous handler; only filters this plugin's own vendor deprecations
+$reviewxPreviousErrorHandler = set_error_handler(static function ($errno, $errstr, $errfile = '', $errline = 0) use (&$reviewxPreviousErrorHandler, $reviewxVendorDir) {
+    if (($errno === E_DEPRECATED || $errno === E_USER_DEPRECATED)
+        && strpos(str_replace('\\', '/', (string) $errfile), $reviewxVendorDir) === 0) {
+        return true;
+    }
+    if (is_callable($reviewxPreviousErrorHandler)) {
+        return (bool) call_user_func($reviewxPreviousErrorHandler, $errno, $errstr, $errfile, $errline);
+    }
+
     return false;
 });
 

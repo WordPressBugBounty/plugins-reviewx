@@ -125,8 +125,7 @@ class ShortcodePreviewHandler
         // Twig escapes the values it renders, and $html is our own shortcode output.
         // The ignore has to sit on its own line: php-scoper reformats the build and
         // moves a trailing comment onto the next line, where it suppresses nothing.
-        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        echo View::render('storefront/shortcode-preview', [
+        $page = View::render('storefront/shortcode-preview', [
             'html' => $html,
             'assets' => ['css' => [$plugin . 'resources/assets/font.css?ver=' . $ver('resources/assets/font.css'), $plugin . 'resources/assets/widget.css?ver=' . $ver('resources/assets/widget.css')], 'js' => [$plugin . 'resources/js/helper.js?ver=' . $ver('resources/js/helper.js'), $plugin . 'resources/js/reviewx-storefront.js?ver=' . $ver('resources/js/reviewx-storefront.js'), $plugin . 'resources/js/alpine.js?ver=' . $ver('resources/js/alpine.js')]],
             'customizer_css' => \ReviewX\Appearance\Output::compile(),
@@ -136,6 +135,8 @@ class ShortcodePreviewHandler
             'dir' => \is_rtl() ? 'rtl' : 'ltr',
             'lang' => \get_bloginfo('language'),
         ]);
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- full HTML page rendered by Twig with autoescape
+        echo $page;
         exit;
     }
     /**

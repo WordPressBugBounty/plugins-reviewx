@@ -54,6 +54,11 @@ class BaseApi extends AbstractApi
      */
     private function guard(string $method, string $uri, callable $send)
     {
+        // A site copied to another domain still holds the old site's credentials. Nothing
+        // may reach the old cloud site from here except the move report and the resync.
+        if (\ReviewX\Utilities\SiteMove::isMoved() && !\ReviewX\Utilities\SiteMove::allowsUri($uri)) {
+            return $this->siteMovedResponse();
+        }
         try {
             $response = $send();
             self::noteSiteKeyState($response);
@@ -104,6 +109,12 @@ class BaseApi extends AbstractApi
         }
         // No stack trace: this is an outage signal, not a bug.
         \ReviewX\Utilities\Helper::rvxLog(\sprintf('ReviewX Cloud unreachable (%s %s): %s - further failures in the next minute are not logged.', $method, $path, $e->getMessage()));
+    }
+    private function siteMovedResponse()
+    {
+        $body = (string) \wp_json_encode(['status' => 'ERROR', 'code' => 409, 'message' => \__('ReviewX is paused because this site moved to a new domain. Resync it from the ReviewX dashboard.', 'reviewx'), 'data' => ['reason' => 'site_moved']]);
+        $responseClass = $this->response;
+        return new $responseClass($this->request, new \ReviewX\GuzzleHttp\Psr7\Response(409, ['Content-Type' => 'application/json', 'X-Reviewx-Site-Moved' => '1'], $body));
     }
     private function unreachableResponse(string $method, string $uri, \Throwable $e)
     {

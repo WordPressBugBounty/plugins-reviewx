@@ -57,6 +57,19 @@ final class Events
         if ($entity === 'Review') {
             unset($payload['wp_unique_id']);
         }
+        if ($entity === 'Order' && $op === 'refund') {
+            // Read now, not when the hook fired: WooCommerce marks a full refund `refunded` later
+            // in the same request. Without the order there is nothing true to send.
+            $order = \function_exists('wc_get_order') ? \wc_get_order((int) $id) : null;
+            if (!$order instanceof \WC_Order) {
+                return null;
+            }
+            $ctx['refunded_total'] = (float) $order->get_total_refunded();
+            $status = \ReviewX\Utilities\OrderStatus::normalize($order);
+            if ($status !== null) {
+                $ctx['status'] = \ReviewX\Utilities\Helper::orderStatus($status);
+            }
+        }
         foreach (['status', 'refunded_total', 'post_type'] as $key) {
             if (\array_key_exists($key, $ctx)) {
                 $payload[$key] = $ctx[$key];
@@ -151,7 +164,7 @@ final class Events
             return null;
         }
         $order = \wc_get_order($id);
-        if (!$order instanceof \WC_Order || !\in_array($order->get_status(), OrderPayload::STATUSES, \true)) {
+        if (!$order instanceof \WC_Order || !\ReviewX\Utilities\OrderStatus::syncable($order)) {
             return null;
         }
         return OrderPayload::fromOrder($order);
@@ -163,11 +176,13 @@ final class Events
         }
         $orderId = (int) ($ctx['order_id'] ?? 0);
         $order = $orderId ? \wc_get_order($orderId) : null;
-        if (!$order instanceof \WC_Order) {
+        // Items of a checkout draft are sent with the order once it is placed (WooCommerce saves
+        // every item again then); sent now, the cloud would only retry them without an order.
+        if (!$order instanceof \WC_Order || !\ReviewX\Utilities\OrderStatus::syncable($order)) {
             return null;
         }
         $item = $order->get_item($id);
-        return $item instanceof \ReviewX\WC_Order_Item_Product ? LineItemPayload::fromItem($item, $order) : null;
+        return $item instanceof \WC_Order_Item_Product ? LineItemPayload::fromItem($item, $order) : null;
     }
     private static function discount(int $id) : ?array
     {

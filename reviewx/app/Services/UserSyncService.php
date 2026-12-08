@@ -103,8 +103,8 @@ class UserSyncService extends \ReviewX\Services\Service
     /** WooCommerce stores orders in wc_orders (HPOS) — the postmeta path is authoritative otherwise. */
     public static function hposEnabled() : bool
     {
-        if (\class_exists('ReviewX\\Automattic\\WooCommerce\\Utilities\\OrderUtil') && \method_exists('ReviewX\\Automattic\\WooCommerce\\Utilities\\OrderUtil', 'custom_orders_table_usage_is_enabled')) {
-            return (bool) \ReviewX\Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
+        if (\class_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil') && \method_exists('\\Automattic\\WooCommerce\\Utilities\\OrderUtil', 'custom_orders_table_usage_is_enabled')) {
+            return (bool) \Automattic\WooCommerce\Utilities\OrderUtil::custom_orders_table_usage_is_enabled();
         }
         return Helper::tableExists('wc_orders');
     }

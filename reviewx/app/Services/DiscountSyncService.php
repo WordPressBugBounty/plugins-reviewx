@@ -23,6 +23,9 @@ class DiscountSyncService extends \ReviewX\Services\Service
     protected $discountTypeRelation;
     protected $individualUseRelation;
     protected $usageCountRelation = [];
+    /** @var array<int, int> coupon id => review-reward type (DiscountService::REWARD_TYPE_META) */
+    protected $rewardTypeRelation = [];
+    protected $rewardCodeTypeRelation = [];
     /** One coupon in the sync payload shape (live sync). */
     public function singleDiscount(int $id) : ?array
     {
@@ -41,7 +44,7 @@ class DiscountSyncService extends \ReviewX\Services\Service
     {
         try {
             $this->resetDiscountMetaState();
-            $query = DB::table('postmeta')->whereIn('meta_key', ['_used_by', 'maximum_amount', 'minimum_amount', 'free_shipping', 'date_expires', 'usage_limit_per_user', 'usage_limit', 'coupon_amount', 'discount_type', 'individual_use', 'usage_count']);
+            $query = DB::table('postmeta')->whereIn('meta_key', ['_used_by', 'maximum_amount', 'minimum_amount', 'free_shipping', 'date_expires', 'usage_limit_per_user', 'usage_limit', 'coupon_amount', 'discount_type', 'individual_use', 'usage_count', \ReviewX\Services\DiscountService::REWARD_TYPE_META, \ReviewX\Services\DiscountService::REWARD_CODE_TYPE_META]);
             if (!empty($discountIds)) {
                 $query->whereIn('post_id', $discountIds);
             }
@@ -50,6 +53,12 @@ class DiscountSyncService extends \ReviewX\Services\Service
             $query->orderBy('meta_id')->chunk(100, function ($allPostMeta) {
                 foreach ($allPostMeta as $postMetas) {
                     switch ($postMetas->meta_key) {
+                        case \ReviewX\Services\DiscountService::REWARD_TYPE_META:
+                            $this->rewardTypeRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
+                            break;
+                        case \ReviewX\Services\DiscountService::REWARD_CODE_TYPE_META:
+                            $this->rewardCodeTypeRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
+                            break;
                         case '_used_by':
                             $this->usedbyRelation[$postMetas->post_id] = $postMetas->meta_value;
                             break;
@@ -103,6 +112,8 @@ class DiscountSyncService extends \ReviewX\Services\Service
         $this->discountTypeRelation = [];
         $this->individualUseRelation = [];
         $this->usageCountRelation = [];
+        $this->rewardTypeRelation = [];
+        $this->rewardCodeTypeRelation = [];
     }
     public function syncPost(&$file)
     {
@@ -145,12 +156,15 @@ class DiscountSyncService extends \ReviewX\Services\Service
         $includedProductIds = \array_values(\array_diff($includedProductIds, $excludedProductIds));
         return DiscountPayload::build([
             'rid' => 'rid://Discount/' . (int) $discount->ID,
-            "request_type" => 2,
+            // A review-reward setup carries its type; any other coupon carries none (the cloud
+            // used to treat every coupon as the follow-up reward because 2 was always sent).
+            "request_type" => $this->rewardTypeRelation[$discount->ID] ?? null,
+            "reward_setup" => isset($this->rewardTypeRelation[$discount->ID]),
             "wp_id" => (int) $discount->ID,
             "wp_unique_id" => Client::getUid() . '-' . (int) $discount->ID,
             "site_id" => Client::getSiteId(),
-            "code_type" => 2,
-            // WC coupons are single fixed codes (SINGLE_CODE)
+            "code_type" => $this->rewardCodeTypeRelation[$discount->ID] ?? 2,
+            // 2 = single fixed code
             "status" => $this->discountStatus($discount->post_status),
             "single_code" => !empty($discount->post_title) ? $discount->post_title : null,
             "title" => !empty($discount->post_title) ? $discount->post_title : null,

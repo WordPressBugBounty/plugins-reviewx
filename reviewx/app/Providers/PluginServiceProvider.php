@@ -49,7 +49,6 @@ use ReviewX\Handlers\WChooks\StorefrontReviewLinkClickScroll;
 use ReviewX\Handlers\WcTemplates\WcAccountDetails;
 use ReviewX\Handlers\WcTemplates\WcAccountFormTag;
 use ReviewX\Handlers\WcTemplates\WcEditAccountForm;
-use ReviewX\Handlers\WcTemplates\WcSendEmailPermissionHandler;
 use ReviewX\Handlers\WcTemplates\WoocommerceLocateTemplateHandler;
 use ReviewX\Handlers\WooCommerceReviewEditForm;
 use ReviewX\Handlers\WoocommerceSettingsSaveHandler;
@@ -111,6 +110,7 @@ class PluginServiceProvider extends ServiceProvider
         \ReviewX\Utilities\BillingNotices::boot();
         \ReviewX\Handlers\Dashboard\AdminDashboardWidget::boot();
         \ReviewX\Utilities\SiteCapabilities::boot();
+        \ReviewX\Utilities\SiteMove::boot();
         \add_action(ImportExportServices::IMPORT_EVENT_HOOK, [new ImportExportServices(), 'processScheduledImport'], 10, 1);
         \add_action(DataSyncService::SCHEDULED_SYNC_HOOK, [new DataSyncService(), 'processScheduledDataSync'], 10, 2);
         \add_action(DataSyncService::SCHEDULED_INITIAL_SYNC_HOOK, [new DataSyncService(), 'processScheduledInitialDataSync'], 10, 2);
@@ -351,7 +351,6 @@ class PluginServiceProvider extends ServiceProvider
         // add_action('woocommerce_save_account_details_errors', new WcAccountDetailsError(), 10, 1);
         \add_action('woocommerce_save_account_details', new WcAccountDetails(), 20, 1);
         \add_action('woocommerce_edit_account_form_tag', new WcAccountFormTag(), 20, 1);
-        \add_filter('woocommerce_checkout_fields', new WcSendEmailPermissionHandler(), 20, 1);
         /*
          * Load Appearance -> Customize - ReviewX
          */
@@ -389,6 +388,9 @@ class PluginServiceProvider extends ServiceProvider
             // Lets the sync overlay skip its check on a site whose first sync the cloud
             // already confirmed (is_saas_sync), unless an export is running right now.
             'rvx_site_synced' => Client::getSync() && !(new DataSyncService())->isProductSyncPending(),
+            // Set when this site runs on another domain than the one ReviewX Cloud has on
+            // file: the admin apps then show the resync panel instead of their pages.
+            'rvx_site_moved' => \ReviewX\Utilities\SiteMove::forScript(),
         ];
         // Admin only. The storefront bundle receives everything it needs through
         // each root's data-rvx-config (Form\StorefrontConfig), so no 20 KB of admin

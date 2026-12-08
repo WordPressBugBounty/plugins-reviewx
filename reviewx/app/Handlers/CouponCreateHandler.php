@@ -38,7 +38,8 @@ class CouponCreateHandler implements InvokableContract
             // WC coupons are single fixed codes (SINGLE_CODE)
             'status' => 1,
             'site_id' => Client::getSiteId(),
-            'request_type' => 2,
+            'request_type' => (int) $coupon->get_meta(\ReviewX\Services\DiscountService::REWARD_TYPE_META) ?: null,
+            'reward_setup' => (bool) $coupon->get_meta(\ReviewX\Services\DiscountService::REWARD_TYPE_META),
             'discount_type' => $type,
             'type' => $map[$type] ?? $type,
             'value' => (int) \round((float) $coupon->get_amount()),

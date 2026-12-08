@@ -187,7 +187,7 @@ class StorefrontAssets
                 return \true;
             }
         }
-        return \function_exists('ReviewX\\has_block') && \strpos($content, '<!-- wp:reviewx/') !== \false;
+        return \function_exists('has_block') && \strpos($content, '<!-- wp:reviewx/') !== \false;
     }
     private static function hasActiveWidget() : bool
     {

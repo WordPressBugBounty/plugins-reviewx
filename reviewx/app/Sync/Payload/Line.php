@@ -30,15 +30,23 @@ final class Line
         }
         $type = self::type($row);
         unset($row['schema']);
-        return match ($type) {
-            'Product' => \ReviewX\Sync\Payload\ProductPayload::toV1($row),
-            'Review' => \ReviewX\Sync\Payload\ReviewPayload::toV1($row),
-            'Customer' => \ReviewX\Sync\Payload\CustomerPayload::toV1($row),
-            'Order' => \ReviewX\Sync\Payload\OrderPayload::toV1($row),
-            'LineItem' => \ReviewX\Sync\Payload\LineItemPayload::toV1($row),
-            'Discount' => \ReviewX\Sync\Payload\DiscountPayload::toV1($row),
-            default => $row,
-        };
+        // switch, not match: the plugin supports PHP 7.4.
+        switch ($type) {
+            case 'Product':
+                return \ReviewX\Sync\Payload\ProductPayload::toV1($row);
+            case 'Review':
+                return \ReviewX\Sync\Payload\ReviewPayload::toV1($row);
+            case 'Customer':
+                return \ReviewX\Sync\Payload\CustomerPayload::toV1($row);
+            case 'Order':
+                return \ReviewX\Sync\Payload\OrderPayload::toV1($row);
+            case 'LineItem':
+                return \ReviewX\Sync\Payload\LineItemPayload::toV1($row);
+            case 'Discount':
+                return \ReviewX\Sync\Payload\DiscountPayload::toV1($row);
+            default:
+                return $row;
+        }
     }
     /** `rid://Product/12` → `Product`. */
     public static function type(array $row) : ?string
@@ -54,6 +62,21 @@ final class Line
     public static function uniqueId($wpId) : string
     {
         return self::uid() . '-' . $wpId;
+    }
+    /**
+     * A stored "{site uid}-{wp id}" value re-issued for this site's current uid. A site moved to
+     * another domain starts over with a new uid, while comment meta keeps the old prefix.
+     */
+    public static function rebaseUniqueId($stored) : ?string
+    {
+        $stored = \is_scalar($stored) ? \trim((string) $stored) : '';
+        if ($stored === '') {
+            return null;
+        }
+        if (\preg_match('/-(\\d+)$/', $stored, $m)) {
+            return self::uniqueId((int) $m[1]);
+        }
+        return $stored;
     }
     /** Guest identity: deterministic per e-mail, shared by customers, orders and reviews. */
     public static function guestUniqueId(string $email) : string

@@ -330,6 +330,10 @@ class DataSyncService extends Service
     }
     public function processScheduledDataSync($from, $post_type = 'product') : void
     {
+        if (\ReviewX\Utilities\SiteMove::isMoved()) {
+            return;
+            // paused until the admin resyncs on the new domain
+        }
         if ($this->dataSync($from, $post_type)) {
             (new \ReviewX\Services\CacheServices())->refreshPendingReviewNoticeSummary();
         }
@@ -355,6 +359,10 @@ class DataSyncService extends Service
     }
     public function processScheduledInitialDataSync($from, $cpt_from = 'default') : void
     {
+        if (\ReviewX\Utilities\SiteMove::isMoved()) {
+            return;
+            // paused until the admin resyncs on the new domain
+        }
         // A full export can outlast the default limit; the guard keeps it safe on hosts
         // where the function is disabled.
         // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged

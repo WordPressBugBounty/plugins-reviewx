@@ -82,8 +82,15 @@ class ClientManager
     public function getSync() : bool
     {
         if ($this->has()) {
-            return (bool) ($this->site->is_saas_sync ?? \false);
+            // A site that moved to another domain is paused until the admin resyncs it:
+            // the storefront falls back to WooCommerce reviews and nothing is synced.
+            return (bool) ($this->site->is_saas_sync ?? \false) && !\ReviewX\Utilities\SiteMove::isMoved();
         }
         return \false;
+    }
+    /** The stored flag, whether or not the site has moved. */
+    public function getSyncFlag() : bool
+    {
+        return $this->has() && (bool) ($this->site->is_saas_sync ?? \false);
     }
 }

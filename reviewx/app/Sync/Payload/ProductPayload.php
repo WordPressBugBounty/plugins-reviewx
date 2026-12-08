@@ -30,11 +30,10 @@ final class ProductPayload
     }
     public static function status(string $postStatus) : int
     {
-        return match ($postStatus) {
-            'publish' => self::STATUS_PUBLISH,
-            'private' => self::STATUS_PRIVATE,
-            default => self::STATUS_OTHER,
-        };
+        if ($postStatus === 'publish') {
+            return self::STATUS_PUBLISH;
+        }
+        return $postStatus === 'private' ? self::STATUS_PRIVATE : self::STATUS_OTHER;
     }
     /** The shape the cloud's API v1 ingest expects. */
     public static function toV1(array $v2) : array

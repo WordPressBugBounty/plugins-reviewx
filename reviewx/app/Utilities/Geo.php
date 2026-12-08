@@ -118,11 +118,11 @@ final class Geo
      */
     private static function fromWooGeolocation(?string $ip) : ?string
     {
-        if (!self::isPublicIp($ip) || !\class_exists('ReviewX\\WC_Geolocation')) {
+        if (!self::isPublicIp($ip) || !\class_exists('WC_Geolocation')) {
             return null;
         }
         try {
-            $geo = \ReviewX\WC_Geolocation::geolocate_ip($ip, \false, \false);
+            $geo = \WC_Geolocation::geolocate_ip($ip, \false, \false);
         } catch (\Throwable $e) {
             return null;
         }

@@ -24,6 +24,8 @@ final class BillingNotices
     public const AJAX_ACTION = 'rvx_dismiss_billing_notice';
     // Longer than the hourly refresh, so a late WP-Cron run never leaves a gap
     private const TTL = 3 * \HOUR_IN_SECONDS;
+    /** Tags the notice fragments are built from, for wp_kses on output. */
+    private const ALLOWED_HTML = ['a' => ['class' => \true, 'href' => \true, 'target' => \true, 'rel' => \true, 'tabindex' => \true], 'img' => ['src' => \true, 'alt' => \true, 'loading' => \true, 'decoding' => \true, 'referrerpolicy' => \true], 'div' => ['class' => \true], 'p' => ['class' => \true], 'span' => ['class' => \true, 'data-rvx-ends' => \true, 'data-rvx-label' => \true, 'hidden' => \true]];
     private const LEVELS = ['info' => 'notice-info', 'success' => 'notice-success', 'warning' => 'notice-warning', 'danger' => 'notice-error'];
     public static function boot() : void
     {
@@ -105,7 +107,7 @@ final class BillingNotices
             if (!empty($n['action']['url'])) {
                 $action = \sprintf(' <a class="button button-small" href="%1$s" target="_blank" rel="noopener">%2$s</a>', \esc_url($n['action']['url']), \esc_html($n['action']['label'] ?: \__('Open', 'reviewx')));
             }
-            \printf('<div class="notice rvx-notice rvx-billing-notice %1$s%2$s" data-rvx-billing-notice="%3$s"><p><strong>%4$s</strong> %5$s%6$s</p></div>', \esc_attr((self::LEVELS[$n['level']] ?? 'notice-info') . ($inline ? ' inline' : '')), $n['dismissible'] ? ' is-dismissible' : '', \esc_attr($n['key']), \esc_html($n['title']), \esc_html($n['message']), $action);
+            \printf('<div class="notice rvx-notice rvx-billing-notice %1$s%2$s" data-rvx-billing-notice="%3$s"><p><strong>%4$s</strong> %5$s%6$s</p></div>', \esc_attr((self::LEVELS[$n['level']] ?? 'notice-info') . ($inline ? ' inline' : '')), $n['dismissible'] ? ' is-dismissible' : '', \esc_attr($n['key']), \esc_html($n['title']), \esc_html($n['message']), \wp_kses($action, self::ALLOWED_HTML));
         }
         if (\array_filter($visible, static fn($n) => !empty($n['ends_at']))) {
             self::printCountdownScript();
@@ -186,19 +188,7 @@ final class BillingNotices
             );
         }
         $button = $url ? \sprintf('<a class="button button-primary rvx-ann__cta" href="%1$s" target="_blank" rel="noopener">%2$s</a>', \esc_url($url), \esc_html($label)) : '';
-        \printf(
-            '<div class="notice rvx-notice rvx-billing-notice rvx-ann rvx-ann--%1$s%2$s%3$s%4$s" data-rvx-billing-notice="%5$s">%6$s' . '<div class="rvx-ann__body"><span class="rvx-ann__mark dashicons dashicons-megaphone" aria-hidden="true"></span>' . '<div class="rvx-ann__text"><p class="rvx-ann__title">%7$s</p>%8$s</div>' . '%9$s</div></div>',
-            \esc_attr($n['level']),
-            $inline ? ' inline' : '',
-            $n['dismissible'] ? ' is-dismissible' : '',
-            $banner ? ' rvx-ann--has-banner' : '',
-            \esc_attr($n['key']),
-            $banner,
-            // escaped above
-            \esc_html($n['title']),
-            $n['message'] !== '' ? '<p class="rvx-ann__msg">' . \esc_html($n['message']) . '</p>' : '',
-            $countdown || $button ? '<div class="rvx-ann__actions">' . $countdown . $button . '</div>' : ''
-        );
+        \printf('<div class="notice rvx-notice rvx-billing-notice rvx-ann rvx-ann--%1$s%2$s%3$s%4$s" data-rvx-billing-notice="%5$s">%6$s' . '<div class="rvx-ann__body"><span class="rvx-ann__mark dashicons dashicons-megaphone" aria-hidden="true"></span>' . '<div class="rvx-ann__text"><p class="rvx-ann__title">%7$s</p>%8$s</div>' . '%9$s</div></div>', \esc_attr($n['level']), $inline ? ' inline' : '', $n['dismissible'] ? ' is-dismissible' : '', $banner ? ' rvx-ann--has-banner' : '', \esc_attr($n['key']), \wp_kses($banner, self::ALLOWED_HTML), \esc_html($n['title']), \wp_kses($n['message'] !== '' ? '<p class="rvx-ann__msg">' . \esc_html($n['message']) . '</p>' : '', self::ALLOWED_HTML), \wp_kses($countdown || $button ? '<div class="rvx-ann__actions">' . $countdown . $button . '</div>' : '', self::ALLOWED_HTML));
     }
     /** The card's look, printed once: it shows on the WordPress dashboard too, where no ReviewX stylesheet loads. */
     private static function printStyles() : void

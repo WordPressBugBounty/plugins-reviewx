@@ -4,9 +4,17 @@
   disagree with what the server accepts.
 #}
 {% set reason = eligibility.reason|default(null) %}
-{% if eligibility.can_review|default(false) %}
+{#
+  The form follows the live `canReview` state, which starts as eligibility.can_review: a
+  customer arriving from a review email (?rvx_review=) is recognised in the browser and may
+  then review although the page was rendered for a guest.
+#}
+<template x-if="canReview">
     {% include "storefront/widget/Features/ReviewForm/index.twig" %}
-{% elseif reason == 'login_required' %}
+</template>
+{% if not eligibility.can_review|default(false) %}
+<div x-show="!canReview">
+{% if reason == 'login_required' %}
     <div class="rvx-review-gate rvx-review-gate--login rvx-mx-auto rvx-w-full rvx-max-w-[640px]">
       {% set login_action %}
         <div class="rvx-flex rvx-flex-wrap rvx-justify-center rvx-gap-space8">
@@ -24,4 +32,6 @@
     <div class="rvx-review-gate rvx-review-gate--reviewed rvx-mx-auto rvx-w-full rvx-max-w-[640px]">
       {% include 'storefront/ui/empty-state.twig' with { icon: 'check-circle', title: __('Thanks - you have already reviewed this product', 'reviewx') } %}
     </div>
+{% endif %}
+</div>
 {% endif %}

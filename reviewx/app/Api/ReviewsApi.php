@@ -147,6 +147,11 @@ class ReviewsApi extends \ReviewX\Api\BaseApi
      * @return Response
      * @throws Exception
      */
+    /** Public context of a review-email link: the customer and the order's unreviewed items. */
+    public function reviewLinkContext(string $requestEmailUid) : Response
+    {
+        return $this->get('storefront/request-review/email/' . \rawurlencode($requestEmailUid) . '/context');
+    }
     public function getSpecificReviewItem($uid, $data) : Response
     {
         return $this->withJson($data)->post('storefront/' . $uid . '/widgets/short/code/reviews');

@@ -214,12 +214,12 @@ class Helper
         if ($item_id <= 0 || !Client::has()) {
             return \false;
         }
+        // Any site uid prefix: a review written before the site moved to another domain (new
+        // uid) still belongs to this order line.
         $matches = \get_comments([
             'post_id' => $product_id,
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_key -- Required to match review by order item
-            'meta_key' => 'rvx_comment_order_item',
-            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_value -- Required to match review by order item
-            'meta_value' => Client::getUid() . '-' . $item_id,
+            // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- Required to match review by order item
+            'meta_query' => [['key' => 'rvx_comment_order_item', 'value' => '-' . $item_id . '$', 'compare' => 'REGEXP']],
             'fields' => 'ids',
             'number' => 1,
             'no_found_rows' => \true,

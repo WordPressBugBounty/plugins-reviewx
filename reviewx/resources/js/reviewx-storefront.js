@@ -247,6 +247,36 @@
             async init() {
                 this.$watch('filter.sort', () => this.applyFilters({ closeMenu: true }));
                 await Promise.all([this.load(), this.refreshSession()]);
+                await this.applyReviewLink();
+            },
+            /**
+             * Arrived from a review email (?rvx_review={token}&rvx_item={order item}): ask the
+             * server whether the link is good for this product, then fill in the customer's name
+             * and email, tie the review to the order item and bring the form into view. Asked at
+             * runtime, never rendered into the (cacheable) page. One widget per page handles it.
+             */
+            async applyReviewLink() {
+                if (this.isDemo || !this.product?.id || !['widget', 'product'].includes(this.mode)) return;
+                let params;
+                try { params = new URLSearchParams(window.location.search); } catch (e) { return; }
+                const token = params.get('rvx_review');
+                const item = params.get('rvx_item');
+                if (!token || !item || window.__rvxReviewLinkHandled) return;
+                window.__rvxReviewLinkHandled = true;
+                try {
+                    const query = new URLSearchParams({ token, item, post_id: String(this.product.id) });
+                    const res = await this.api(`/review-link?${query.toString()}`);
+                    const link = res?.data;
+                    if (!link?.valid || !link.can_review) return;
+                    if (!this.form.reviewer_name) this.form.reviewer_name = link.name || '';
+                    if (!this.form.reviewer_email) this.form.reviewer_email = link.email || '';
+                    this.myAccountOrder = { orderId: link.order_id, orderItemUid: link.order_item };
+                    this.canReview = true;
+                    // Wait for the review list and images above the form to settle, or the
+                    // scroll lands short of the form.
+                    const reveal = () => this.$root?.querySelector('.rvx-review-form__wrapper')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    this.$nextTick(() => { reveal(); setTimeout(reveal, 700); });
+                } catch (e) { /* the page works without it */ }
             },
             /**
              * The markup may come from a page cache built for a guest. When a login
@@ -808,11 +838,11 @@
                 }
                 if (s.show_consent_checkbox?.enabled) payload.append('consent', this.form.consent ? 'true' : 'false');
                 if (this.mediaAllowed) this.files.forEach((f, i) => payload.append(`attachments[${i}]`, f.file));
-                if (this.mode === 'my-account') {
-                    payload.append('source', 'my_account');
-                    if (this.myAccountOrder?.orderId) payload.append('order_id', this.myAccountOrder.orderId);
-                    if (this.myAccountOrder?.orderItemUid) payload.append('order_item_wp_unique_id', this.myAccountOrder.orderItemUid);
-                }
+                if (this.mode === 'my-account') payload.append('source', 'my_account');
+                // The order line this review is for: set from My Account or from a review email link
+                // (applyReviewLink), so the review is tied to the order and its emails stop.
+                if (this.myAccountOrder?.orderId) payload.append('order_id', this.myAccountOrder.orderId);
+                if (this.myAccountOrder?.orderItemUid) payload.append('order_item_wp_unique_id', this.myAccountOrder.orderItemUid);
                 if (this.recaptchaToken) { payload.append('recaptcha_token', this.recaptchaToken); this.recaptchaToken = null; }
 
                 if (this.isDemo) {

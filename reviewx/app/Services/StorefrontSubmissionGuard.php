@@ -44,6 +44,30 @@ class StorefrontSubmissionGuard
      *   already_reviewed: bool
      * }
      */
+    /**
+     * Eligibility for a customer who arrived from a review email (Rest\ReviewLinkController):
+     * identified by the order's email, not by a login. Same rules as eligibility(); the
+     * "verified buyers only" setting is met by the order behind the link.
+     *
+     * @return array{can_review: bool, reason: string|null}
+     */
+    public function eligibilityForEmail(int $postId, string $email) : array
+    {
+        $postType = $postId > 0 ? (string) \get_post_type($postId) : 'product';
+        $reviews = $this->reviewSettings($postType);
+        $userId = \get_current_user_id();
+        $reason = null;
+        if ($postId <= 0 || !$this->postTypeEnabled($postType)) {
+            $reason = 'post_type_disabled';
+        } elseif ((bool) \get_option('comment_registration') && $userId <= 0) {
+            $reason = 'login_required';
+        } elseif ($this->verifiedOnly($reviews, $postType) && !$this->purchaseVerified($postId, $userId, $userId > 0 ? '' : $email, $reviews)) {
+            $reason = 'purchase_required';
+        } elseif (empty($reviews['allow_multiple_reviews']) && $this->hasExistingReview($postId, $userId, $email)) {
+            $reason = 'already_reviewed';
+        }
+        return ['can_review' => $reason === null, 'reason' => $reason];
+    }
     public function eligibility(int $postId, ?int $userId = null) : array
     {
         $userId = $userId ?? \get_current_user_id();
@@ -164,18 +188,42 @@ class StorefrontSubmissionGuard
         if ($statuses === []) {
             return \false;
         }
-        $args = ['status' => $statuses, 'limit' => -1, 'return' => 'ids'];
+        // Custom statuses (shipped, delivered...) count as the core status they mean, so query
+        // them too and compare each order's meaning (OrderStatus) with the eligible ones.
+        $query = \array_values(\array_unique(\array_merge(\ReviewX\Utilities\OrderStatus::queryStatuses(), \array_map(static fn($s) => 'wc-' . $s, $statuses))));
+        // The account's orders, plus orders placed with its email as a guest before it was
+        // created (the same rule as WooCommerce's wc_customer_bought_product()).
+        // A signed-in shopper is matched by their account email only, never by an address
+        // typed into the form (that would let anyone claim another buyer's orders).
+        $emails = [];
+        $user = $userId > 0 ? \get_userdata($userId) : null;
         if ($userId > 0) {
-            $args['customer_id'] = $userId;
-        } else {
-            $args['billing_email'] = $email;
+            if ($user && !empty($user->user_email)) {
+                $emails[] = \strtolower((string) $user->user_email);
+            }
+        } elseif ($email !== '') {
+            $emails[] = \strtolower($email);
         }
-        $orderIds = \wc_get_orders($args);
-        if (empty($orderIds)) {
+        $orderIds = [];
+        if ($userId > 0) {
+            $orderIds = (array) \wc_get_orders(['status' => $query, 'limit' => -1, 'return' => 'ids', 'customer_id' => $userId]);
+        }
+        foreach (\array_unique($emails) as $address) {
+            $orderIds = \array_merge($orderIds, (array) \wc_get_orders(['status' => $query, 'limit' => -1, 'return' => 'ids', 'billing_email' => $address]));
+        }
+        if ($orderIds === []) {
             return \false;
         }
-        foreach ($orderIds as $orderId) {
-            if ($this->orderContainsProduct((int) $orderId, $postId)) {
+        foreach (\array_unique(\array_map('intval', $orderIds)) as $orderId) {
+            $order = \wc_get_order($orderId);
+            if (!$order instanceof \WC_Order) {
+                continue;
+            }
+            $meaning = \ReviewX\Utilities\OrderStatus::normalize($order) ?? \ReviewX\Utilities\OrderStatus::slug((string) $order->get_status());
+            if (!\in_array($meaning, $statuses, \true)) {
+                continue;
+            }
+            if ($this->orderContainsProduct($order, $postId)) {
                 return \true;
             }
         }
@@ -216,12 +264,8 @@ class StorefrontSubmissionGuard
     {
         return $postType === 'product' && \class_exists('WooCommerce') && !empty($reviews['review_submission_policy']['options']['verified_customer']);
     }
-    private function orderContainsProduct(int $orderId, int $postId) : bool
+    private function orderContainsProduct(\WC_Order $order, int $postId) : bool
     {
-        $order = \wc_get_order($orderId);
-        if (!$order) {
-            return \false;
-        }
         foreach ($order->get_items() as $item) {
             if (!\method_exists($item, 'get_product_id')) {
                 continue;

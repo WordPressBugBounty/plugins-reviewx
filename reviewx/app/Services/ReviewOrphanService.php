@@ -111,9 +111,9 @@ class ReviewOrphanService extends \ReviewX\Services\Service
         }
         $found = [];
         foreach (\array_chunk($ids, 1000) as $chunk) {
-            $placeholders = \implode(',', \array_fill(0, \count($chunk), '%d'));
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- a scan over ids, placeholders built above
-            foreach ((array) $wpdb->get_col($wpdb->prepare("SELECT comment_ID FROM {$wpdb->comments} WHERE comment_ID IN ({$placeholders})", ...$chunk)) as $id) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- one-off scan over ids, nothing to cache
+            $rows = $wpdb->get_col($wpdb->prepare("SELECT comment_ID FROM {$wpdb->comments} WHERE comment_ID IN (" . \implode(',', \array_fill(0, \count($chunk), '%d')) . ')', ...$chunk));
+            foreach ((array) $rows as $id) {
                 $found[(int) $id] = \true;
             }
         }
@@ -137,11 +137,11 @@ class ReviewOrphanService extends \ReviewX\Services\Service
     private function assertOk($response) : void
     {
         if (BaseApi::isV2Missing($response)) {
-            throw new RuntimeException(\__('Your ReviewX Cloud does not support the orphan check yet. Try again after it has been updated.', 'reviewx'), 426);
+            throw new RuntimeException(\esc_html__('Your ReviewX Cloud does not support the orphan check yet. Try again after it has been updated.', 'reviewx'), 426);
         }
         $code = \is_object($response) && \method_exists($response, 'getStatusCode') ? (int) $response->getStatusCode() : 0;
         if ($code < 200 || $code >= 300) {
-            throw new RuntimeException(\__('ReviewX Cloud could not be reached. Try again in a moment.', 'reviewx'), $code ?: 503);
+            throw new RuntimeException(\esc_html__('ReviewX Cloud could not be reached. Try again in a moment.', 'reviewx'), (int) ($code ?: 503));
         }
     }
     private function emptyReport() : array

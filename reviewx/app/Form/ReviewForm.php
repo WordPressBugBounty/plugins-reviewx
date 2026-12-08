@@ -49,5 +49,7 @@ class ReviewForm
             // Fallback to default template
             return $default;
         }
+        // Not synced (or paused after a domain move): the theme's own reviews.
+        return $default;
     }
 }

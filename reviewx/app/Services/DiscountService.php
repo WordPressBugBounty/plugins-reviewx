@@ -12,15 +12,25 @@ use ReviewX\Utilities\TransactionManager;
 class DiscountService extends \ReviewX\Services\Service
 {
     private const COUPON_CODES_CACHE_PREFIX = 'rvx_discount_coupon_codes_';
+    /** Coupon meta marking the coupon a review-reward setup (DiscountSyncService sends it). */
+    public const REWARD_TYPE_META = '_rvx_reward_type';
+    public const REWARD_CODE_TYPE_META = '_rvx_reward_code_type';
     public function wpDiscountCreate($data)
     {
+        $reward = self::rewardFrom($data);
         // Idempotent create: if coupon with same code exists, return it
         $code = isset($data['code']) ? \sanitize_text_field($data['code']) : '';
         if (!empty($code)) {
             $existing_id = \wc_get_coupon_id_by_code($code);
             if ($existing_id) {
                 try {
-                    return new WC_Coupon($existing_id);
+                    $existing = new WC_Coupon($existing_id);
+                    if ($reward) {
+                        self::markReward($existing, $reward);
+                        $existing->save();
+                        // synced with its reward type
+                    }
+                    return $existing;
                 } catch (Exception $e) {
                     // Fall through to create a new coupon if loading existing fails
                 }
@@ -28,8 +38,33 @@ class DiscountService extends \ReviewX\Services\Service
         }
         $coupon = $this->setBasicCouponData($data);
         $this->setAdditionalCouponData($coupon, $data);
+        if ($reward) {
+            self::markReward($coupon, $reward);
+        }
         $coupon->save();
         return $coupon;
+    }
+    /**
+     * The Discount for Review screen creates the coupon of a reward (first review, follow-up,
+     * photo, on-store) with its request_type. ReviewX Cloud's own per-customer codes are created
+     * through the same endpoint without one, so they stay plain coupons. Only an administrator
+     * can make a reward.
+     *
+     * @return array{type: int, code_type: int}|null
+     */
+    private static function rewardFrom($data) : ?array
+    {
+        $type = isset($data['request_type']) ? (int) $data['request_type'] : 0;
+        if ($type < 1 || $type > 4 || !\current_user_can('manage_options')) {
+            return null;
+        }
+        $codeType = (int) ($data['code_type'] ?? 2);
+        return ['type' => $type, 'code_type' => \in_array($codeType, [1, 2], \true) ? $codeType : 2];
+    }
+    private static function markReward(WC_Coupon $coupon, array $reward) : void
+    {
+        $coupon->update_meta_data(self::REWARD_TYPE_META, $reward['type']);
+        $coupon->update_meta_data(self::REWARD_CODE_TYPE_META, $reward['code_type']);
     }
     private function setBasicCouponData($data)
     {

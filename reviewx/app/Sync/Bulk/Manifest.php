@@ -13,8 +13,34 @@ namespace ReviewX\Sync\Bulk;
  */
 final class Manifest
 {
-    public function __construct(public readonly string $runId, public readonly string $postType, public readonly string $from, public readonly int $schema, public readonly int $lines, public readonly int $bytes, public readonly string $sha256, public readonly string $path)
+    // Plain properties set once in the constructor (readonly and promoted
+    // properties need PHP 8; the plugin supports PHP 7.4). Treat them as read-only.
+    /** @var string */
+    public $runId;
+    /** @var string */
+    public $postType;
+    /** @var string */
+    public $from;
+    /** @var int */
+    public $schema;
+    /** @var int */
+    public $lines;
+    /** @var int */
+    public $bytes;
+    /** @var string */
+    public $sha256;
+    /** @var string */
+    public $path;
+    public function __construct(string $runId, string $postType, string $from, int $schema, int $lines, int $bytes, string $sha256, string $path)
     {
+        $this->runId = $runId;
+        $this->postType = $postType;
+        $this->from = $from;
+        $this->schema = $schema;
+        $this->lines = $lines;
+        $this->bytes = $bytes;
+        $this->sha256 = $sha256;
+        $this->path = $path;
     }
     /** Stream the finished file once: sha256 over the bytes, non-empty lines counted. */
     public static function fromFile(string $path, string $runId, string $postType, string $from, int $schema) : self

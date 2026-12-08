@@ -51,7 +51,8 @@ class CouponSaveHandler
             // WC coupons are single fixed codes (SINGLE_CODE)
             'status' => $post && $post->post_status === 'publish' ? 1 : 3,
             'site_id' => Client::getSiteId(),
-            'request_type' => 2,
+            'request_type' => (int) $coupon->get_meta(\ReviewX\Services\DiscountService::REWARD_TYPE_META) ?: null,
+            'reward_setup' => (bool) $coupon->get_meta(\ReviewX\Services\DiscountService::REWARD_TYPE_META),
             // Send both keys: `discount_type` (original WP value) and `type` (SaaS internal)
             'discount_type' => $type,
             'type' => $mappedType,

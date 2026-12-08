@@ -17,6 +17,16 @@ class ReviewListFormShortcode implements ShortcodeContract
     public function render(array $attrs, ?string $content = null) : string
     {
         StorefrontAssets::ensure();
+        // A shop's own review page ([rvx-review-form] or [rvx-woo-reviews] with no product)
+        // opened from a review email: the product comes from the order line in the link
+        // (rvx_item). On a product or post page the page's own post wins.
+        $ownPost = \is_singular() && !is_page();
+        if (empty($attrs['post_id']) && empty($attrs['product_id']) && !$ownPost) {
+            $linked = self::productFromReviewLink();
+            if ($linked > 0) {
+                $attrs['product_id'] = $linked;
+            }
+        }
         $postType = $this->getPostType($attrs);
         $settings = \get_option('_rvx_settings_' . $postType, []);
         $default_per_page = $settings['setting']['review_settings']['reviews']['per_page_reviews'] ?? 10;
@@ -53,6 +63,23 @@ class ReviewListFormShortcode implements ShortcodeContract
         $postId = (int) ($data['product']['id'] ?? 0);
         $config = StorefrontConfig::build(['mode' => 'product', 'product' => $data['product'], 'show' => $attributes]);
         return View::render('storefront/shortcode/reviewListForm', ['color_mode' => \ReviewX\Appearance\ColorMode::sanitizeTheme($attrs['theme'] ?? ''), 'title' => $title, 'config' => $config, 'attributes' => $attributes, 'eligibility' => StorefrontConfig::eligibility($postId), 'login_url' => \wp_login_url(\esc_url_raw(\wp_unslash($_SERVER['REQUEST_URI'] ?? ''))), 'register_url' => \wp_registration_url(), 'registration_enabled' => (bool) \get_option('users_can_register')]);
+    }
+    /**
+     * The product of the order line in a review-email link (?rvx_item={site uid}-{item id}), or 0.
+     * Only the product id is read here; who the customer is stays out of the page (it may be
+     * cached) and is checked in the browser (Rest\Controllers\ReviewLinkController).
+     */
+    private static function productFromReviewLink() : int
+    {
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only, a public link parameter
+        $item = isset($_GET['rvx_item']) ? \sanitize_text_field(\wp_unslash($_GET['rvx_item'])) : '';
+        $uid = \ReviewX\Utilities\Auth\Client::getUid();
+        if ($item === '' || $uid === '' || !\preg_match('/^' . \preg_quote($uid, '/') . '-(\\d+)$/', $item, $m) || !\function_exists('wc_get_order_id_by_order_item_id')) {
+            return 0;
+        }
+        $order = \wc_get_order((int) \wc_get_order_id_by_order_item_id((int) $m[1]));
+        $orderItem = $order ? $order->get_item((int) $m[1]) : null;
+        return $orderItem && \method_exists($orderItem, 'get_product_id') ? (int) $orderItem->get_product_id() : 0;
     }
     private function getPostType(array $attrs) : string
     {

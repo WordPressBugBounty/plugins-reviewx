@@ -153,7 +153,6 @@ final class Output
             return;
         }
         $url = 'https://fonts.googleapis.com/css2?' . \implode('&', \array_map(static fn($f) => 'family=' . $f, \array_keys($families))) . '&display=swap';
-        \wp_enqueue_style('reviewx-customizer-fonts', $url, [], null);
-        // phpcs:ignore WordPress.WP.EnqueuedResourceParameters.MissingVersion
+        \wp_enqueue_style('reviewx-customizer-fonts', $url, [], REVIEWX_VERSION);
     }
 }

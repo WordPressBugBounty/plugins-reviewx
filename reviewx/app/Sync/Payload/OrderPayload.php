@@ -5,6 +5,7 @@ namespace ReviewX\Sync\Payload;
 \defined('ABSPATH') || exit;
 use ReviewX\Sync\Text;
 use ReviewX\Utilities\Helper;
+use ReviewX\Utilities\OrderStatus;
 /**
  * Order payload built from a WC_Order (HPOS or legacy storage alike).
  *
@@ -14,8 +15,11 @@ use ReviewX\Utilities\Helper;
  */
 final class OrderPayload
 {
-    /** Statuses worth syncing. Drafts, trash and failed checkouts never become review requests. */
-    public const STATUSES = ['processing', 'completed', 'on-hold', 'refunded', 'cancelled', 'pending'];
+    /**
+     * @deprecated 3.0.3 Custom statuses are synced too (see Utilities\OrderStatus); kept for
+     * anything outside the plugin that read it.
+     */
+    public const STATUSES = ['processing', 'completed', 'on-hold', 'refunded', 'cancelled', 'pending', 'failed'];
     public static function fromOrder(\WC_Order $order) : array
     {
         $email = (string) $order->get_billing_email();
@@ -28,7 +32,23 @@ final class OrderPayload
         if ($name === '' && $user) {
             $name = (string) $user->display_name;
         }
-        return ['rid' => 'rid://Order/' . $order->get_id(), 'wp_id' => (int) $order->get_id(), 'customer_wp_unique_id' => $userId ? \ReviewX\Sync\Payload\Line::uniqueId($userId) : ($email !== '' ? \ReviewX\Sync\Payload\Line::guestUniqueId($email) : null), 'customer_email' => Text::email($email), 'customer_name' => Text::plain($name, 191) ?: null, 'subtotal' => Text::money($order->get_subtotal()), 'tax' => Text::money($order->get_total_tax()), 'total' => Text::money($order->get_total()), 'refunded_total' => Text::money($order->get_total_refunded()), 'status' => Helper::orderStatus($order->get_status()), 'paid_at' => Text::date($order->get_date_paid()), 'completed_at' => Text::date($order->get_date_completed()), 'created_at' => Text::date($order->get_date_created()), 'updated_at' => Text::date($order->get_date_modified())];
+        return [
+            'rid' => 'rid://Order/' . $order->get_id(),
+            'wp_id' => (int) $order->get_id(),
+            'customer_wp_unique_id' => $userId ? \ReviewX\Sync\Payload\Line::uniqueId($userId) : ($email !== '' ? \ReviewX\Sync\Payload\Line::guestUniqueId($email) : null),
+            'customer_email' => Text::email($email),
+            'customer_name' => Text::plain($name, 191) ?: null,
+            'subtotal' => Text::money($order->get_subtotal()),
+            'tax' => Text::money($order->get_total_tax()),
+            'total' => Text::money($order->get_total()),
+            'refunded_total' => Text::money($order->get_total_refunded()),
+            // Custom statuses (shipped, delivered...) arrive as the core status they mean.
+            'status' => Helper::orderStatus(OrderStatus::normalize($order) ?? $order->get_status()),
+            'paid_at' => Text::date($order->get_date_paid()),
+            'completed_at' => Text::date($order->get_date_completed()),
+            'created_at' => Text::date($order->get_date_created()),
+            'updated_at' => Text::date($order->get_date_modified()),
+        ];
     }
     public static function toV1(array $v2) : array
     {

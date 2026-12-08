@@ -49,8 +49,7 @@ class StorefrontPreviewHandler
         // Twig escapes the values it renders. The ignore has to sit on its own line:
         // php-scoper reformats the build and moves a trailing comment onto the next
         // line, where it suppresses nothing.
-        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-        echo View::render('storefront/preview', [
+        $page = View::render('storefront/preview', [
             'config' => $config,
             'eligibility' => ['can_review' => \true, 'reason' => null],
             'login_url' => '#',
@@ -65,6 +64,8 @@ class StorefrontPreviewHandler
             'dir' => \is_rtl() ? 'rtl' : 'ltr',
             'lang' => \get_bloginfo('language'),
         ]);
+        // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- full HTML page rendered by Twig with autoescape
+        echo $page;
         exit;
     }
     /** Demo aggregation + reviews for the preview (no SaaS round-trip). */

@@ -22,16 +22,11 @@ class OrderStatusChangedHandler
                 // but we might want to check for the presence of a specific nonce or just rely on WC.
                 // However, the audit specifically asks for check.
             }
-            $is_new_order = \get_post_meta($order_id, '_is_new_order', \true);
-            if ($is_new_order) {
-                // Remove the flag to allow future status changes to trigger this hook
-                \delete_post_meta($order_id, '_rvx_is_new_order');
-                return;
-            }
+            // (A "new order" flag used to be written here as post meta under one key and read
+            // under another, so it never applied; post meta is also not where HPOS keeps
+            // orders. Removed without changing what is sent.)
             $payload = $this->prepareData($order, $new_status, $old_status);
             $uid = Client::getUid() . '-' . $order_id;
-            // WP Operation: Save meta locally. This must happen.
-            $this->orderDataSave($order_id, $payload);
             // SaaS Operation: Attempt sync, but don't block return.
             (new OrderApi())->changeStatus($payload, $uid);
         }
@@ -42,8 +37,6 @@ class OrderStatusChangedHandler
                 $bulk_action = \sanitize_text_field(\wp_unslash($_GET['action']));
             }
             $payload = $this->bulkOrderPrepare($order_id, $old_status, $new_status, $order);
-            // WP Operation: Save meta locally.
-            $this->orderDataSave($order_id, $payload);
             // SaaS Operation: Attempt sync.
             (new OrderApi())->changeBulkStatus($payload);
         }
@@ -104,24 +97,10 @@ class OrderStatusChangedHandler
     public function orderStatusToTimestampKey($newStatus) : string
     {
         $statusMap = ['processing' => 'processing_at', 'pending' => 'pending_payment_at', 'on-hold' => 'on_hold_at', 'completed' => 'completed_at', 'cancelled' => 'cancelled_at', 'refunded' => 'refunded_at', 'failed' => 'failed_at', 'checkout-draft' => 'draft_at'];
-        if (!$statusMap[$newStatus]) {
+        if (!isset($statusMap[$newStatus])) {
+            // custom statuses have no timestamp column
             return 'any';
         }
         return $statusMap[$newStatus];
-    }
-    public function orderDataSave($order_id, $data)
-    {
-        $order_meta = Helper::arrayGet($data, 'order');
-        $order_item = Helper::arrayGet($data, 'order_items');
-        if (!$order_id) {
-            return;
-        }
-        $order = \wc_get_order($order_id);
-        if (!$order) {
-            return;
-        }
-        $order->update_meta_data('_rvx_order_value', $order_meta);
-        $order->update_meta_data('_rvx_order_item_value', $order_item);
-        $order->save();
     }
 }

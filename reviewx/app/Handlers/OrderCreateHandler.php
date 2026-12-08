@@ -23,8 +23,6 @@ class OrderCreateHandler
             if (!$order) {
                 return \false;
             }
-            // WP Operation: Mark as new order. This MUST happen regardless of SaaS success.
-            \update_post_meta($order_id, '_rvx_is_new_order', \true);
             // SaaS Operation: Attempt sync, but don't roll back WP if it fails.
             // customerPayload() returns [] when the buyer has no identity yet — blocks /
             // Store-API checkout creates the order as a draft BEFORE the billing email is

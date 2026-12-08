@@ -28,6 +28,12 @@ final class Dispatcher
 {
     public const QUEUE_OPTION = 'rvx_sync_queue';
     public const RETRY_HOOK = 'reviewx_sync_retry';
+    /** Re-sends one order as a full row (see ordersToRefresh). */
+    public const ORDER_REFRESH_HOOK = 'reviewx_sync_order_refresh';
+    /** Two upserts of one order this many seconds apart may reach the cloud out of order. */
+    public const ORDER_BURST_WINDOW = 60;
+    /** Seconds before the re-send: past the window, so the re-send does not schedule another. */
+    public const ORDER_REFRESH_DELAY = 90;
     public const MAX_PER_REQUEST = 200;
     public const QUEUE_LIMIT = 50;
     // batches kept; older ones are dropped with a log entry
@@ -45,6 +51,7 @@ final class Dispatcher
         self::$booted = \true;
         \add_action('shutdown', [self::class, 'flush'], 5);
         \add_action(self::RETRY_HOOK, [self::class, 'drainQueue']);
+        \add_action(self::ORDER_REFRESH_HOOK, [self::class, 'refreshOrder']);
         // Also drain on a normal admin request: hosts with WP-Cron disabled would
         // otherwise keep failed batches forever.
         \add_action('admin_init', [self::class, 'maybeDrainQueue']);
@@ -179,6 +186,7 @@ final class Dispatcher
                 // is old again, and the settling window starts from now.
                 self::settle($plan ?? Freshness::plan($events));
                 self::retryFailed($events, $response, $code);
+                self::refreshOrders($events, self::resultsOf($response));
                 return;
             }
             if ($code === 422 || $code === 400) {
@@ -260,12 +268,103 @@ final class Dispatcher
             return isset($failed[(string) ($event['id'] ?? '')]);
         }));
     }
+    /**
+     * Orders the cloud may be holding in an old state.
+     *
+     * The cloud applies order upserts in queued jobs, several at a time, so two upserts of one
+     * order sent seconds apart (checkout, then a payment gateway or a shop manager moving the
+     * order on) can land in either order. When the older one lands last the cloud keeps the
+     * earlier status, and a `completed` order never gets its review request. A refund or
+     * restore of an order whose first upsert is still queued comes back `skipped`/`not_found`
+     * the same way. One more upsert of the order, once the queue has caught up, sets both right;
+     * an upsert changes nothing the cloud has already sent (the bulk sync sends them all again).
+     *
+     * @param array<int, array> $events delivered events
+     * @param array<int, array> $results the cloud's answer per event
+     * @param array<int, bool> $recent order ids whose previous upsert went out within ORDER_BURST_WINDOW
+     * @return int[] order ids
+     */
+    public static function ordersToRefresh(array $events, array $results, array $recent) : array
+    {
+        $missing = [];
+        foreach ($results as $result) {
+            if (($result['status'] ?? '') === 'skipped' && ($result['reason'] ?? '') === 'not_found' && isset($result['id'])) {
+                $missing[(string) $result['id']] = \true;
+            }
+        }
+        $upserted = [];
+        foreach ($events as $event) {
+            if (($event['entity'] ?? '') === 'Order' && ($event['op'] ?? '') === 'upsert') {
+                $upserted[self::orderIdOf($event)] = \true;
+            }
+        }
+        $ids = [];
+        foreach ($events as $event) {
+            if (($event['entity'] ?? '') !== 'Order') {
+                continue;
+            }
+            $orderId = self::orderIdOf($event);
+            $op = (string) ($event['op'] ?? '');
+            $refresh = $op === 'upsert' ? isset($recent[$orderId]) : \in_array($op, ['status', 'refund', 'restore'], \true) && isset($missing[(string) ($event['id'] ?? '')]) && !isset($upserted[$orderId]);
+            if ($orderId > 0 && $refresh) {
+                $ids[$orderId] = $orderId;
+            }
+        }
+        return \array_values($ids);
+    }
+    private static function orderIdOf(array $event) : int
+    {
+        $orderId = (int) ($event['payload']['wp_id'] ?? 0);
+        if ($orderId <= 0 && \preg_match('/^order-(\\d+)-/', (string) ($event['id'] ?? ''), $m)) {
+            $orderId = (int) $m[1];
+        }
+        return $orderId;
+    }
+    /**
+     * @param array<int, array> $events
+     * @param array<int, array> $results
+     */
+    private static function refreshOrders(array $events, array $results) : void
+    {
+        try {
+            $recent = [];
+            foreach ($events as $event) {
+                if (($event['entity'] ?? '') !== 'Order' || ($event['op'] ?? '') !== 'upsert') {
+                    continue;
+                }
+                $orderId = self::orderIdOf($event);
+                if ($orderId <= 0) {
+                    continue;
+                }
+                $key = 'rvx_sync_order_sent_' . $orderId;
+                if (\get_transient($key)) {
+                    $recent[$orderId] = \true;
+                }
+                \set_transient($key, \time(), self::ORDER_BURST_WINDOW);
+            }
+            foreach (self::ordersToRefresh($events, $results, $recent) as $orderId) {
+                if (!\wp_next_scheduled(self::ORDER_REFRESH_HOOK, [$orderId])) {
+                    \wp_schedule_single_event(\time() + self::ORDER_REFRESH_DELAY, self::ORDER_REFRESH_HOOK, [$orderId]);
+                }
+            }
+        } catch (\Throwable $e) {
+            self::log('error', 0, $events, $e->getMessage());
+        }
+    }
+    /** Cron: send one order as a full row, built now. */
+    public static function refreshOrder($orderId) : void
+    {
+        $orderId = (int) $orderId;
+        if ($orderId > 0) {
+            self::enqueue('Order', $orderId, 'upsert');
+        }
+    }
     /* ---- retry queue ---------------------------------------------------- */
     /** @param array<int, array> $events */
     private static function queue(array $events, int $attempts = 0) : void
     {
         $queue = self::queued();
-        $queue[] = ['events' => $events, 'attempts' => $attempts, 'next_at' => \time() + (self::BACKOFF[$attempts] ?? \end(self::BACKOFF)), 'queued_at' => \time()];
+        $queue[] = ['events' => $events, 'attempts' => $attempts, 'next_at' => \time() + (self::BACKOFF[$attempts] ?? self::BACKOFF[\count(self::BACKOFF) - 1]), 'queued_at' => \time()];
         if (\count($queue) > self::QUEUE_LIMIT) {
             $queue = \array_slice($queue, -self::QUEUE_LIMIT);
         }
@@ -291,6 +390,9 @@ final class Dispatcher
     }
     public static function maybeDrainQueue() : void
     {
+        if (\ReviewX\Utilities\SiteMove::isMoved()) {
+            return;
+        }
         $queue = self::queued();
         if (!$queue) {
             return;
@@ -303,6 +405,10 @@ final class Dispatcher
     /** Re-send every batch whose backoff has elapsed. */
     public static function drainQueue() : void
     {
+        if (\ReviewX\Utilities\SiteMove::isMoved()) {
+            return;
+            // queued for the old cloud site; cleared on resync
+        }
         $queue = self::queued();
         if (!$queue) {
             return;
@@ -324,7 +430,9 @@ final class Dispatcher
                 if ($delivered) {
                     // Late, but it got there: whatever this site shows from the cloud is old now.
                     self::settle(Freshness::plan($batch['events']));
-                    $failed = self::failedEvents($batch['events'], self::resultsOf($response));
+                    $results = self::resultsOf($response);
+                    $failed = self::failedEvents($batch['events'], $results);
+                    self::refreshOrders($batch['events'], $results);
                 }
             } catch (\Throwable $e) {
                 $ok = \false;
@@ -344,7 +452,7 @@ final class Dispatcher
                 continue;
             }
             $batch['attempts'] = $attempts;
-            $batch['next_at'] = \time() + (self::BACKOFF[$attempts] ?? \end(self::BACKOFF));
+            $batch['next_at'] = \time() + (self::BACKOFF[$attempts] ?? self::BACKOFF[\count(self::BACKOFF) - 1]);
             $keep[] = $batch;
         }
         if ($keep) {

@@ -29,8 +29,23 @@ final class Exporter
     public const DIR = 'reviewx';
     /** @var string[] */
     private array $errors = [];
-    public function __construct(private ?\ReviewX\Sync\Bulk\Lock $lock = null, private ?UserSyncService $users = null, private ?ProductSyncService $products = null, private ?ReviewSyncService $reviews = null, private ?OrderItemSyncService $orders = null, private ?DiscountSyncService $discounts = null, private ?DataSyncHandler $wc = null)
+    private ?\ReviewX\Sync\Bulk\Lock $lock;
+    private ?UserSyncService $users;
+    private ?ProductSyncService $products;
+    private ?ReviewSyncService $reviews;
+    private ?OrderItemSyncService $orders;
+    private ?DiscountSyncService $discounts;
+    private ?DataSyncHandler $wc;
+    // Assigned by hand, not promoted: the plugin supports PHP 7.4.
+    public function __construct(?\ReviewX\Sync\Bulk\Lock $lock = null, ?UserSyncService $users = null, ?ProductSyncService $products = null, ?ReviewSyncService $reviews = null, ?OrderItemSyncService $orders = null, ?DiscountSyncService $discounts = null, ?DataSyncHandler $wc = null)
     {
+        $this->lock = $lock;
+        $this->users = $users;
+        $this->products = $products;
+        $this->reviews = $reviews;
+        $this->orders = $orders;
+        $this->discounts = $discounts;
+        $this->wc = $wc;
         $this->users ??= new UserSyncService();
         $this->products ??= new ProductSyncService();
         $this->reviews ??= new ReviewSyncService();
@@ -147,7 +162,9 @@ final class Exporter
                 \ReviewX\Utilities\Helper::rvxLog('ReviewX sync source "' . $label . '" failed: ' . $e->getMessage());
             }
         }
-        $this->lock?->heartbeat();
+        if ($this->lock) {
+            $this->lock->heartbeat();
+        }
     }
 }
 // phpcs:enable WordPress.WP.AlternativeFunctions

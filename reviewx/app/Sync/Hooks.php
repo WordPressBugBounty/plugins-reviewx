@@ -241,14 +241,14 @@ final class Hooks
     {
         \ReviewX\Sync\Dispatcher::enqueue('Order', (int) $orderId, 'delete');
     }
+    /** Totals and status are read at shutdown (Events): a full refund only becomes `refunded` after this hook. */
     public static function orderRefunded($orderId, $refundId = 0) : void
     {
-        $order = \function_exists('wc_get_order') ? \wc_get_order((int) $orderId) : null;
-        \ReviewX\Sync\Dispatcher::enqueue('Order', (int) $orderId, 'refund', ['refunded_total' => $order ? (float) $order->get_total_refunded() : 0, 'status' => $order ? \ReviewX\Utilities\Helper::orderStatus($order->get_status()) : null]);
+        \ReviewX\Sync\Dispatcher::enqueue('Order', (int) $orderId, 'refund');
     }
     public static function orderItem($itemId, $item = null, $orderId = 0) : void
     {
-        if (!$item instanceof \ReviewX\WC_Order_Item_Product) {
+        if (!$item instanceof \WC_Order_Item_Product) {
             return;
         }
         \ReviewX\Sync\Dispatcher::enqueue('LineItem', (int) $itemId, 'upsert', ['order_id' => (int) ($orderId ?: $item->get_order_id())]);

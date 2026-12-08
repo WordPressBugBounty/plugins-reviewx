@@ -25,10 +25,8 @@ class ReviewSyncService extends \ReviewX\Services\Service
     protected $reviewTrashTime;
     protected $reviewMetaOrder;
     protected $reviewMetaOrderItem;
-    protected $orderCustomerRelation = [];
-    // wc_customer_lookup customer_id => stable identity suffix (user_id for registered,
-    // md5(email) for guests) matching the wp_unique_id format customers are synced with.
-    protected $customerIdentityRelation = [];
+    // order id => the order customer's wp_unique_id (see orderIdentity()).
+    protected array $orderIdentity = [];
     protected $criteria;
     protected $procesedReviews;
     protected $commentReplyRelation;
@@ -197,7 +195,9 @@ class ReviewSyncService extends \ReviewX\Services\Service
             'created_at' => $comment->comment_date_gmt ?: $comment->comment_date,
             'customer_id' => $this->getReviewCustomerId($comment),
             'order_wp_unique_id' => isset($this->reviewMetaOrder[$comment->comment_ID]) ? Client::getUid() . '-' . $this->reviewMetaOrder[$comment->comment_ID] : null,
-            'order_item_wp_unique_id' => $this->reviewMetaOrderItem[$comment->comment_ID] ?? null,
+            // Stored with the site uid of the day; after a move to a new domain (new uid) it must
+            // point at this site's order items.
+            'order_item_wp_unique_id' => \ReviewX\Sync\Payload\Line::rebaseUniqueId($this->reviewMetaOrderItem[$comment->comment_ID] ?? null),
             'ip' => $comment->comment_author_IP ?? null,
             // Resolved here, not in the cloud: a bulk sync would otherwise make one
             // outbound geolocation request per review.
@@ -205,16 +205,33 @@ class ReviewSyncService extends \ReviewX\Services\Service
             'criterias' => $this->reviewMultiCriteriasRating[$comment->comment_ID] ?? null,
         ]);
     }
+    /**
+     * The order's customer as the cloud knows it, same rule as OrderPayload: the account when
+     * the order has one, else the billing email (guest).
+     */
+    private static function orderIdentity(int $orderId) : ?string
+    {
+        if ($orderId <= 0 || !\function_exists('wc_get_order')) {
+            return null;
+        }
+        $order = \wc_get_order($orderId);
+        if (!$order instanceof \WC_Order) {
+            return null;
+        }
+        $userId = (int) $order->get_customer_id();
+        if ($userId > 0) {
+            return \ReviewX\Sync\Payload\Line::uniqueId($userId);
+        }
+        $email = (string) $order->get_billing_email();
+        return $email !== '' ? \ReviewX\Sync\Payload\Line::guestUniqueId($email) : null;
+    }
     private function getReviewCustomerId($comment) : ?string
     {
         $orderId = $this->reviewMetaOrder[$comment->comment_ID] ?? null;
         // If we have an order ID, resolve the order's customer to the same identity the
         // customer records are synced with: user_id for registered, md5(email) for guests.
-        if ($orderId && isset($this->orderCustomerRelation[(int) $orderId])) {
-            $lookupId = (int) $this->orderCustomerRelation[(int) $orderId];
-            if (isset($this->customerIdentityRelation[$lookupId])) {
-                return Client::getUid() . '-' . $this->customerIdentityRelation[$lookupId];
-            }
+        if ($orderId && isset($this->orderIdentity[(int) $orderId])) {
+            return $this->orderIdentity[(int) $orderId];
         }
         // Fallback to comment user_id, but only if it's not likely to be an admin
         if ($comment->user_id) {
@@ -231,7 +248,30 @@ class ReviewSyncService extends \ReviewX\Services\Service
     public function syncReviewMata(array $commentIds = []) : void
     {
         $this->resetReviewMetaState();
-        $query = DB::table('commentmeta')->whereIn('meta_key', ['rvx_review_version', 'rvx_title', 'rvx_comment_title', 'reviewx_title', 'verified', 'rating', 'rvx_criterias', 'reviewx_rating', 'rvx_attachments', 'reviewx_attachments', 'reviewx_video_url', 'is_recommended', 'reviewx_recommended', 'is_anonymous', 'reviewx_anonymous', '_wp_trash_meta_status', '_wp_trash_meta_time', 'reviewx_order', 'rvx_comment_order_item']);
+        $query = DB::table('commentmeta')->whereIn('meta_key', [
+            'rvx_review_version',
+            'rvx_title',
+            'rvx_comment_title',
+            'reviewx_title',
+            'verified',
+            'rating',
+            'rvx_criterias',
+            'reviewx_rating',
+            'rvx_attachments',
+            'reviewx_attachments',
+            'reviewx_video_url',
+            'is_recommended',
+            'reviewx_recommended',
+            'is_anonymous',
+            'reviewx_anonymous',
+            '_wp_trash_meta_status',
+            '_wp_trash_meta_time',
+            // The order a review was written for: `rvx_order` from the ReviewX 2.x/3.x forms
+            // (My Account, request email), `reviewx_order` from ReviewX 1.x.
+            'rvx_order',
+            'reviewx_order',
+            'rvx_comment_order_item',
+        ]);
         if (!empty($commentIds)) {
             $query->whereIn('comment_id', $commentIds);
         }
@@ -243,8 +283,10 @@ class ReviewSyncService extends \ReviewX\Services\Service
             foreach ($allCommentMeta as $commentMeta) {
                 $commentId = $commentMeta->comment_id;
                 $this->reviewMetaIdsSeen[$commentId] = \true;
-                if ($commentMeta->meta_key === 'reviewx_order') {
-                    $this->reviewMetaOrder[$commentId] = $commentMeta->meta_value;
+                // Only `reviewx_order` used to be read, so reviews from the current forms were
+                // synced without their order. `rvx_order` wins when a review has both.
+                if (($commentMeta->meta_key === 'rvx_order' || $commentMeta->meta_key === 'reviewx_order' && !isset($this->reviewMetaOrder[$commentId])) && (int) $commentMeta->meta_value > 0) {
+                    $this->reviewMetaOrder[$commentId] = (int) $commentMeta->meta_value;
                     $orderIds[] = (int) $commentMeta->meta_value;
                 }
                 if ($commentMeta->meta_key === 'rvx_comment_order_item') {
@@ -317,26 +359,17 @@ class ReviewSyncService extends \ReviewX\Services\Service
                     $this->reviewTrashTime[$commentId] = $commentMeta->meta_value;
                 }
             }
-            // Pre-fetch customer IDs for found orders to avoid N+1 queries
-            if (!empty($orderIds)) {
-                $orderStats = DB::table('wc_order_stats')->whereIn('order_id', \array_unique($orderIds))->select(['order_id', 'customer_id'])->get();
-                foreach ($orderStats as $stat) {
-                    $this->orderCustomerRelation[(int) $stat->order_id] = (int) $stat->customer_id;
+            // The customer of each linked order, keyed the way customers are synced
+            // (user id, or md5 of the email for guests). Read from the order itself:
+            // WooCommerce Analytics tables (wc_order_stats) are missing or empty when
+            // Analytics is off, which used to abort the whole reviews export.
+            foreach (\array_unique($orderIds) as $orderId) {
+                if (isset($this->orderIdentity[(int) $orderId])) {
+                    continue;
                 }
-                // wc_order_stats.customer_id is the ANALYTICS lookup id, not a WP user id.
-                // Customers are synced keyed by user_id (registered) or md5(email) (guest),
-                // so resolve each lookup id to that same identity — otherwise every
-                // order-linked review resolved to a wp_unique_id no customer ever has.
-                $lookupIds = \array_unique(\array_values($this->orderCustomerRelation));
-                if (!empty($lookupIds) && Helper::tableExists('wc_customer_lookup')) {
-                    $lookupRows = DB::table('wc_customer_lookup')->whereIn('customer_id', $lookupIds)->select(['customer_id', 'user_id', 'email'])->get();
-                    foreach ($lookupRows as $row) {
-                        if (!empty($row->user_id)) {
-                            $this->customerIdentityRelation[(int) $row->customer_id] = (string) (int) $row->user_id;
-                        } elseif (!empty($row->email)) {
-                            $this->customerIdentityRelation[(int) $row->customer_id] = \md5(\strtolower($row->email));
-                        }
-                    }
+                $identity = self::orderIdentity((int) $orderId);
+                if ($identity !== null) {
+                    $this->orderIdentity[(int) $orderId] = $identity;
                 }
             }
         });
@@ -355,7 +388,7 @@ class ReviewSyncService extends \ReviewX\Services\Service
         $this->reviewTrashTime = [];
         $this->reviewMetaOrder = [];
         $this->reviewMetaOrderItem = [];
-        $this->orderCustomerRelation = [];
+        $this->orderIdentity = [];
         $this->reviewMetaIdsSeen = [];
         $this->reviewMetaTitleV2 = [];
         $this->reviewMetaCommentTitleV2 = [];
