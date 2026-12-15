@@ -11,6 +11,7 @@ use ReviewX\Api\BaseApi;
 use ReviewX\Api\SyncApi;
 use ReviewX\Api\WebhookRequestApi;
 use ReviewX\Sync\Payload\Line;
+use ReviewX\Utilities\Auth\Client;
 use ReviewX\Utilities\Helper;
 /**
  * Gets an export file to the cloud.
@@ -26,6 +27,10 @@ final class Transport
     public const CHUNK_BYTES = 16 * 1024 * 1024;
     // nginx on the cloud caps a request at 50 MB
     public const PROBE_TRANSIENT = 'rvx_saas_sync_v2';
+    /** A probe the cloud refused (401/403/426): asked again after REFUSED_TTL, not on every call. */
+    public const REFUSED_TRANSIENT = 'rvx_saas_sync_probe_refused';
+    public const REFUSED_TTL = 300;
+    // 5 minutes
     /** @var string[] why a preferred transport was skipped (kept in the run log) */
     private array $notes = [];
     public function notes() : array
@@ -42,6 +47,14 @@ final class Transport
         if ($cached === 'v1') {
             return Line::SCHEMA_V1;
         }
+        // Not connected: there is no token, so the probe could only be refused (426). Same
+        // answer as a refused probe, without asking: legacy hooks asked on every change.
+        if (!Client::has()) {
+            return Line::SCHEMA_V1;
+        }
+        if (\get_transient(self::REFUSED_TRANSIENT)) {
+            return Line::SCHEMA_V1;
+        }
         try {
             $response = (new SyncApi())->status('product');
             $code = (int) $response->getStatusCode();
@@ -52,7 +65,12 @@ final class Transport
         // connected yet (or was mid-reconnect) answers 401/426/0 — remembering
         // "no v2" from that would keep the plugin on the old contract long
         // after the connection is healthy.
-        if ($code === 0 || \in_array($code, [401, 403, 426], \true) || $code >= 500) {
+        if (\in_array($code, [401, 403, 426], \true)) {
+            // Still not remembered as "no v2" (see above), only as "do not ask again yet".
+            \set_transient(self::REFUSED_TRANSIENT, 1, self::REFUSED_TTL);
+            return Line::SCHEMA_V1;
+        }
+        if ($code === 0 || $code >= 500) {
             return Line::SCHEMA_V1;
         }
         $v2 = $code !== 404;
@@ -62,6 +80,7 @@ final class Transport
     public static function forgetProbe() : void
     {
         \delete_transient(self::PROBE_TRANSIENT);
+        \delete_transient(self::REFUSED_TRANSIENT);
     }
     /**
      * True when the cloud was found, within the last probe, to lack API v2. Answers from the

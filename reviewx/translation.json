@@ -698,5 +698,16 @@
   "rvx_reviews_title": "Reviews",
   "rvx_request_email_card_help": "The first email asking a customer for a review.",
   "rvx_follow_up_email_card_help": "A second request for customers who have not reviewed yet.",
-  "rvx_live_preview": "Live preview"
+  "rvx_live_preview": "Live preview",
+  "rvx_review_link_portal": "ReviewX review page",
+  "rvx_review_link_product": "Product page on this store",
+  "rvx_review_link_custom": "My own page (custom URL)",
+  "rvx_review_link_product_help": "Opens the product page with the review form ready, the customer's name and email filled in and the review linked to the order.",
+  "rvx_review_link_custom_help": "Use any page of your site. Placeholders are filled in for each product:",
+  "rvx_review_link_portal_help": "A review page hosted by ReviewX. Works for every product, with no setup.",
+  "rvx_review_page": "Review page",
+  "rvx_review_page_help": "Where the Write a review buttons in review and discount emails take the customer.",
+  "rvx_review_page_url": "Review page URL",
+  "rvx_review_page_url_invalid": "Enter a full address that starts with https:// or http://.",
+  "rvx_review_page_custom_note": "To collect the review on that page with the ReviewX form ready and filled in, add the [rvx-review-form] shortcode and keep rvx_review={token}&rvx_item={order_item} in the URL."
 }

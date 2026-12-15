@@ -3,11 +3,11 @@ Contributors: reviewx, jouleslabs7, re_enter_rupok, arnaim, mhrubel, sadhinsabbi
 Donate link: https://reviewx.io
 Tags: woocommerce reviews, product reviews, review reminder, photo reviews, customer reviews
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 3.1
 WC tested up to: 11.3
-Stable tag: 3.1.0
+Stable tag: 3.2.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -241,6 +241,12 @@ Yes. ReviewX is translation ready, right-to-left ready and works with WPML and L
 15. Widget settings for every post type, with a live preview.
 
 == Changelog ==
+= 3.2.0 - 12-14-2026 =
+- Fixed: a store that is not connected to ReviewX Cloud no longer sends requests the cloud can only refuse. Before, every order, customer and product change sent several such requests.
+- Fixed: when ReviewX Cloud refuses the store's settings report (store inactive, plugin deactivated in your account, or key rejected), ReviewX tries again after an hour instead of on every page view. If ReviewX Cloud cannot be reached, it tries again after 15 minutes. A change to the settings is still reported straight away.
+- Improved: after ReviewX Cloud refuses the sync check, ReviewX waits 5 minutes before asking again instead of asking on every change. Reconnecting the store checks again at once.
+- Improved: fewer requests to ReviewX Cloud overall, so sites on slow hosting spend less time waiting on it.
+
 = 3.1.0 - 12-07-2026 =
 - New: review emails can open a review page instead of showing the form inside the email. Choose the ReviewX review page, the product page on your store, or your own page (with placeholders such as {token} and {product_id}). On the product page and in the [rvx-review-form] and [rvx-woo-reviews] shortcodes the form opens ready, with the customer's name and email filled in and the review linked to their order.
 - New: ReviewX detects when your store has moved to a new domain and pauses syncing until you confirm the move; the store is then reconnected and resynced on the new address.
@@ -325,6 +331,9 @@ Yes. ReviewX is translation ready, right-to-left ready and works with WPML and L
 Older versions: see the [full changelog](https://reviewx.io/changelog/).
 
 == Upgrade Notice ==
+
+= 3.2.0 =
+ReviewX sends far fewer requests to ReviewX Cloud: a store that is not connected sends none, and refused requests are retried after a pause instead of on every page view.
 
 = 3.1.0 =
 Review emails can now link to a review page on your store. Order products, orders in custom statuses and HPOS stores now sync correctly, and moved domains are detected. Your store runs one full sync with ReviewX Cloud after updating.

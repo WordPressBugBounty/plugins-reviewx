@@ -3,7 +3,7 @@
  * Plugin Name: ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings
  * Plugin URI:  https://reviewx.io
  * Description: WooCommerce product reviews with photo reviews, review reminder emails, discounts for reviews, multi-criteria ratings and Google rich snippets. Works on any post type.
- * Version:     3.1.0
+ * Version:     3.2.0
  * Author:      ReviewX
  * Author URI:  https://reviewx.io
  * Text Domain: reviewx
@@ -25,7 +25,7 @@ if (defined('REVIEWX_BOOTSTRAPPED')) {
 
 define('REVIEWX_BOOTSTRAPPED', true);
 
-defined('REVIEWX_VERSION') || define('REVIEWX_VERSION', '3.1.0');
+defined('REVIEWX_VERSION') || define('REVIEWX_VERSION', '3.2.0');
 defined('REVIEWX_DIR_PATH') || define('REVIEWX_DIR_PATH', plugin_dir_path(__FILE__));
 defined('REVIEWX_DIR_NAME') || define('REVIEWX_DIR_NAME', basename(REVIEWX_DIR_PATH));
 defined('REVIEWX_PREFIX') || define('REVIEWX_PREFIX', 'rvx_');

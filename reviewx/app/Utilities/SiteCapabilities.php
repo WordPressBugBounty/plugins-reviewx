@@ -82,13 +82,31 @@ class SiteCapabilities
             return \false;
         }
         $value = ['woocommerce_active' => $this->woocommerceActive(), 'product_reviews_enabled' => $this->productReviewsEnabled()];
+        $code = 0;
         try {
             $response = (new SiteApi())->capabilities($value);
-            $ok = BaseApi::isV2Missing($response) || $response->getStatusCode() === 200;
+            $code = (int) $response->getStatusCode();
+            $ok = BaseApi::isV2Missing($response) || $code === 200;
         } catch (\Throwable $e) {
             $ok = \false;
         }
-        \update_option(self::LAST_PUSH_OPTION, ['at' => $ok ? \time() : 0, 'value' => $value], \false);
+        // A failed push is retried later, not on the next page view: pushIfDrifted() runs on
+        // every front-end request, and a store the cloud refuses (inactive store, deactivated
+        // plugin, rejected key) posted again on each one. 'at' is set back so the daily check
+        // falls due after the retry delay; a changed value is still pushed straight away.
+        $at = $ok ? \time() : \time() - \DAY_IN_SECONDS + self::retryDelay($code);
+        \update_option(self::LAST_PUSH_OPTION, ['at' => $at, 'value' => $value], \false);
         return $ok;
+    }
+    /** Seconds until a failed push is tried again. */
+    public static function retryDelay(int $code) : int
+    {
+        // Refused (inactive store, deactivated plugin, rejected key or payload): it will not
+        // change by itself within minutes.
+        if ($code >= 400 && $code < 500 && $code !== 408 && $code !== 429) {
+            return \HOUR_IN_SECONDS;
+        }
+        // Unreachable, timed out, rate limited or a cloud error.
+        return 15 * \MINUTE_IN_SECONDS;
     }
 }

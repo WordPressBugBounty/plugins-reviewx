@@ -11,6 +11,12 @@ class BaseApi extends AbstractApi
 {
     protected $response = \ReviewX\Api\ApiResponse::class;
     protected array $config = ['http_errors' => \false, 'timeout' => 60.0, 'connect_timeout' => 15.0];
+    /**
+     * Whether this client's calls need the store's token. AuthApi and SiteApi turn it off:
+     * connecting, the reachability check and the move report run before a store is connected
+     * (or after it was disconnected) and the cloud answers them without one.
+     */
+    protected bool $requiresConnection = \true;
     public function __construct($request = null)
     {
         $verify = \true;
@@ -58,6 +64,14 @@ class BaseApi extends AbstractApi
         // may reach the old cloud site from here except the move report and the resync.
         if (\ReviewX\Utilities\SiteMove::isMoved() && !\ReviewX\Utilities\SiteMove::allowsUri($uri)) {
             return $this->siteMovedResponse();
+        }
+        // A store that is not connected has no token to send (Helper::getAuthToken() is empty
+        // on the same check), and the cloud refuses every such call with 426. Sync hooks fired
+        // those refused calls on each order, customer and product change. The same 426 is
+        // answered here instead, so callers behave exactly as before, without the request.
+        // Storefront endpoints are public and keep going out.
+        if ($this->requiresConnection && !Client::has() && !self::isPublicUri($uri)) {
+            return $this->notConnectedResponse();
         }
         try {
             $response = $send();
@@ -115,6 +129,19 @@ class BaseApi extends AbstractApi
         $body = (string) \wp_json_encode(['status' => 'ERROR', 'code' => 409, 'message' => \__('ReviewX is paused because this site moved to a new domain. Resync it from the ReviewX dashboard.', 'reviewx'), 'data' => ['reason' => 'site_moved']]);
         $responseClass = $this->response;
         return new $responseClass($this->request, new \ReviewX\GuzzleHttp\Psr7\Response(409, ['Content-Type' => 'application/json', 'X-Reviewx-Site-Moved' => '1'], $body));
+    }
+    /** Storefront endpoints are served without a store token. */
+    private static function isPublicUri(string $uri) : bool
+    {
+        return \strpos(\ltrim($uri, '/'), 'storefront/') === 0;
+    }
+    /** The cloud's own answer to a call without a token (JwtAuthMiddleware), made locally. */
+    private function notConnectedResponse()
+    {
+        $message = 'Please update ReviewX plugin to the latest version to continue.';
+        $body = (string) \wp_json_encode(['error' => $message, 'message' => $message, 'data' => ['error' => $message, 'message' => $message]]);
+        $responseClass = $this->response;
+        return new $responseClass($this->request, new \ReviewX\GuzzleHttp\Psr7\Response(426, ['Content-Type' => 'application/json', 'X-Reviewx-Not-Connected' => '1'], $body));
     }
     private function unreachableResponse(string $method, string $uri, \Throwable $e)
     {

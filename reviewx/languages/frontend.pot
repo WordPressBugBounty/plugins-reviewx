@@ -23,6 +23,9 @@ msgstr ""
 msgid "A queued sync was never picked up, so background tasks on this site look stalled. Sync now re-queues it and pings WP-Cron; if it keeps happening, check DISABLE_WP_CRON or your host's cron setup."
 msgstr ""
 
+msgid "A review page hosted by ReviewX. Works for every product, with no setup."
+msgstr ""
+
 msgid "A second request for customers who have not reviewed yet."
 msgstr ""
 
@@ -707,6 +710,9 @@ msgstr ""
 msgid "Encryption"
 msgstr ""
 
+msgid "Enter a full address that starts with https:// or http://."
+msgstr ""
+
 msgid "Enter a valid email address"
 msgstr ""
 
@@ -1067,6 +1073,9 @@ msgstr ""
 msgid "Move to trash"
 msgstr ""
 
+msgid "My own page (custom URL)"
+msgstr ""
+
 msgid "Name"
 msgstr ""
 
@@ -1190,6 +1199,9 @@ msgstr ""
 msgid "Opened"
 msgstr ""
 
+msgid "Opens the product page with the review form ready, the customer's name and email filled in and the review linked to the order."
+msgstr ""
+
 msgid "optional"
 msgstr ""
 
@@ -1311,6 +1323,9 @@ msgid "Product is the default look. Other post types inherit it or keep their ow
 msgstr ""
 
 msgid "Product Name & ID"
+msgstr ""
+
+msgid "Product page on this store"
 msgstr ""
 
 msgid "Product review cache"
@@ -1472,6 +1487,12 @@ msgstr ""
 msgid "Review on multi-criteria"
 msgstr ""
 
+msgid "Review page"
+msgstr ""
+
+msgid "Review page URL"
+msgstr ""
+
 msgid "Review reminder"
 msgstr ""
 
@@ -1542,6 +1563,9 @@ msgid "ReviewX keeps a copy of your products, reviews, orders, customers and cou
 msgstr ""
 
 msgid "ReviewX purges these automatically when reviews or settings change."
+msgstr ""
+
+msgid "ReviewX review page"
 msgstr ""
 
 msgid "Reward customers with a discount when they add a photo or video to their review after receiving this request. This encourages them to share more detailed feedback."
@@ -1901,6 +1925,9 @@ msgstr ""
 msgid "to"
 msgstr ""
 
+msgid "To collect the review on that page with the ReviewX form ready and filled in, add the [rvx-review-form] shortcode and keep rvx_review={token}&rvx_item={order_item} in the URL."
+msgstr ""
+
 msgid "Tools"
 msgstr ""
 
@@ -1994,6 +2021,9 @@ msgstr ""
 msgid "Usage restriction"
 msgstr ""
 
+msgid "Use any page of your site. Placeholders are filled in for each product:"
+msgstr ""
+
 msgid "Use default"
 msgstr ""
 
@@ -2034,6 +2064,9 @@ msgid "Week"
 msgstr ""
 
 msgid "When to notify"
+msgstr ""
+
+msgid "Where the Write a review buttons in review and discount emails take the customer."
 msgstr ""
 
 msgid "Who can send reviews on your shop?"

@@ -9,6 +9,8 @@ use ReviewX\Apiz\Http\Response;
  */
 class SiteApi extends \ReviewX\Api\BaseApi
 {
+    /** Called before a store is connected, or for a store that moved; see BaseApi. */
+    protected bool $requiresConnection = \false;
     /** @param array{woocommerce_active?: bool, product_reviews_enabled?: bool} $data */
     public function capabilities(array $data) : Response
     {

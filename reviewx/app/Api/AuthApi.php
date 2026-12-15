@@ -6,6 +6,8 @@ use ReviewX\Apiz\Http\Response;
 use Exception;
 class AuthApi extends \ReviewX\Api\BaseApi
 {
+    /** Called before a store is connected, or for a store that moved; see BaseApi. */
+    protected bool $requiresConnection = \false;
     /**
      * @param array $data
      * @return Response
