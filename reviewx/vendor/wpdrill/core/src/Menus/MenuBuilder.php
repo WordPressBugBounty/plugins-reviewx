@@ -34,7 +34,7 @@ class MenuBuilder
         }
         return $this->menu;
     }
-    public function remove(string $slug, string $submenuSlug = null)
+    public function remove(string $slug, ?string $submenuSlug = null)
     {
         if ($submenuSlug) {
             remove_submenu_page($slug, $submenuSlug);

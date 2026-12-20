@@ -28,6 +28,7 @@ class PluginUninstallerHandler
         (new \ReviewX\Services\CacheServices())->removeCache();
         \ReviewX\Utilities\Plan::forgetAll();
         \ReviewX\Utilities\BillingNotices::uninstall();
+        \ReviewX\Utilities\StoreTransfers::uninstall();
         (new \ReviewX\Services\Api\LoginService())->resetPostMeta();
         // Continue uninstall cleanly
         return \true;

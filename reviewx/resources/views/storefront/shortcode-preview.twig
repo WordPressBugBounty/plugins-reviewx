@@ -21,6 +21,7 @@
 <body>
   {{ html|raw }}
   {% if color_mode_js|default('') %}<script>{{ color_mode_js|raw }}</script>{% endif %}
+  {% if config_js|default('') %}<script>{{ config_js|raw }}</script>{% endif %}
   {% for src in assets.js %}<script src="{{ src }}"{% if src matches '/alpine\\.js/' %} defer{% endif %}></script>{% endfor %}
   <script>
     // Tell the parent how tall we are so the iframe can grow with the content.

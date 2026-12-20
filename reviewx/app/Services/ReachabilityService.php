@@ -48,7 +48,9 @@ class ReachabilityService extends \ReviewX\Services\Service
         }
         if (!$force) {
             $cached = \get_transient(self::RESULT_TRANSIENT);
-            if (\is_array($cached)) {
+            // A result (and its pass) is for one domain: after a domain change, check again.
+            if (\is_array($cached) && ($cached['domain'] ?? '') === Helper::getWpDomainNameOnly()) {
+                unset($cached['domain']);
                 return $cached;
             }
         }
@@ -75,12 +77,12 @@ class ReachabilityService extends \ReviewX\Services\Service
         if ($status !== 200) {
             \delete_option(self::PASS_OPTION);
             $result = $this->result(\false, $body['data']['reason'] ?? 'unreachable', $message);
-            \set_transient(self::RESULT_TRANSIENT, $result, self::RESULT_TTL);
+            \set_transient(self::RESULT_TRANSIENT, $result + ['domain' => Helper::getWpDomainNameOnly()], self::RESULT_TTL);
             return $result;
         }
         \update_option(self::PASS_OPTION, $body['data']['pass'] ?? '', \true);
         $result = $this->result(\true, $body['data']['reason'] ?? 'verified', $message);
-        \set_transient(self::RESULT_TRANSIENT, $result, self::RESULT_TTL);
+        \set_transient(self::RESULT_TRANSIENT, $result + ['domain' => Helper::getWpDomainNameOnly()], self::RESULT_TTL);
         return $result;
     }
     /**

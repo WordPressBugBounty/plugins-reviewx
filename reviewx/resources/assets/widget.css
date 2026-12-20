@@ -668,6 +668,51 @@ html[data-rvx-theme='dark'],
   outline-offset: 1px !important;
 }
 
+/* Rating rows and star buttons are <button>s: themes give buttons height, padding, borders, margins
+   and hover/focus fills (a grey box behind a hovered star, tall gaps between the rating bars).
+   These two are drawn by us only, so the reset wins outright here. */
+
+.rvx-storefront .rvx-aggregation__row,
+.rvx-storefront .rvx-aggregation__row:is(:hover, :focus, :active) {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 2px 5px !important;
+  margin-inline: 0 !important;
+  margin-bottom: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: inherit !important;
+  font-size: inherit !important;
+  line-height: 20px !important;
+  text-transform: none !important;
+  letter-spacing: normal !important;
+  text-decoration: none !important;
+}
+
+.rvx-storefront .rvx-aggregation__row:not(:disabled):hover {
+  background: rgb(var(--rvx-c-surface-sunken)) !important;
+}
+
+.rvx-storefront .rvx-star-input__star,
+.rvx-storefront .rvx-star-input__star:is(:hover, :focus, :active) {
+  width: auto !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 0 !important;
+  padding: 2px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  color: inherit !important;
+  line-height: 0 !important;
+  text-decoration: none !important;
+}
+
 /* Hidden-but-accessible (screen readers). */
 
 .rvx-storefront .rvx-sr-only {
@@ -716,6 +761,220 @@ html[data-rvx-theme='dark'],
 .rvx-storefront .rvx-scrollbar::-webkit-scrollbar-thumb {
   background: rgb(var(--rvx-c-line-strong));
   border-radius: 4px;
+}
+
+/* Questions & answers (resources/views/storefront/qa). */
+
+.rvx-storefront.rvx-qa [hidden] {
+  display: none !important;
+}
+
+/* Tailwind's reset is off in shops, so a border width alone draws nothing. */
+
+.rvx-storefront.rvx-qa :where(.rvx-border) {
+  border-style: solid;
+}
+
+.rvx-storefront.rvx-qa .rvx-input {
+  font-weight: 400 !important;
+}
+
+.rvx-storefront .rvx-qa__mine:not(:empty) {
+  margin-bottom: 12px;
+}
+
+.rvx-storefront .rvx-qa__textarea.rvx-input {
+  min-height: 64px !important;
+}
+
+.rvx-storefront .rvx-qa__search.rvx-input {
+  flex: 1 1 200px;
+  width: auto !important;
+  max-width: 360px;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+       appearance: none;
+}
+
+.rvx-storefront .rvx-qa__menu li:focus {
+  outline: none;
+}
+
+/* Threads: a line and one step in per level; the last step is shared by everything deeper. */
+
+.rvx-storefront .rvx-qa__reply {
+  --rvx-qa-step: 12px;
+  margin-inline-start: calc((var(--rvx-qa-narrow) - 1) * var(--rvx-qa-step));
+  padding-inline-start: 12px;
+  border-inline-start: 2px solid rgb(var(--rvx-c-line));
+}
+
+.rvx-storefront .rvx-qa__reply--best {
+  border-inline-start-color: rgb(var(--rvx-c-success));
+}
+
+.rvx-storefront .rvx-qa__reply--n1 {
+  --rvx-qa-narrow: 1;
+}
+
+.rvx-storefront .rvx-qa__reply--n2 {
+  --rvx-qa-narrow: 2;
+}
+
+@media (min-width: 640px) {
+  .rvx-storefront .rvx-qa__reply {
+    --rvx-qa-step: 24px;
+    margin-inline-start: calc((var(--rvx-qa-wide) - 1) * var(--rvx-qa-step));
+  }
+
+  .rvx-storefront .rvx-qa__reply--w1 {
+    --rvx-qa-wide: 1;
+  }
+
+  .rvx-storefront .rvx-qa__reply--w2 {
+    --rvx-qa-wide: 2;
+  }
+
+  .rvx-storefront .rvx-qa__reply--w3 {
+    --rvx-qa-wide: 3;
+  }
+
+  .rvx-storefront .rvx-qa__reply--w4 {
+    --rvx-qa-wide: 4;
+  }
+}
+
+/* The question an email link or a similar-question link points to. */
+
+.rvx-storefront .rvx-qa__question--target {
+  box-shadow: 0 0 0 2px var(--rvx-sf-brand);
+}
+
+/* Question styles (Widget settings > Style). Threads is the card stack above. */
+
+/* Q & A: rows split by a line, no cards. */
+
+.rvx-storefront.rvx-qa--pairs .rvx-qa__list > * + * {
+  margin-top: 0 !important;
+}
+
+.rvx-storefront .rvx-qa__item {
+  border-bottom: 1px solid rgb(var(--rvx-c-line));
+  padding: 20px 0;
+}
+
+.rvx-storefront .rvx-qa__list > .rvx-qa__item:first-child {
+  border-top: 1px solid rgb(var(--rvx-c-line));
+}
+
+/* The rest of the thread, until "See all replies" is pressed. */
+
+.rvx-storefront .rvx-qa__item:not(.rvx-qa__question--all) .rvx-qa__all,
+.rvx-storefront .rvx-qa__item:not(.rvx-qa__question--all) .rvx-qa__in-all,
+.rvx-storefront .rvx-qa__question--all .rvx-qa__top,
+.rvx-storefront .rvx-qa__question--all .rvx-qa__see-all {
+  display: none !important;
+}
+
+.rvx-storefront .rvx-qa__question--all .rvx-qa__all {
+  margin-top: 0 !important;
+}
+
+/* Q & A: a Q and an A in a column of their own, the text beside them. */
+
+.rvx-storefront .rvx-qa__pair {
+  display: grid;
+  grid-template-columns: 28px minmax(0, 1fr);
+  gap: 12px;
+  align-items: start;
+}
+
+.rvx-storefront .rvx-qa__mark {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+  background: var(--rvx-sf-brand);
+  color: #fff;
+}
+
+.rvx-storefront .rvx-qa__mark--a {
+  background: rgb(var(--rvx-c-surface-sunken));
+  color: rgb(var(--rvx-c-fg));
+  border: 1px solid rgb(var(--rvx-c-line));
+}
+
+.rvx-storefront .rvx-qa__pair .rvx-qa__question-text,
+.rvx-storefront .rvx-qa__pair .rvx-qa__top,
+.rvx-storefront .rvx-qa__pair .rvx-qa__none {
+  min-height: 28px;
+  padding-top: 2px;
+}
+
+/* Accordion: only the questions show; a question opens to its whole conversation. */
+
+.rvx-storefront .rvx-qa__toggle {
+  display: none !important;
+}
+
+.rvx-storefront.rvx-qa--accordion .rvx-qa__list > * + * {
+  margin-top: 8px !important;
+}
+
+.rvx-storefront .rvx-qa__fold {
+  padding: 14px 16px;
+}
+
+.rvx-storefront .rvx-qa__fold .rvx-qa__question-text {
+  cursor: pointer;
+}
+
+.rvx-storefront .rvx-qa__fold .rvx-qa__toggle {
+  display: inline-flex !important;
+  flex-shrink: 0;
+  white-space: nowrap;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  cursor: pointer;
+}
+
+.rvx-storefront .rvx-qa__fold .rvx-qa__toggle svg {
+  transition: transform 0.15s ease;
+}
+
+.rvx-storefront .rvx-qa__fold.rvx-qa__question--open .rvx-qa__toggle svg {
+  transform: rotate(180deg);
+}
+
+.rvx-storefront .rvx-qa__fold .rvx-qa__body {
+  padding-top: 10px;
+}
+
+.rvx-storefront .rvx-qa__fold:not(.rvx-qa__question--open) .rvx-qa__body {
+  display: none;
+}
+
+@media (max-width: 479px) {
+  .rvx-storefront .rvx-qa__fold .rvx-qa__head {
+    flex-wrap: wrap;
+  }
+
+  .rvx-storefront .rvx-qa__fold .rvx-qa__toggle span {
+    display: none;
+  }
+}
+
+/* Q & A rows sit beside a letter: replies keep the small step at every width. */
+
+.rvx-storefront .rvx-qa__item .rvx-qa__reply {
+  margin-inline-start: calc((var(--rvx-qa-narrow) - 1) * 12px) !important;
 }
 
 .rvx-storefront .rvx-sr-only {
@@ -804,6 +1063,10 @@ html[data-rvx-theme='dark'],
   top: 8px;
 }
 
+.rvx-storefront .rvx-z-10 {
+  z-index: 10;
+}
+
 .rvx-storefront .rvx-z-dropdown {
   z-index: var(--rvx-z-dropdown);
 }
@@ -838,6 +1101,10 @@ html[data-rvx-theme='dark'],
   margin-bottom: 16px;
 }
 
+.rvx-storefront .rvx-mb-space20 {
+  margin-bottom: 20px;
+}
+
 .rvx-storefront .rvx-mb-space8 {
   margin-bottom: 8px;
 }
@@ -868,6 +1135,10 @@ html[data-rvx-theme='dark'],
 
 .rvx-storefront .rvx-mt-\[4px\] {
   margin-top: 4px;
+}
+
+.rvx-storefront .rvx-mt-\[6px\] {
+  margin-top: 6px;
 }
 
 .rvx-storefront .rvx-mt-space12 {
@@ -952,6 +1223,11 @@ html[data-rvx-theme='dark'],
   height: 1.5rem;
 }
 
+.rvx-storefront .rvx-size-7 {
+  width: 1.75rem;
+  height: 1.75rem;
+}
+
 .rvx-storefront .rvx-size-8 {
   width: 2rem;
   height: 2rem;
@@ -995,6 +1271,10 @@ html[data-rvx-theme='dark'],
   height: 6px;
 }
 
+.rvx-storefront .rvx-h-\[84px\] {
+  height: 84px;
+}
+
 .rvx-storefront .rvx-h-\[8px\] {
   height: 8px;
 }
@@ -1033,6 +1313,10 @@ html[data-rvx-theme='dark'],
 
 .rvx-storefront .rvx-min-h-\[220px\] {
   min-height: 220px;
+}
+
+.rvx-storefront .rvx-min-h-\[28px\] {
+  min-height: 28px;
 }
 
 .rvx-storefront .rvx-w-1\/3 {
@@ -1103,12 +1387,20 @@ html[data-rvx-theme='dark'],
   min-width: 180px;
 }
 
+.rvx-storefront .rvx-min-w-\[200px\] {
+  min-width: 200px;
+}
+
 .rvx-storefront .rvx-min-w-\[220px\] {
   min-width: 220px;
 }
 
 .rvx-storefront .rvx-min-w-\[5\.5em\] {
   min-width: 5.5em;
+}
+
+.rvx-storefront .rvx-min-w-full {
+  min-width: 100%;
 }
 
 .rvx-storefront .rvx-max-w-\[640px\] {
@@ -1317,6 +1609,16 @@ html[data-rvx-theme='dark'],
        column-gap: 12px;
 }
 
+.rvx-storefront .rvx-gap-x-space16 {
+  -moz-column-gap: 16px;
+       column-gap: 16px;
+}
+
+.rvx-storefront .rvx-gap-x-space20 {
+  -moz-column-gap: 20px;
+       column-gap: 20px;
+}
+
 .rvx-storefront .rvx-gap-x-space8 {
   -moz-column-gap: 8px;
        column-gap: 8px;
@@ -1328,6 +1630,22 @@ html[data-rvx-theme='dark'],
 
 .rvx-storefront .rvx-gap-y-\[4px\] {
   row-gap: 4px;
+}
+
+.rvx-storefront .rvx-gap-y-space12 {
+  row-gap: 12px;
+}
+
+.rvx-storefront :is(.rvx-space-y-\[2px\] > :not([hidden]) ~ :not([hidden])) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(2px * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(2px * var(--tw-space-y-reverse));
+}
+
+.rvx-storefront :is(.rvx-space-y-\[4px\] > :not([hidden]) ~ :not([hidden])) {
+  --tw-space-y-reverse: 0;
+  margin-top: calc(4px * calc(1 - var(--tw-space-y-reverse)));
+  margin-bottom: calc(4px * var(--tw-space-y-reverse));
 }
 
 .rvx-storefront :is(.rvx-space-y-space12 > :not([hidden]) ~ :not([hidden])) {
@@ -1658,6 +1976,11 @@ html[data-rvx-theme='dark'],
   padding-bottom: 3px;
 }
 
+.rvx-storefront .rvx-py-\[4px\] {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
 .rvx-storefront .rvx-py-\[6px\] {
   padding-top: 6px;
   padding-bottom: 6px;
@@ -1810,6 +2133,10 @@ html[data-rvx-theme='dark'],
 
 .rvx-storefront .rvx-uppercase {
   text-transform: uppercase;
+}
+
+.rvx-storefront .rvx-italic {
+  font-style: italic;
 }
 
 .rvx-storefront .rvx-tabular-nums {
@@ -2077,6 +2404,11 @@ html[data-rvx-theme='dark'],
   box-shadow: var(--tw-ring-offset-shadow, 0 0 #0000), var(--tw-ring-shadow, 0 0 #0000), var(--tw-shadow);
 }
 
+.rvx-storefront .focus\:rvx-bg-surface-sunken:focus {
+  --tw-bg-opacity: 1;
+  background-color: rgb(var(--rvx-c-surface-sunken) / var(--tw-bg-opacity));
+}
+
 .rvx-storefront .disabled\:rvx-cursor-default:disabled {
   cursor: default;
 }
@@ -2095,6 +2427,15 @@ html[data-rvx-theme='dark'],
 
 .rvx-storefront :is(.rvx-group:hover .group-hover\:rvx-text-merchant) {
   color: var(--rvx-sf-brand);
+}
+
+.rvx-storefront .aria-pressed\:rvx-text-success[aria-pressed="true"] {
+  --tw-text-opacity: 1;
+  color: rgb(var(--rvx-c-success) / var(--tw-text-opacity));
+}
+
+.rvx-storefront .aria-selected\:rvx-font-semibold[aria-selected="true"] {
+  font-weight: 600;
 }
 
 @media (min-width: 480px) {
@@ -2119,6 +2460,10 @@ html[data-rvx-theme='dark'],
 
   .rvx-storefront .sm\:rvx-block {
     display: block;
+  }
+
+  .rvx-storefront .sm\:rvx-hidden {
+    display: none;
   }
 
   .rvx-storefront .sm\:rvx-max-h-\[86vh\] {
@@ -2172,6 +2517,10 @@ html[data-rvx-theme='dark'],
 
   .rvx-storefront .sm\:rvx-rounded-panel {
     border-radius: var(--rvx-radius-panel);
+  }
+
+  .rvx-storefront .sm\:rvx-p-space20 {
+    padding: 20px;
   }
 
   .rvx-storefront .sm\:rvx-p-space24 {

@@ -746,7 +746,7 @@ abstract class QueryEngine extends Clause implements \ArrayAccess, \Iterator, \C
      * @return object|array|bool
      * @throws ConditionNotAllowedException
      */
-    public function chunk($amount, callable $fn = null)
+    public function chunk($amount, ?callable $fn = null)
     {
         $this->prepare();
         $chunk_value = \array_chunk($this->_data, $amount);

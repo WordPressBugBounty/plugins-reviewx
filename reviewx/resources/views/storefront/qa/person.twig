@@ -1,0 +1,36 @@
+{# Name and email for guests, consent, captcha, honeypot and the form's error line. Shared by both forms. #}
+<div data-rvx-for="guest" class="rvx-grid rvx-gap-space12 sm:rvx-grid-cols-2">
+  <label class="{{ label }}">{{ __('Name', 'reviewx') }}
+    <input type="text" name="name" maxlength="100" autocomplete="name" class="rvx-input rvx-mt-[6px] rvx-font-normal">
+    <span data-rvx-error="name" class="rvx-block rvx-text-xs rvx-font-normal rvx-text-danger rvx-mt-[4px]" role="alert"></span>
+  </label>
+  <label class="{{ label }}">{{ __('Email (never shown)', 'reviewx') }}
+    <input type="email" name="email" maxlength="200" autocomplete="email" inputmode="email" class="rvx-input rvx-mt-[6px] rvx-font-normal">
+    <span data-rvx-error="email" class="rvx-block rvx-text-xs rvx-font-normal rvx-text-danger rvx-mt-[4px]" role="alert"></span>
+  </label>
+</div>
+<div class="rvx-sr-only" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+{% if checks.consent %}
+<div data-rvx-for="shopper">
+  <label class="rvx-flex rvx-items-start rvx-gap-space8 rvx-text-base rvx-text-fg rvx-cursor-pointer">
+    <input type="checkbox" name="consent" value="1" class="rvx-mt-[3px]">
+    <span>{{ checks.consent }}</span>
+  </label>
+  <p data-rvx-error="consent" class="rvx-text-xs rvx-text-danger rvx-mt-[4px]" role="alert"></p>
+</div>
+{% endif %}
+{% if checks.captcha %}
+<div data-rvx-for="shopper">
+  {% if checks.captcha == 'math' %}
+    <label class="{{ label }}">{{ __('Quick check', 'reviewx') }} <span data-rvx-part="sum" class="rvx-font-normal rvx-text-fg-muted"></span>
+      <input type="text" name="sum" inputmode="numeric" autocomplete="off" class="rvx-input rvx-input--short rvx-mt-[6px] rvx-font-normal">
+    </label>
+  {% elseif checks.version == 'v2' %}
+    <div data-rvx-part="recaptcha"></div>
+  {% else %}
+    <p class="rvx-text-xs rvx-text-fg-subtle">{{ __('Protected by reCAPTCHA.', 'reviewx') }}</p>
+  {% endif %}
+  <p data-rvx-error="captcha" class="rvx-text-xs rvx-text-danger rvx-mt-[4px]" role="alert"></p>
+</div>
+{% endif %}
+<p data-rvx-error="form" class="rvx-text-sm rvx-text-danger" role="alert"></p>

@@ -4,6 +4,7 @@ namespace ReviewX\Handlers;
 
 \defined('ABSPATH') || exit;
 use ReviewX\CPT\CptHelper;
+use ReviewX\Qa\Scope;
 use ReviewX\Services\SettingService;
 use ReviewX\WPDrill\Facades\View;
 /**
@@ -24,7 +25,9 @@ class ShortcodePreviewHandler
     public const POSTS_ACTION = 'rvx_shortcode_posts';
     public const NONCE = 'reviewx_shortcode_preview';
     /** Shortcodes the configurator can preview. */
-    public const TAGS = ['rvx-review-form', 'rvx-review-list', 'rvx-reviews', 'rvx-summary', 'rvx-stats', 'rvx-criteria-graph', 'rvx-star-count', 'rvx-google-review', 'rvx-woo-reviews'];
+    public const TAGS = ['rvx-review-form', 'rvx-review-list', 'rvx-reviews', 'rvx-summary', 'rvx-stats', 'rvx-criteria-graph', 'rvx-star-count', 'rvx-google-review', 'rvx-woo-reviews', ...self::QUESTION_TAGS];
+    /** These are for every post type that can show questions, also those without reviews. */
+    private const QUESTION_TAGS = ['rvx-questions', 'rvx-question-form', 'rvx-question-list', 'rvx-question-count'];
     private static bool $active = \false;
     public static function boot() : void
     {
@@ -70,7 +73,8 @@ class ShortcodePreviewHandler
         }
         \check_ajax_referer(self::NONCE);
         $search = isset($_GET['search']) ? \sanitize_text_field(\wp_unslash($_GET['search'])) : '';
-        $types = \array_keys(self::postTypes());
+        $labels = isset($_GET['for']) && \sanitize_key(\wp_unslash($_GET['for'])) === 'questions' ? Scope::labels() : self::postTypes();
+        $types = \array_keys($labels);
         $type = isset($_GET['post_type']) ? \sanitize_key(\wp_unslash($_GET['post_type'])) : '';
         if ($type && \in_array($type, $types, \true)) {
             $types = [$type];
@@ -87,13 +91,33 @@ class ShortcodePreviewHandler
             }
         }
         $query = new \WP_Query($args);
-        $labels = self::postTypes();
         $items = \array_map(static function (\WP_Post $post) use($labels) {
-            $thumb_id = get_post_thumbnail_id($post->ID);
+            $thumb_id = \get_post_thumbnail_id($post->ID);
             $image = $thumb_id ? (string) \wp_get_attachment_image_url($thumb_id, [64, 64]) : '';
             return ['id' => (int) $post->ID, 'title' => \ReviewX\Sync\Text::plain(\get_the_title($post)), 'type' => $post->post_type, 'typeLabel' => $labels[$post->post_type] ?? $post->post_type, 'image' => $image ?: null];
         }, $query->posts);
         \wp_send_json_success(['items' => $items, 'pagination' => ['page' => $page, 'per_page' => $per_page, 'total' => (int) $query->found_posts, 'total_pages' => (int) $query->max_num_pages, 'has_more' => $page < (int) $query->max_num_pages]]);
+    }
+    /**
+     * Widget settings not saved yet (width, summary), so the preview follows the form as it changes.
+     *
+     * @param int|null $width qa_width, null when not sent
+     * @param string|null $stats qa_stats ('1' or '0'), null when not sent
+     * @param string|null $style qa_style (list, grid, accordion), null when not sent
+     */
+    private static function questionDraft(?int $width, ?string $stats, ?string $style = null) : array
+    {
+        $draft = [];
+        if ($width !== null) {
+            $draft['max_width'] = $width >= 320 ? \min(3000, $width) : 0;
+        }
+        if ($stats !== null) {
+            $draft['show_stats'] = $stats === '1';
+        }
+        if ($style !== null && \in_array($style, \ReviewX\Qa\View::STYLES, \true)) {
+            $draft['style'] = $style;
+        }
+        return $draft;
     }
     public function render() : void
     {
@@ -103,17 +127,24 @@ class ShortcodePreviewHandler
         \check_ajax_referer(self::NONCE);
         $raw = isset($_GET['shortcode']) ? \trim(\sanitize_text_field(\wp_unslash($_GET['shortcode']))) : '';
         $shortcode = self::normalize($raw);
+        $questions = $shortcode !== null && \preg_match('/^\\[(' . \implode('|', self::QUESTION_TAGS) . ')[ \\]]/', $shortcode) === 1;
         $html = '';
         if ($shortcode === null) {
             $html = '<p style="font:14px/1.5 system-ui,sans-serif;color:#b91c1c">' . \esc_html__('This is not a ReviewX shortcode.', 'reviewx') . '</p>';
         } else {
-            $this->emulatePost(isset($_GET['context']) ? \absint($_GET['context']) : 0);
+            $type = isset($_GET['context_type']) ? \sanitize_key(\wp_unslash($_GET['context_type'])) : '';
+            $types = $questions ? \array_keys(Scope::labels()) : \array_keys(self::postTypes());
+            $this->emulatePost(isset($_GET['context']) ? \absint($_GET['context']) : 0, \in_array($type, $types, \true) ? [$type] : $types);
             self::$active = \true;
             \add_filter('reviewx_storefront_config', [self::class, 'demoConfig'], 10, 1);
+            if ($questions) {
+                \ReviewX\Qa\Settings::preview(self::questionDraft(isset($_GET['qa_width']) ? \absint($_GET['qa_width']) : null, isset($_GET['qa_stats']) ? \sanitize_key(\wp_unslash($_GET['qa_stats'])) : null, isset($_GET['qa_style']) ? \sanitize_key(\wp_unslash($_GET['qa_style'])) : null));
+            }
             try {
                 $html = \do_shortcode($shortcode);
             } finally {
                 \remove_filter('reviewx_storefront_config', [self::class, 'demoConfig'], 10);
+                \ReviewX\Qa\Settings::preview([]);
                 self::$active = \false;
             }
         }
@@ -127,7 +158,8 @@ class ShortcodePreviewHandler
         // moves a trailing comment onto the next line, where it suppresses nothing.
         $page = View::render('storefront/shortcode-preview', [
             'html' => $html,
-            'assets' => ['css' => [$plugin . 'resources/assets/font.css?ver=' . $ver('resources/assets/font.css'), $plugin . 'resources/assets/widget.css?ver=' . $ver('resources/assets/widget.css')], 'js' => [$plugin . 'resources/js/helper.js?ver=' . $ver('resources/js/helper.js'), $plugin . 'resources/js/reviewx-storefront.js?ver=' . $ver('resources/js/reviewx-storefront.js'), $plugin . 'resources/js/alpine.js?ver=' . $ver('resources/js/alpine.js')]],
+            'assets' => ['css' => [$plugin . 'resources/assets/font.css?ver=' . $ver('resources/assets/font.css'), $plugin . 'resources/assets/widget.css?ver=' . $ver('resources/assets/widget.css')], 'js' => $questions ? [$plugin . 'resources/js/reviewx-questions.js?ver=' . $ver('resources/js/reviewx-questions.js')] : [$plugin . 'resources/js/helper.js?ver=' . $ver('resources/js/helper.js'), $plugin . 'resources/js/reviewx-storefront.js?ver=' . $ver('resources/js/reviewx-storefront.js'), $plugin . 'resources/js/alpine.js?ver=' . $ver('resources/js/alpine.js')]],
+            'config_js' => $questions ? \ReviewX\Qa\Assets::config(\true) : '',
             'customizer_css' => \ReviewX\Appearance\Output::compile(),
             'color_mode_js' => \ReviewX\Appearance\ColorMode::script(),
             // "Preview on a dark page": a dark theme page (html.dark), to try theme="auto".
@@ -152,7 +184,7 @@ class ShortcodePreviewHandler
         if (!\in_array($tag, self::TAGS, \true)) {
             return null;
         }
-        $atts = shortcode_parse_atts(\trim($m[2]));
+        $atts = \shortcode_parse_atts(\trim($m[2]));
         $out = '[' . $tag;
         foreach (\is_array($atts) ? $atts : [] as $key => $value) {
             if (!\is_string($key) || !\preg_match('/^[a-z_]+$/', $key)) {
@@ -168,10 +200,10 @@ class ShortcodePreviewHandler
      * that page is the post the merchant picked as context, or the most recent
      * published post of an enabled type.
      */
-    private function emulatePost(int $postId) : void
+    private function emulatePost(int $postId, array $types) : void
     {
         if (!$postId) {
-            $ids = \get_posts(['post_type' => \array_keys(self::postTypes()) ?: ['product'], 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => \true]);
+            $ids = \get_posts(['post_type' => $types ?: ['product'], 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'no_found_rows' => \true]);
             $postId = $ids ? (int) $ids[0] : 0;
         }
         $post = $postId ? \get_post($postId) : null;

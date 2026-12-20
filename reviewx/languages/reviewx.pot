@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings 3.2.0\n"
+"Project-Id-Version: ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings 3.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/reviewx/\n"
 "Last-Translator: ReviewX <support@reviewx.io>\n"
 "Language-Team: ReviewX <support@reviewx.io>\n"
@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-14T07:46:30+00:00\n"
+"POT-Creation-Date: 2026-12-20T10:28:59+00:00\n"
 "PO-Revision-Date: 2026-09-30 00:00+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: reviewx\n"
@@ -32,7 +32,7 @@ msgid "WooCommerce product reviews with photo reviews, review reminder emails, d
 msgstr ""
 
 #. Author of the plugin
-#: reviewx.php bootstrap/menu.php:20 bootstrap/menu.php:48
+#: reviewx.php bootstrap/menu.php:21 bootstrap/menu.php:51
 msgid "ReviewX"
 msgstr ""
 
@@ -45,17 +45,17 @@ msgid "ReviewX Cloud could not be reached. Please try again in a moment."
 msgstr ""
 
 #: app/Appearance/ColorMode.php:105 app/Appearance/Customizer.php:159
-#: resources/js/reviewx-blocks.js:90
+#: resources/js/reviewx-blocks.js:103
 msgid "Automatic (match the theme)"
 msgstr ""
 
 #: app/Appearance/ColorMode.php:106 app/Appearance/Customizer.php:160
-#: resources/js/reviewx-blocks.js:91
+#: resources/js/reviewx-blocks.js:104
 msgid "Always light"
 msgstr ""
 
 #: app/Appearance/ColorMode.php:107 app/Appearance/Customizer.php:161
-#: resources/js/reviewx-blocks.js:92
+#: resources/js/reviewx-blocks.js:105
 msgid "Always dark"
 msgstr ""
 
@@ -876,14 +876,14 @@ msgstr ""
 #: app/Elementor/Elements/Review_List_Widget.php:52
 #: app/Elementor/Elements/Review_Widget.php:142
 #: app/Elementor/Elements/Review_Widget.php:144
-#: resources/js/reviewx-blocks.js:87
+#: resources/js/reviewx-blocks.js:100
 msgid "Light / dark mode"
 msgstr ""
 
 #: app/Elementor/Elements/Cpt_Widget.php:146
 #: app/Elementor/Elements/Data_Tabs.php:147
 #: app/Elementor/Elements/Review_Widget.php:148
-#: resources/js/reviewx-blocks.js:88
+#: resources/js/reviewx-blocks.js:101
 msgid "Automatic matches your theme, including its dark mode switch (or uses the mode set for this post type in Widget settings)."
 msgstr ""
 
@@ -1152,6 +1152,7 @@ msgstr ""
 #: app/Elementor/Elements/Data_Tabs.php:1628
 #: app/Elementor/Elements/Review_Widget.php:1629
 #: app/Form/ReviewFormHelper.php:45
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:24
 msgid "Attachment"
 msgstr ""
 
@@ -1683,7 +1684,7 @@ msgstr ""
 
 #: app/Elementor/Elements/Review_List_Widget.php:47
 #: resources/js/reviewx-blocks.js:49 resources/js/reviewx-blocks.js:73
-#: resources/js/reviewx-blocks.js:79
+#: resources/js/reviewx-blocks.js:79 resources/js/reviewx-blocks.js:84
 msgid "Title"
 msgstr ""
 
@@ -1752,11 +1753,11 @@ msgstr ""
 msgid "Media filter"
 msgstr ""
 
-#: app/Elementor/Elements/Review_List_Widget.php:70
+#: app/Elementor/Elements/Review_List_Widget.php:70 app/Qa/PostSwitch.php:49
 msgid "On"
 msgstr ""
 
-#: app/Elementor/Elements/Review_List_Widget.php:71
+#: app/Elementor/Elements/Review_List_Widget.php:71 app/Qa/PostSwitch.php:50
 msgid "Off"
 msgstr ""
 
@@ -1773,6 +1774,7 @@ msgid "ReviewX Addons"
 msgstr ""
 
 #: app/Form/ReviewFormHelper.php:36
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:33
 msgid "Rating"
 msgstr ""
 
@@ -1816,7 +1818,7 @@ msgstr ""
 msgid "Recommendation?"
 msgstr ""
 
-#: app/Form/StorefrontConfig.php:85
+#: app/Form/StorefrontConfig.php:85 app/Qa/View.php:257
 msgid "Anonymous"
 msgstr ""
 
@@ -1828,7 +1830,8 @@ msgstr ""
 msgid "Please log in to rate reviews."
 msgstr ""
 
-#: app/Form/StorefrontConfig.php:88
+#: app/Form/StorefrontConfig.php:88 app/Qa/Assets.php:73 app/Qa/Messages.php:38
+#: app/Utilities/StoreTransfers.php:141
 msgid "Something went wrong. Please try again."
 msgstr ""
 
@@ -1875,14 +1878,17 @@ msgid "Add photos"
 msgstr ""
 
 #: app/Form/StorefrontConfig.php:100
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:75
 msgid "Sort"
 msgstr ""
 
-#: app/Form/StorefrontConfig.php:101
+#: app/Form/StorefrontConfig.php:101 app/Qa/View.php:283
+#: resources/js/reviewx-blocks.js:89
 msgid "Newest first"
 msgstr ""
 
-#: app/Form/StorefrontConfig.php:102
+#: app/Form/StorefrontConfig.php:102 app/Qa/View.php:284
+#: resources/js/reviewx-blocks.js:90
 msgid "Oldest first"
 msgstr ""
 
@@ -1984,35 +1990,41 @@ msgid "Upgrade"
 msgstr ""
 
 #: app/Handlers/Dashboard/AdminDashboardWidget.php:235
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:51
 msgid "All reviews"
 msgstr ""
 
-#: app/Handlers/Dashboard/AdminDashboardWidget.php:236 bootstrap/menu.php:23
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:236 app/Qa/PostSwitch.php:40
+#: app/Qa/PostSwitch.php:57 app/Qa/Settings.php:105 bootstrap/menu.php:28
+msgid "Questions"
+msgstr ""
+
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:237 bootstrap/menu.php:24
 msgid "Dashboard"
 msgstr ""
 
-#: app/Handlers/Dashboard/AdminDashboardWidget.php:237
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:238
 msgid "Custom post reviews"
 msgstr ""
 
-#: app/Handlers/Dashboard/AdminDashboardWidget.php:238
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:239
 msgid "Review reminder"
 msgstr ""
 
-#: app/Handlers/Dashboard/AdminDashboardWidget.php:239
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:240
 msgid "Discount for review"
 msgstr ""
 
-#: app/Handlers/Dashboard/AdminDashboardWidget.php:240 bootstrap/menu.php:38
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:241 bootstrap/menu.php:41
 msgid "Shortcodes"
 msgstr ""
 
-#: app/Handlers/Dashboard/AdminDashboardWidget.php:241 bootstrap/menu.php:40
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:242 bootstrap/menu.php:43
 #: resources/js/reviewx-blocks.js:31
 msgid "Settings"
 msgstr ""
 
-#: app/Handlers/Dashboard/AdminDashboardWidget.php:242 bootstrap/menu.php:42
+#: app/Handlers/Dashboard/AdminDashboardWidget.php:243 bootstrap/menu.php:45
 msgid "Tools"
 msgstr ""
 
@@ -2048,60 +2060,60 @@ msgstr ""
 msgid "Product with ID %d unpublished."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:75
+#: app/Handlers/ShortcodePreviewHandler.php:80
 msgid "Product"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:151
+#: app/Handlers/ShortcodePreviewHandler.php:179
 msgid "You are not allowed to preview shortcodes."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:160
+#: app/Handlers/ShortcodePreviewHandler.php:190
 msgid "This is not a ReviewX shortcode."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:296
+#: app/Handlers/ShortcodePreviewHandler.php:339
 msgid "2 weeks ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:296
+#: app/Handlers/ShortcodePreviewHandler.php:339
 msgid "Friendly staff and quick delivery. The order arrived well packed and exactly as described."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:297
-#: app/Handlers/ShortcodePreviewHandler.php:298
+#: app/Handlers/ShortcodePreviewHandler.php:340
+#: app/Handlers/ShortcodePreviewHandler.php:341
 msgid "a month ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:297
+#: app/Handlers/ShortcodePreviewHandler.php:340
 msgid "Great selection and fair prices. Support answered my sizing question within the hour."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:298
+#: app/Handlers/ShortcodePreviewHandler.php:341
 msgid "Good quality products. Shipping took a little longer than expected, but everything was fine."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:299
+#: app/Handlers/ShortcodePreviewHandler.php:342
 msgid "2 months ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:299
+#: app/Handlers/ShortcodePreviewHandler.php:342
 msgid "Second order here and just as happy as the first time. Will recommend to friends."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:300
+#: app/Handlers/ShortcodePreviewHandler.php:343
 msgid "3 months ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:300
+#: app/Handlers/ShortcodePreviewHandler.php:343
 msgid "Easy checkout and helpful follow-up emails. Would shop again."
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:301
+#: app/Handlers/ShortcodePreviewHandler.php:344
 msgid "4 months ago"
 msgstr ""
 
-#: app/Handlers/ShortcodePreviewHandler.php:301
+#: app/Handlers/ShortcodePreviewHandler.php:344
 msgid "Excellent service from start to finish. The team clearly cares about their customers and it shows in every detail of the experience."
 msgstr ""
 
@@ -2180,20 +2192,333 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:152
+#: app/Providers/PluginServiceProvider.php:154
 msgid "ReviewX is disconnected from ReviewX Cloud."
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:153
+#: app/Providers/PluginServiceProvider.php:155
 msgid "Reviews and settings cannot sync until you reconnect this site."
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:155
+#: app/Providers/PluginServiceProvider.php:157
 msgid "Reconnect ReviewX"
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:506
+#: app/Providers/PluginServiceProvider.php:515
 msgid "You are not allowed to access pending review summary."
+msgstr ""
+
+#: app/Qa/Assets.php:65
+msgid "This is a preview. Nothing is sent."
+msgstr ""
+
+#: app/Qa/Assets.php:74
+msgid "That answer is not right. Please try again."
+msgstr ""
+
+#: app/Qa/Assets.php:75
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:156
+msgid "Please complete the reCAPTCHA."
+msgstr ""
+
+#: app/Qa/Assets.php:76 app/Qa/Messages.php:29
+msgid "Please accept the terms first."
+msgstr ""
+
+#: app/Qa/Assets.php:77 app/Services/StorefrontSubmissionGuard.php:164
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:84
+msgid "Please enter your name."
+msgstr ""
+
+#: app/Qa/Assets.php:78 app/Services/StorefrontSubmissionGuard.php:161
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:92
+msgid "Please enter a valid email address."
+msgstr ""
+
+#: app/Qa/Assets.php:79
+msgid "Please write at least 10 characters."
+msgstr ""
+
+#: app/Qa/Assets.php:80
+msgid "Please write your reply."
+msgstr ""
+
+#: app/Qa/Assets.php:81 app/Qa/Messages.php:24
+msgid "Only customers who bought this product can answer."
+msgstr ""
+
+#: app/Qa/Demo.php:27
+msgid "Does this fit a 15 inch laptop?"
+msgstr ""
+
+#: app/Qa/Demo.php:27
+msgid "Mine is 36 cm wide and I would like to keep the sleeve on."
+msgstr ""
+
+#: app/Qa/Demo.php:28
+msgid "Yes, up to 37 cm. With a thin sleeve it still closes easily."
+msgstr ""
+
+#: app/Qa/Demo.php:29
+msgid "I use it with exactly that size, works well."
+msgstr ""
+
+#: app/Qa/Demo.php:31
+msgid "Can I wash it in the machine?"
+msgstr ""
+
+#: app/Qa/Demo.php:32
+msgid "Hand wash is better for the coating. Cold water and a little soap are enough."
+msgstr ""
+
+#: app/Qa/Demo.php:34
+msgid "How long does delivery take to Norway?"
+msgstr ""
+
+#: app/Qa/Demo.php:35
+msgid "Usually 4 to 6 working days. You get a tracking link by email."
+msgstr ""
+
+#: app/Qa/Demo.php:37
+msgid "Is there a version with a longer strap?"
+msgstr ""
+
+#: app/Qa/Demo.php:38
+msgid "What is the difference to last year's model?"
+msgstr ""
+
+#: app/Qa/Demo.php:39
+msgid "The zips are new and there is one more pocket inside."
+msgstr ""
+
+#: app/Qa/Messages.php:15 app/Qa/Messages.php:16
+msgid "Questions are closed at the moment."
+msgstr ""
+
+#: app/Qa/Messages.php:17
+msgid "This question is no longer available."
+msgstr ""
+
+#: app/Qa/Messages.php:18
+#: resources/views/storefront/qa/section.twig:26
+msgid "Please log in to ask a question."
+msgstr ""
+
+#: app/Qa/Messages.php:19
+msgid "Please enter your name and a valid email address."
+msgstr ""
+
+#: app/Qa/Messages.php:20
+msgid "A question needs 10 to 500 characters."
+msgstr ""
+
+#: app/Qa/Messages.php:21
+msgid "The details can be up to 2000 characters long."
+msgstr ""
+
+#: app/Qa/Messages.php:22
+msgid "A reply needs 2 to 5000 characters."
+msgstr ""
+
+#: app/Qa/Messages.php:23
+msgid "This was already sent."
+msgstr ""
+
+#: app/Qa/Messages.php:25
+msgid "Only the person who asked can do this."
+msgstr ""
+
+#: app/Qa/Messages.php:26
+msgid "You cannot vote for your own answer."
+msgstr ""
+
+#: app/Qa/Messages.php:27
+msgid "That was a lot at once. Please wait a few minutes and try again."
+msgstr ""
+
+#: app/Qa/Messages.php:28
+msgid "The spam check failed. Please try again."
+msgstr ""
+
+#: app/Qa/Messages.php:30
+msgid "Questions cannot be reached right now. Please try again later."
+msgstr ""
+
+#: app/Qa/Messages.php:32
+msgid "This needs a paid ReviewX plan."
+msgstr ""
+
+#: app/Qa/Messages.php:33
+msgid "Publish this reply before you pick it as the best answer."
+msgstr ""
+
+#: app/Qa/Messages.php:34
+msgid "Choose a published product or post first."
+msgstr ""
+
+#: app/Qa/Messages.php:35 app/Utilities/StoreTransfers.php:136
+msgid "You are not allowed to do this."
+msgstr ""
+
+#: app/Qa/PostSwitch.php:48
+msgid "Default (on)"
+msgstr ""
+
+#: app/Qa/PostSwitch.php:48
+msgid "Default (off)"
+msgstr ""
+
+#: app/Qa/PostSwitch.php:66
+msgid "Shoppers can ask questions on this page."
+msgstr ""
+
+#: app/Qa/Privacy.php:16 app/Qa/Privacy.php:21
+msgid "ReviewX questions and replies"
+msgstr ""
+
+#: app/Qa/Privacy.php:38
+msgid "ReviewX Cloud could not be reached, so questions and replies are missing from this export. Please try again."
+msgstr ""
+
+#: app/Qa/Privacy.php:45
+msgid "Questions and replies"
+msgstr ""
+
+#: app/Qa/Privacy.php:48
+msgid "Type"
+msgstr ""
+
+#: app/Qa/Privacy.php:48
+msgid "Question"
+msgstr ""
+
+#: app/Qa/Privacy.php:48
+#: resources/views/storefront/qa/reply-actions.twig:4
+msgid "Reply"
+msgstr ""
+
+#: app/Qa/Privacy.php:49
+#: resources/views/storefront/qa/person.twig:3
+msgid "Name"
+msgstr ""
+
+#: app/Qa/Privacy.php:50
+msgid "Email"
+msgstr ""
+
+#: app/Qa/Privacy.php:51
+msgid "Text"
+msgstr ""
+
+#: app/Qa/Privacy.php:52
+msgid "Page"
+msgstr ""
+
+#: app/Qa/Privacy.php:53
+msgid "Date"
+msgstr ""
+
+#: app/Qa/Privacy.php:77
+msgid "ReviewX Cloud could not be reached, so questions and replies were not erased. Please run this again."
+msgstr ""
+
+#: app/Qa/View.php:111
+msgid "question"
+msgid_plural "questions"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of questions with an answer
+#: app/Qa/View.php:113
+#, php-format
+msgid "%d answered"
+msgid_plural "%d answered"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Qa/View.php:123
+msgid "Usually answered within an hour"
+msgstr ""
+
+#. translators: %d: number of hours
+#: app/Qa/View.php:128
+#, php-format
+msgid "Usually answered within %d hour"
+msgid_plural "Usually answered within %d hours"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: number of days
+#: app/Qa/View.php:132
+#, php-format
+msgid "Usually answered within %d day"
+msgid_plural "Usually answered within %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of replies that are not shown yet
+#: app/Qa/View.php:173
+#, php-format
+msgid "Show %s more reply"
+msgid_plural "Show %s more replies"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: name of the person who asked
+#: app/Qa/View.php:175
+#, php-format
+msgid "Asked by %s"
+msgstr ""
+
+#. translators: %s: number of replies to a question
+#: app/Qa/View.php:179
+#, php-format
+msgid "See all %s reply"
+msgid_plural "See all %s replies"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of answers to a question
+#: app/Qa/View.php:218
+#, php-format
+msgid "%s answer"
+msgid_plural "%s answers"
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: number of answers to a question
+#: app/Qa/View.php:218
+msgid "No answers yet"
+msgstr ""
+
+#. translators: %s: name of the person this reply answers
+#: app/Qa/View.php:240
+#, php-format
+msgid "replying to %s"
+msgstr ""
+
+#. translators: %s: number of questions
+#: app/Qa/View.php:275
+#, php-format
+msgid "%s question"
+msgid_plural "%s questions"
+msgstr[0] ""
+msgstr[1] ""
+
+#: app/Qa/View.php:282 resources/js/reviewx-blocks.js:88
+msgid "Latest activity"
+msgstr ""
+
+#: app/Qa/View.php:285 resources/js/reviewx-blocks.js:91
+msgid "Most helpful"
+msgstr ""
+
+#: app/Qa/View.php:286 resources/js/reviewx-blocks.js:92
+msgid "Most replies"
+msgstr ""
+
+#: app/Qa/Visitor.php:130
+msgid "I agree to the terms."
 msgstr ""
 
 #: app/Rest/Controllers/DataSyncController.php:112
@@ -2238,6 +2563,22 @@ msgstr ""
 
 #: app/Rest/Controllers/PingController.php:45
 msgid "Plugin deactivated or uninstalled"
+msgstr ""
+
+#: app/Rest/Controllers/QuestionsController.php:225
+msgid "Thanks. Your question is online. We will email you when it is answered."
+msgstr ""
+
+#: app/Rest/Controllers/QuestionsController.php:226
+msgid "Thanks. Your question will appear once it is approved. We will email you when it is answered."
+msgstr ""
+
+#: app/Rest/Controllers/QuestionsController.php:262
+msgid "Thanks. Your reply is online."
+msgstr ""
+
+#: app/Rest/Controllers/QuestionsController.php:262
+msgid "Thanks. Your reply will appear once it is approved."
 msgstr ""
 
 #: app/Rest/Controllers/ReachabilityController.php:32
@@ -2297,6 +2638,7 @@ msgid "This copy is disconnected. Connect it to a ReviewX account to use ReviewX
 msgstr ""
 
 #: app/Rest/Controllers/StoreFrontReviewController.php:513
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:160
 msgid "Failed reCAPTCHA validation."
 msgstr ""
 
@@ -2384,7 +2726,7 @@ msgstr ""
 msgid "Development build - site verification skipped."
 msgstr ""
 
-#: app/Services/ReachabilityService.php:79
+#: app/Services/ReachabilityService.php:82
 msgid "Could not contact ReviewX. Check your connection and try again."
 msgstr ""
 
@@ -2493,23 +2835,23 @@ msgstr ""
 msgid "Something went wrong!"
 msgstr ""
 
-#: app/Services/SettingService.php:449
+#: app/Services/SettingService.php:450
 msgid "Verified Owner Active"
 msgstr ""
 
-#: app/Services/SettingService.php:457
+#: app/Services/SettingService.php:458
 msgid "Verified Owner Deactive"
 msgstr ""
 
-#: app/Services/SettingService.php:469
+#: app/Services/SettingService.php:470
 msgid "Reviews can only be left by verified owners active"
 msgstr ""
 
-#: app/Services/SettingService.php:477
+#: app/Services/SettingService.php:478
 msgid "Reviews can only be left by verified owners deactive"
 msgstr ""
 
-#: app/Services/SettingService.php:543
+#: app/Services/SettingService.php:544
 msgid "Settings saved successfully"
 msgstr ""
 
@@ -2530,19 +2872,13 @@ msgstr ""
 msgid "Please log in to submit a review."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:161
-msgid "Please enter a valid email address."
-msgstr ""
-
-#: app/Services/StorefrontSubmissionGuard.php:164
-msgid "Please enter your name."
-msgstr ""
-
 #: app/Services/StorefrontSubmissionGuard.php:169
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:70
 msgid "Please write your review."
 msgstr ""
 
 #: app/Services/StorefrontSubmissionGuard.php:177
+#: resources/views/storefront/widget/Features/ReviewForm/gate.twig:29
 msgid "Only customers who have purchased this product can leave a review."
 msgstr ""
 
@@ -2551,6 +2887,7 @@ msgid "You have already reviewed this product."
 msgstr ""
 
 #: app/Services/StorefrontSubmissionGuard.php:188
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:133
 msgid "Please accept the terms before submitting your review."
 msgstr ""
 
@@ -2627,6 +2964,28 @@ msgstr ""
 
 #: app/Shortcodes/Products/WooReviewsFormShortcode.php:41
 msgid "Please provide one parameter `post_id` or `product_id`. Both in the same shortcode isn't supported."
+msgstr ""
+
+#: app/Shortcodes/Questions/QuestionFormShortcode.php:20
+#: resources/views/storefront/qa/section.twig:19
+msgid "Ask a question"
+msgstr ""
+
+#: app/Shortcodes/Questions/QuestionListShortcode.php:30
+#: app/Shortcodes/Questions/QuestionShortcode.php:36
+msgid "Questions are switched off in ReviewX."
+msgstr ""
+
+#: app/Shortcodes/Questions/QuestionListShortcode.php:33
+msgid "Question lists need a paid ReviewX plan."
+msgstr ""
+
+#: app/Shortcodes/Questions/QuestionShortcode.php:39
+msgid "Add post_id=\"...\" to this shortcode, or use it on the post itself."
+msgstr ""
+
+#: app/Shortcodes/Questions/QuestionShortcode.php:42
+msgid "Questions are switched off for this post or its post type, or the post is not published."
 msgstr ""
 
 #: app/Shortcodes/ShortcodeNotice.php:40
@@ -2733,6 +3092,114 @@ msgstr ""
 msgid "Open ReviewX"
 msgstr ""
 
+#. translators: %s: domain of the earlier store
+#: app/Utilities/StoreTransfers.php:110
+#, php-format
+msgid "Moving the questions of %s to this store. This takes a minute or two."
+msgstr ""
+
+#. translators: %s: domain of the earlier store
+#: app/Utilities/StoreTransfers.php:118
+#, php-format
+msgid "Moving the questions of %s did not finish. Nothing was lost."
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:120
+#: resources/views/storefront/qa/section.twig:100
+#: resources/views/storefront/ui/error-state.twig:5
+msgid "Try again"
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:171
+msgid "This was already decided, in WordPress or in the ReviewX portal."
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:172
+msgid "These questions were already moved to another store."
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:173
+msgid "You chose not to move these questions. That choice is final."
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:174
+msgid "The earlier store was deleted."
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:175
+msgid "A move is running. Please try again in a minute."
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:177
+msgid "ReviewX Cloud did not answer. Please try again."
+msgstr ""
+
+#. translators: 1: number of questions, 2: number of answers
+#: app/Utilities/StoreTransfers.php:185
+#, php-format
+msgid "%1$s questions and %2$s answers"
+msgstr ""
+
+#. translators: 1: domain of the earlier store, 2: "12 questions and 30 answers"
+#: app/Utilities/StoreTransfers.php:191
+#, php-format
+msgid "We found your earlier store %1$s in your ReviewX account, with %2$s. Move them to this store? The earlier store is then deleted after 7 days."
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:198
+msgid "Also use its settings here (replaces this store's settings)"
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:200
+msgid "Move to this store"
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:201
+msgid "Decide later"
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:202
+msgid "No, never"
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:204
+msgid "Never move these questions?"
+msgstr ""
+
+#. translators: %s: domain of the earlier store
+#: app/Utilities/StoreTransfers.php:207
+#, php-format
+msgid "The questions and settings of %s will never be moved to any of your stores. You can still export them in the ReviewX portal until the earlier store is deleted."
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:210
+msgid "Keep the choice open"
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:211
+msgid "Never move them"
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:213
+msgid "Questions from your earlier store"
+msgstr ""
+
+#. translators: 1: domain of the earlier store, 2: number of questions, 3: number of answers
+#: app/Utilities/StoreTransfers.php:220
+#, php-format
+msgid "The questions of %1$s are now on this store: %2$s questions and %3$s answers."
+msgstr ""
+
+#. translators: %s: number of questions
+#: app/Utilities/StoreTransfers.php:228
+#, php-format
+msgid "%s of them belong to products that were not found here. Shoppers do not see them until you choose a page for each one:"
+msgstr ""
+
+#: app/Utilities/StoreTransfers.php:230
+msgid "open Questions"
+msgstr ""
+
 #: app/Widgets/Blocks/ReviewXBlocks.php:67
 msgid "Display product or post review lists with customizable controls."
 msgstr ""
@@ -2791,6 +3258,14 @@ msgstr ""
 
 #: app/Widgets/Blocks/ReviewXBlocks.php:202
 msgid "Display specific selected reviews by ID."
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:217
+msgid "ReviewX Questions"
+msgstr ""
+
+#: app/Widgets/Blocks/ReviewXBlocks.php:218
+msgid "Questions and answers with an ask form."
 msgstr ""
 
 #: app/Widgets/Classic/GoogleReviewsWidget.php:15
@@ -2993,29 +3468,514 @@ msgstr ""
 msgid "Light / dark mode:"
 msgstr ""
 
-#: bootstrap/menu.php:25 bootstrap/menu.php:95
+#: bootstrap/menu.php:26 bootstrap/menu.php:116
+#: resources/views/storefront/shortcode/reviewsStarCount.twig:15
 #: woocommerce/myaccount/orders.php:31
 msgid "Reviews"
 msgstr ""
 
-#: bootstrap/menu.php:27
+#: bootstrap/menu.php:30
 msgid "Review Reminder"
 msgstr ""
 
-#: bootstrap/menu.php:29
+#: bootstrap/menu.php:32
 msgid "Discount for Review"
 msgstr ""
 
-#: bootstrap/menu.php:31
+#: bootstrap/menu.php:34
 msgid "Google Review"
 msgstr ""
 
-#: bootstrap/menu.php:33
+#: bootstrap/menu.php:36
 msgid "Import / Export"
 msgstr ""
 
-#: bootstrap/menu.php:36
+#: bootstrap/menu.php:39
 msgid "Custom Post Reviews"
+msgstr ""
+
+#: resources/views/storefront/preview.twig:7
+msgid "Review widget preview"
+msgstr ""
+
+#: resources/views/storefront/qa/author.twig:7
+msgid "Store"
+msgstr ""
+
+#: resources/views/storefront/qa/author.twig:8
+msgid "Verified buyer"
+msgstr ""
+
+#: resources/views/storefront/qa/author.twig:9
+msgid "Best answer"
+msgstr ""
+
+#: resources/views/storefront/qa/list.twig:10
+msgid "Pinned"
+msgstr ""
+
+#: resources/views/storefront/qa/list.twig:11
+msgid "Solved"
+msgstr ""
+
+#: resources/views/storefront/qa/list.twig:16
+msgid "Answer"
+msgstr ""
+
+#: resources/views/storefront/qa/list.twig:18
+msgid "Reopen"
+msgstr ""
+
+#: resources/views/storefront/qa/list.twig:20
+msgid "Mark as solved"
+msgstr ""
+
+#: resources/views/storefront/qa/list.twig:41
+msgid "No answer yet."
+msgstr ""
+
+#: resources/views/storefront/qa/list.twig:54
+msgid "Q"
+msgstr ""
+
+#: resources/views/storefront/qa/list.twig:67
+msgid "A"
+msgstr ""
+
+#: resources/views/storefront/qa/person.twig:7
+msgid "Email (never shown)"
+msgstr ""
+
+#: resources/views/storefront/qa/person.twig:25
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:141
+msgid "Quick check"
+msgstr ""
+
+#: resources/views/storefront/qa/person.twig:31
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:173
+msgid "Protected by reCAPTCHA."
+msgstr ""
+
+#: resources/views/storefront/qa/reply-actions.twig:3
+#: resources/views/storefront/widget/Features/Reviews/ReviewActions.twig:17
+msgid "Helpful"
+msgstr ""
+
+#: resources/views/storefront/qa/reply-actions.twig:5
+msgid "Mark as best answer"
+msgstr ""
+
+#: resources/views/storefront/qa/reply.twig:4
+msgid "Reply removed"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:27
+#: resources/views/storefront/widget/Features/ReviewForm/gate.twig:21
+msgid "Log in"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:28
+#: resources/views/storefront/widget/Features/ReviewForm/gate.twig:22
+msgid "Create an account"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:32
+msgid "Your question"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:33
+msgid "What would you like to know?"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:40
+msgid "Already asked? Have a look at these:"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:44
+msgid "Details (optional)"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:49
+msgid "Send question"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:50
+#: resources/views/storefront/qa/section.twig:117
+msgid "Cancel"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:61
+msgid "Search questions..."
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:61
+msgid "Search questions"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:65
+msgid "Sort:"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:69
+msgid "Sort questions"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:79
+msgid "Solved only"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:84
+msgid "Questions cannot be updated right now. Please try again later."
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:93
+msgid "No questions yet"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:93
+msgid "Be the first to ask."
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:96
+msgid "No question matches your search"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:96
+msgid "Try other words, or ask it yourself."
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:99
+msgid "Questions could not be loaded right now."
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:103
+msgid "Show more questions"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:109
+msgid "You reply as the store."
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:111
+msgid "Your reply"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:111
+msgid "Write a reply..."
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:116
+msgid "Send reply"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:126
+msgid "Waiting for approval"
+msgstr ""
+
+#: resources/views/storefront/qa/section.twig:128
+msgid "Only you can see this."
+msgstr ""
+
+#: resources/views/storefront/qa/summary.twig:12
+msgid "Questions with an answer"
+msgstr ""
+
+#: resources/views/storefront/shortcode-preview.twig:11
+msgid "Shortcode preview"
+msgstr ""
+
+#: resources/views/storefront/shortcode/googleReviewList.twig:19
+msgid "No Google reviews yet"
+msgstr ""
+
+#: resources/views/storefront/shortcode/googleReviewList.twig:44
+msgid "Load more"
+msgstr ""
+
+#: resources/views/storefront/shortcode/reviewList.twig:29
+#: resources/views/storefront/widget/body.twig:29
+msgid "Clear filters"
+msgstr ""
+
+#: resources/views/storefront/shortcode/reviewList.twig:30
+#: resources/views/storefront/widget/body.twig:30
+msgid "No reviews match these filters"
+msgstr ""
+
+#: resources/views/storefront/shortcode/reviewList.twig:33
+#: resources/views/storefront/widget/body.twig:33
+msgid "No reviews yet"
+msgstr ""
+
+#: resources/views/storefront/shortcode/reviewShowWIthIds.twig:13
+msgid "No reviews to show"
+msgstr ""
+
+#: resources/views/storefront/shortcode/reviewStats.twig:13
+#: resources/views/storefront/widget/Features/Overview/index.twig:19
+msgid "reviews"
+msgstr ""
+
+#: resources/views/storefront/shortcode/reviewStats.twig:18
+#: resources/views/storefront/widget/Features/Overview/index.twig:24
+msgid "Highly rated"
+msgstr ""
+
+#: resources/views/storefront/ui/error-state.twig:4
+msgid "Reviews could not be loaded right now."
+msgstr ""
+
+#: resources/views/storefront/ui/modal.twig:32
+msgid "Close"
+msgstr ""
+
+#: resources/views/storefront/ui/toast.twig:14
+msgid "Dismiss"
+msgstr ""
+
+#: resources/views/storefront/widget/body.twig:33
+msgid "Be the first to share your experience."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Overview/index.twig:7
+#: resources/js/reviewx-blocks.js:64
+msgid "Rating summary"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Overview/index.twig:19
+msgid "review"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Overview/index.twig:30
+msgid "Rating distribution"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Overview/index.twig:36
+msgid "stars"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Overview/index.twig:55
+msgid "Customer recommendations"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Overview/index.twig:62
+msgid "of customers recommend our products"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Overview/index.twig:62
+msgid "of customers recommend this product"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Overview/index.twig:70
+msgid "of"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/gate.twig:25
+msgid "Log in to review a product you have purchased"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/gate.twig:25
+msgid "Log in to write a review"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/gate.twig:25
+msgid "Reviews help other shoppers decide - it only takes a minute."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/gate.twig:29
+msgid "Reviews are open to verified buyers"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/gate.twig:33
+msgid "Thanks - you have already reviewed this product"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:40
+msgid "Please rate every criterion."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:48
+msgid "Please select a star rating."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:59
+msgid "Please enter a review title."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:93
+msgid "Your email is never shown publicly."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:113
+msgid "Yes"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:113
+msgid "No"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:147
+msgid "That answer is not right - try again."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:171
+msgid "Submitting…"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/index.twig:171
+msgid "Submit review"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/MediaUpload.twig:13
+msgid "Drag & drop or click to browse"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/MediaUpload.twig:13
+msgid "max 10 MB each"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/ReviewForm/MediaUpload.twig:23
+msgid "Remove file"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:18
+msgid "Filter"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:26
+msgid "Filter reviews"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:28
+msgid "Filter by"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:36
+msgid "All ratings"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:36
+msgid "4 stars & up"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:36
+msgid "3 stars & up"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:36
+msgid "2 stars & up"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:36
+msgid "1 star & up"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:48
+msgid "Media"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:51
+msgid "With photos or videos"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:51
+msgid "Text only"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:61
+msgid "Reset"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:62
+msgid "Apply"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:98
+msgid "shown"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:99
+msgid "Clear"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Filter/ReviewFilter.twig:104
+msgid "Write a review"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:2
+msgid "Review details"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:44
+#: resources/views/storefront/widget/Features/Reviews/ReviewCard.twig:44
+msgid "Verified"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:78
+#: resources/views/storefront/widget/Features/Reviews/ReviewCard.twig:101
+msgid "Shop owner"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewDetailModal.twig:79
+#: resources/views/storefront/widget/Features/Reviews/ReviewCard.twig:102
+msgid "replied"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewSuccessModal.twig:8
+msgid "Thanks for your review!"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewSuccessModal.twig:9
+msgid "It is live now - thank you for helping other shoppers."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewSuccessModal.twig:10
+msgid "We have received it. It will appear here once it has been approved."
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/Modals/ReviewSuccessModal.twig:11
+msgid "Done"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewActions.twig:12
+msgid "Helpful?"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewActions.twig:27
+msgid "Not helpful"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewActions.twig:37
+msgid "Share review"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewActions.twig:55
+msgid "Copy link"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewCard.twig:11
+msgid "Open review media"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewCard.twig:61
+msgid "Read more"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewCard.twig:79
+msgid "Open attachment"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewProduct.twig:7
+msgid "View product"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewProduct.twig:13
+#: woocommerce/myaccount/orders.php:117
+msgid "Reviewed"
+msgstr ""
+
+#: resources/views/storefront/widget/Features/Reviews/ReviewsLayout.twig:18
+msgid "Load more reviews"
 msgstr ""
 
 #: woocommerce/myaccount/orders.php:74
@@ -3029,10 +3989,6 @@ msgstr ""
 
 #: woocommerce/myaccount/orders.php:103
 msgid "Details"
-msgstr ""
-
-#: woocommerce/myaccount/orders.php:117
-msgid "Reviewed"
 msgstr ""
 
 #: woocommerce/myaccount/orders.php:128
@@ -3081,10 +4037,6 @@ msgstr ""
 
 #: resources/js/reviewx-blocks.js:63
 msgid "ReviewX: Reviews & form"
-msgstr ""
-
-#: resources/js/reviewx-blocks.js:64
-msgid "Rating summary"
 msgstr ""
 
 #: resources/js/reviewx-blocks.js:65
@@ -3136,11 +4088,39 @@ msgstr ""
 msgid "Review IDs (comma separated)"
 msgstr ""
 
-#: resources/js/reviewx-blocks.js:105
+#: resources/js/reviewx-blocks.js:83
+msgid "ReviewX: Questions"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:84
+msgid "Leave empty for the title in the settings, or \"false\" to hide."
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:85
+msgid "Post ID"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:85
+msgid "Empty = this post."
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:86
+msgid "Ask form"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:87
+msgid "Sort by"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:94
+msgid "Questions per page (0 = settings)"
+msgstr ""
+
+#: resources/js/reviewx-blocks.js:118
 msgid "Loading preview…"
 msgstr ""
 
-#: resources/js/reviewx-blocks.js:106
+#: resources/js/reviewx-blocks.js:119
 msgid "Preview available on the front end."
 msgstr ""
 
@@ -3150,10 +4130,34 @@ msgstr ""
 msgid "\"Remove all orphans\" removes every one."
 msgstr ""
 
+msgid "%1$s of %2$s have an answer"
+msgstr ""
+
+msgid "%s days"
+msgstr ""
+
+msgid "%s hours"
+msgstr ""
+
+msgid "%s marked as solved"
+msgstr ""
+
+msgid "%s more waiting for approval"
+msgstr ""
+
+msgid "%s open"
+msgstr ""
+
+msgid "%s questions"
+msgstr ""
+
 msgid "1 pending review needs approval"
 msgstr ""
 
 msgid "1 pending review needs your attention"
+msgstr ""
+
+msgid "1 question"
 msgstr ""
 
 msgid "587 for TLS, 465 for SSL, or 25"
@@ -3174,10 +4178,19 @@ msgstr ""
 msgid "A set number of days after the follow-up reminder, send a discount to customers who still haven’t left a review. It’s a great way to win reviews from buyers who haven’t responded yet."
 msgstr ""
 
+msgid "A short list of questions with their answer count. Shoppers open one to read the whole conversation."
+msgstr ""
+
 msgid "A shortcode can choose its own with theme=\"auto\", \"light\" or \"dark\"."
 msgstr ""
 
+msgid "A single product, post or page can have its own setting: open it in WordPress and use the \"Questions\" box."
+msgstr ""
+
 msgid "A sync for %s is queued and starts within moments."
+msgstr ""
+
+msgid "Accordion"
 msgstr ""
 
 msgid "Account name"
@@ -3187,6 +4200,9 @@ msgid "Action"
 msgstr ""
 
 msgid "Add a post type to start collecting reviews on it."
+msgstr ""
+
+msgid "Add a question yourself"
 msgstr ""
 
 msgid "Add a reviews"
@@ -3207,6 +4223,12 @@ msgstr ""
 msgid "Add post type"
 msgstr ""
 
+msgid "Add question"
+msgstr ""
+
+msgid "Adding your own questions needs a paid plan."
+msgstr ""
+
 msgid "Admin API cache"
 msgstr ""
 
@@ -3225,7 +4247,13 @@ msgstr ""
 msgid "All"
 msgstr ""
 
-msgid "All ratings"
+msgid "All post types"
+msgstr ""
+
+msgid "All questions"
+msgstr ""
+
+msgid "All questions and answers in one CSV file, including names and email addresses. Keep it safe."
 msgstr ""
 
 msgid "All remainder settings"
@@ -3273,7 +4301,25 @@ msgstr ""
 msgid "Allow Video review"
 msgstr ""
 
+msgid "already here"
+msgstr ""
+
+msgid "Also the name of the product tab. Leave \"Questions\" to show it in the language of your shop."
+msgstr ""
+
 msgid "Amount"
+msgstr ""
+
+msgid "Answer emails this month"
+msgstr ""
+
+msgid "Answer what people often ask before they have to ask it. It is shown as a question from your store."
+msgstr ""
+
+msgid "Answered"
+msgstr ""
+
+msgid "Any product or post"
 msgstr ""
 
 msgid "Anyone"
@@ -3288,6 +4334,9 @@ msgstr ""
 msgid "Applies to customer emails sent by Review Reminder and Discount for Review."
 msgstr ""
 
+msgid "Approval"
+msgstr ""
+
 msgid "Approve"
 msgstr ""
 
@@ -3295,6 +4344,15 @@ msgid "Approve all"
 msgstr ""
 
 msgid "Approve all pending reviews?"
+msgstr ""
+
+msgid "Approve and answer"
+msgstr ""
+
+msgid "Approve answers from shoppers first"
+msgstr ""
+
+msgid "Approve questions first"
 msgstr ""
 
 msgid "Archive"
@@ -3313,6 +4371,15 @@ msgid "Are you sure you want to permanently delete these reviews? This action ca
 msgstr ""
 
 msgid "Are you sure you want to remove"
+msgstr ""
+
+msgid "Asked"
+msgstr ""
+
+msgid "Asked about most"
+msgstr ""
+
+msgid "Asked and answered over time"
 msgstr ""
 
 msgid "Attachments"
@@ -3348,7 +4415,13 @@ msgstr ""
 msgid "Batch"
 msgstr ""
 
+msgid "Below the content"
+msgstr ""
+
 msgid "Both"
+msgstr ""
+
+msgid "Bought it"
 msgstr ""
 
 msgid "Brand color"
@@ -3393,9 +4466,6 @@ msgstr ""
 msgid "Campaign performance overview."
 msgstr ""
 
-msgid "Cancel"
-msgstr ""
-
 msgid "Cancelled"
 msgstr ""
 
@@ -3406,6 +4476,9 @@ msgid "Check this box if the coupon cannot be used with other coupons."
 msgstr ""
 
 msgid "Check this box if the coupon grants free shipping."
+msgstr ""
+
+msgid "Choose CSV file"
 msgstr ""
 
 msgid "Clear admin cache"
@@ -3456,6 +4529,9 @@ msgstr ""
 msgid "Color"
 msgstr ""
 
+msgid "Colours and dark mode"
+msgstr ""
+
 msgid "Compared with WordPress in the last scan"
 msgstr ""
 
@@ -3502,6 +4578,9 @@ msgid "Copied!"
 msgstr ""
 
 msgid "Copy"
+msgstr ""
+
+msgid "Copy ID"
 msgstr ""
 
 msgid "Copy shortcode"
@@ -3561,6 +4640,9 @@ msgstr ""
 msgid "Custom SMTP is disabled"
 msgstr ""
 
+msgid "Custom width"
+msgstr ""
+
 msgid "Customer"
 msgstr ""
 
@@ -3613,6 +4695,9 @@ msgid "Delete"
 msgstr ""
 
 msgid "Delete permanently?"
+msgstr ""
+
+msgid "Desktop"
 msgstr ""
 
 msgid "Desktop layout, scaled to fit."
@@ -3678,9 +4763,6 @@ msgstr ""
 msgid "Discount value *"
 msgstr ""
 
-msgid "Dismiss"
-msgstr ""
-
 msgid "Display name in customer inboxes"
 msgstr ""
 
@@ -3700,6 +4782,9 @@ msgid "Do you want to unsubscribe?"
 msgstr ""
 
 msgid "Documentation"
+msgstr ""
+
+msgid "Done."
 msgstr ""
 
 msgid "Download"
@@ -3735,6 +4820,9 @@ msgstr ""
 msgid "Each post type keeps its own review settings."
 msgstr ""
 
+msgid "Each question with its best answer, marked Q and A. The other replies open on request."
+msgstr ""
+
 msgid "Edit"
 msgstr ""
 
@@ -3742,6 +4830,9 @@ msgid "Edit condition"
 msgstr ""
 
 msgid "Edit review"
+msgstr ""
+
+msgid "Edit this product or post"
 msgstr ""
 
 msgid "Eligibility for send reviews"
@@ -3760,6 +4851,9 @@ msgid "Email subject"
 msgstr ""
 
 msgid "Email subject is required"
+msgstr ""
+
+msgid "Emails"
 msgstr ""
 
 msgid "Empty spam"
@@ -3837,6 +4931,9 @@ msgstr ""
 msgid "Errors"
 msgstr ""
 
+msgid "Every question with its whole conversation open, replies indented under what they answer."
+msgstr ""
+
 msgid "Every record was accepted by the cloud."
 msgstr ""
 
@@ -3844,6 +4941,12 @@ msgid "Every review in ReviewX Cloud has its review in WordPress."
 msgstr ""
 
 msgid "Every review waiting for approval will be published on your store."
+msgstr ""
+
+msgid "Everyone"
+msgstr ""
+
+msgid "Everyone who is logged in"
 msgstr ""
 
 msgid "everything"
@@ -3865,6 +4968,9 @@ msgid "Export"
 msgstr ""
 
 msgid "Export history"
+msgstr ""
+
+msgid "Export questions"
 msgstr ""
 
 msgid "Export reviews"
@@ -3912,12 +5018,6 @@ msgstr ""
 msgid "File name"
 msgstr ""
 
-msgid "Filter"
-msgstr ""
-
-msgid "Filter by"
-msgstr ""
-
 msgid "Filter by post type"
 msgstr ""
 
@@ -3925,6 +5025,9 @@ msgid "Filter options"
 msgstr ""
 
 msgid "Finished"
+msgstr ""
+
+msgid "First name and initial (Mia L.)"
 msgstr ""
 
 msgid "First review request"
@@ -3937,6 +5040,9 @@ msgid "Flushes admin transients: review status aggregations, dashboard statistic
 msgstr ""
 
 msgid "Follow-up review request"
+msgstr ""
+
+msgid "For all post types"
 msgstr ""
 
 msgid "for all rating"
@@ -3957,10 +5063,22 @@ msgstr ""
 msgid "Format %s"
 msgstr ""
 
+msgid "found this helpful"
+msgstr ""
+
 msgid "From email"
 msgstr ""
 
 msgid "From name"
+msgstr ""
+
+msgid "Full name (Mia Larsen)"
+msgstr ""
+
+msgid "Full width"
+msgstr ""
+
+msgid "Full width uses all the space your theme gives the questions."
 msgstr ""
 
 msgid "General settings"
@@ -3999,6 +5117,9 @@ msgstr ""
 msgid "Guest"
 msgstr ""
 
+msgid "Guests give a name and an email address, so they get the answer."
+msgstr ""
+
 msgid "Help center"
 msgstr ""
 
@@ -4009,6 +5130,12 @@ msgid "Here is a list of supported pre-set email placeholders:"
 msgstr ""
 
 msgid "Here is a little appreciation for your time."
+msgstr ""
+
+msgid "How many questions there are, how many have an answer and how fast you usually answer."
+msgstr ""
+
+msgid "How other people see who wrote something. Email addresses are never shown."
 msgstr ""
 
 msgid "How the reviews should look on your site?"
@@ -4029,19 +5156,34 @@ msgstr ""
 msgid "Import now"
 msgstr ""
 
+msgid "Import questions"
+msgstr ""
+
 msgid "Import reviews"
 msgstr ""
 
 msgid "Import reviews from CSV file"
 msgstr ""
 
+msgid "imported"
+msgstr ""
+
 msgid "Imported CSV batches will be listed here with their results."
+msgstr ""
+
+msgid "Importing questions needs a paid plan"
+msgstr ""
+
+msgid "In a product tab"
 msgstr ""
 
 msgid "In progress"
 msgstr ""
 
 msgid "In ReviewX Cloud, missing in WordPress"
+msgstr ""
+
+msgid "In trash"
 msgstr ""
 
 msgid "In which order status your customer will be able to send reviews?"
@@ -4065,6 +5207,9 @@ msgstr ""
 msgid "It will impact on your public view site"
 msgstr ""
 
+msgid "its question was not imported"
+msgstr ""
+
 msgid "Keep as Default"
 msgstr ""
 
@@ -4072,6 +5217,18 @@ msgid "Keep review"
 msgstr ""
 
 msgid "Kept in sync with coupon activity from the cloud and WooCommerce. New codes appear after sync, creation, edits or deletion."
+msgstr ""
+
+msgid "Last 12 months"
+msgstr ""
+
+msgid "Last 30 days"
+msgstr ""
+
+msgid "Last 7 days"
+msgstr ""
+
+msgid "Last 90 days"
 msgstr ""
 
 msgid "Last found"
@@ -4095,7 +5252,16 @@ msgstr ""
 msgid "Leave empty to send to your own admin email."
 msgstr ""
 
+msgid "Leave empty to use the address of your ReviewX account."
+msgstr ""
+
 msgid "Less then"
+msgstr ""
+
+msgid "Let shoppers ask before they buy"
+msgstr ""
+
+msgid "Letting customers answer needs a paid plan."
 msgstr ""
 
 msgid "Light background"
@@ -4128,6 +5294,9 @@ msgstr ""
 msgid "Mark as verified"
 msgstr ""
 
+msgid "Mark solved"
+msgstr ""
+
 msgid "Masonry"
 msgstr ""
 
@@ -4140,10 +5309,19 @@ msgstr ""
 msgid "Maximum spend"
 msgstr ""
 
+msgid "Maximum width in pixels"
+msgstr ""
+
 msgid "Message"
 msgstr ""
 
+msgid "Messages with a link always wait for you, whatever you choose here."
+msgstr ""
+
 msgid "Minimum spend"
+msgstr ""
+
+msgid "Mobile"
 msgstr ""
 
 msgid "Month"
@@ -4167,16 +5345,22 @@ msgstr ""
 msgid "My own page (custom URL)"
 msgstr ""
 
-msgid "Name"
+msgid "Names of shoppers"
 msgstr ""
 
 msgid "Need help?"
+msgstr ""
+
+msgid "Needs answer"
 msgstr ""
 
 msgid "New criteria"
 msgstr ""
 
 msgid "New custom post type"
+msgstr ""
+
+msgid "New questions stay hidden until you approve or answer them."
 msgstr ""
 
 msgid "No coupon codes yet"
@@ -4200,10 +5384,10 @@ msgstr ""
 msgid "No exports yet"
 msgstr ""
 
-msgid "No Google reviews yet"
+msgid "No imports yet"
 msgstr ""
 
-msgid "No imports yet"
+msgid "No limit: they are sent with your own email account."
 msgstr ""
 
 msgid "No orders found"
@@ -4218,6 +5402,15 @@ msgstr ""
 msgid "No page cache, CDN or object cache plugin detected."
 msgstr ""
 
+msgid "No product found"
+msgstr ""
+
+msgid "No questions here"
+msgstr ""
+
+msgid "No questions in this period"
+msgstr ""
+
 msgid "No reviews found"
 msgstr ""
 
@@ -4230,7 +5423,13 @@ msgstr ""
 msgid "Not available"
 msgstr ""
 
+msgid "not imported"
+msgstr ""
+
 msgid "Not spam"
+msgstr ""
+
+msgid "Not the best answer"
 msgstr ""
 
 msgid "Not verified"
@@ -4242,10 +5441,16 @@ msgstr ""
 msgid "Note: if you already have a csv file prepared, please ensure it is organized in the same format as our sample file before uploading."
 msgstr ""
 
-msgid "Notify me when a customer sends a review"
+msgid "Nothing answered in this period"
 msgstr ""
 
-msgid "of"
+msgid "Nothing matches these filters"
+msgstr ""
+
+msgid "Nothing waits for approval"
+msgstr ""
+
+msgid "Notify me when a customer sends a review"
 msgstr ""
 
 msgid "of first review request"
@@ -4272,10 +5477,25 @@ msgstr ""
 msgid "One customer can send multiple reviews on the same product"
 msgstr ""
 
+msgid "One email for every new question, with a link to answer it."
+msgstr ""
+
 msgid "Only for "
 msgstr ""
 
+msgid "Only people who are logged in"
+msgstr ""
+
+msgid "Only the store"
+msgstr ""
+
+msgid "Only where I add it"
+msgstr ""
+
 msgid "Open reviews"
+msgstr ""
+
+msgid "Open the review widget settings"
 msgstr ""
 
 msgid "Opened"
@@ -4332,6 +5552,9 @@ msgstr ""
 msgid "Overview of review request emails"
 msgstr ""
 
+msgid "Paid plan"
+msgstr ""
+
 msgid "Password"
 msgstr ""
 
@@ -4347,10 +5570,28 @@ msgstr ""
 msgid "pending reviews need your attention"
 msgstr ""
 
+msgid "People"
+msgstr ""
+
+msgid "People get an email when their question is answered. These are counted apart from your review requests."
+msgstr ""
+
 msgid "Per post type widget settings need a newer ReviewX Cloud"
 msgstr ""
 
+msgid "Period"
+msgstr ""
+
 msgid "Permanent action"
+msgstr ""
+
+msgid "Pin it to the top"
+msgstr ""
+
+msgid "Pin to top"
+msgstr ""
+
+msgid "Place"
 msgstr ""
 
 msgid "Place ID or URL here"
@@ -4360,6 +5601,9 @@ msgid "Placed"
 msgstr ""
 
 msgid "Please redeem the discount code to get a"
+msgstr ""
+
+msgid "Please try again later, or contact our support if this stays."
 msgstr ""
 
 msgid "Post"
@@ -4396,6 +5640,9 @@ msgid "Product is the default look. Other post types inherit it or keep their ow
 msgstr ""
 
 msgid "Product Name & ID"
+msgstr ""
+
+msgid "Product or post"
 msgstr ""
 
 msgid "Product page on this store"
@@ -4435,6 +5682,54 @@ msgid "Purge a specific product"
 msgstr ""
 
 msgid "Purge all store products"
+msgstr ""
+
+msgid "Q & A"
+msgstr ""
+
+msgid "Question added."
+msgstr ""
+
+msgid "Question settings"
+msgstr ""
+
+msgid "Question status"
+msgstr ""
+
+msgid "questions"
+msgstr ""
+
+msgid "Questions always use the look of your review widget."
+msgstr ""
+
+msgid "Questions and answers"
+msgstr ""
+
+msgid "Questions and replies waiting for approval"
+msgstr ""
+
+msgid "Questions are not available for this store right now"
+msgstr ""
+
+msgid "Questions are off for this post type. You can turn it on under Question settings."
+msgstr ""
+
+msgid "Questions are on."
+msgstr ""
+
+msgid "Questions at a glance"
+msgstr ""
+
+msgid "Questions exported."
+msgstr ""
+
+msgid "Questions from your shoppers appear here as soon as they are asked."
+msgstr ""
+
+msgid "Questions per page"
+msgstr ""
+
+msgid "Questions waiting for an answer"
 msgstr ""
 
 msgid "Quick purge"
@@ -4494,13 +5789,19 @@ msgstr ""
 msgid "Remove orphan reviews"
 msgstr ""
 
+msgid "replies"
+msgstr ""
+
 msgid "Replies"
 msgstr ""
 
-msgid "Reply"
+msgid "Reply waiting"
 msgstr ""
 
 msgid "Reply-to email"
+msgstr ""
+
+msgid "Replying to"
 msgstr ""
 
 msgid "Request email"
@@ -4587,9 +5888,6 @@ msgstr ""
 msgid "Reviewer"
 msgstr ""
 
-msgid "reviews"
-msgstr ""
-
 msgid "Reviews checked"
 msgstr ""
 
@@ -4609,6 +5907,9 @@ msgid "ReviewX account information"
 msgstr ""
 
 msgid "ReviewX already recognises the usual dark mode classes and attributes (such as .dark, .dark-mode, data-theme=\"dark\") and the page background. If your theme uses its own, switch it to dark, find the class, ID or attribute it adds (for example with your browser's inspector) and enter it as a CSS selector. It decides before everything else."
+msgstr ""
+
+msgid "ReviewX Cloud did not answer"
 msgstr ""
 
 msgid "ReviewX Cloud did not answer the current sync API when this run started, so the older upload format was used. This is about the cloud API, not your ReviewX version. Running a sync now re-checks the cloud."
@@ -4647,6 +5948,9 @@ msgstr ""
 msgid "Save changes"
 msgstr ""
 
+msgid "Saved."
+msgstr ""
+
 msgid "Saving already verifies these settings by emailing you. Use this to send one more, to any inbox."
 msgstr ""
 
@@ -4669,6 +5973,9 @@ msgid "Search name, product & more..."
 msgstr ""
 
 msgid "Search Product"
+msgstr ""
+
+msgid "Search questions, people, products..."
 msgstr ""
 
 msgid "Secondary text will place here, below the image"
@@ -4731,6 +6038,9 @@ msgstr ""
 msgid "Send email"
 msgstr ""
 
+msgid "Send it to"
+msgstr ""
+
 msgid "Send now"
 msgstr ""
 
@@ -4767,6 +6077,9 @@ msgstr ""
 msgid "Settings by post type"
 msgstr ""
 
+msgid "Settings for"
+msgstr ""
+
 msgid "Setup guide"
 msgstr ""
 
@@ -4782,6 +6095,9 @@ msgstr ""
 msgid "Shop now"
 msgstr ""
 
+msgid "Shoppers can ask about your products and read the answers. Nothing is deleted when you switch this off."
+msgstr ""
+
 msgid "Shortcode"
 msgstr ""
 
@@ -4794,7 +6110,13 @@ msgstr ""
 msgid "Show \"Verified owner\" label on customer reviews"
 msgstr ""
 
+msgid "Show a summary above the questions"
+msgstr ""
+
 msgid "Show badge on review section"
+msgstr ""
+
+msgid "Show it on this page"
 msgstr ""
 
 msgid "Show or hide the reviewer's name alongside their review. This helps build trust and authenticity for your product reviews."
@@ -4848,9 +6170,6 @@ msgstr ""
 msgid "Something went wrong"
 msgstr ""
 
-msgid "Sort by"
-msgstr ""
-
 msgid "Spam"
 msgstr ""
 
@@ -4869,13 +6188,13 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
+msgid "Store and people who bought it"
+msgstr ""
+
 msgid "Stuck with something? Get help from live chat or support ticket."
 msgstr ""
 
 msgid "Style"
-msgstr ""
-
-msgid "Submit review"
 msgstr ""
 
 msgid "Submitted at"
@@ -4902,6 +6221,9 @@ msgstr ""
 msgid "Syncing data to ReviewX Cloud"
 msgstr ""
 
+msgid "Tell me about new questions"
+msgstr ""
+
 msgid "Test email sent."
 msgstr ""
 
@@ -4926,6 +6248,12 @@ msgstr ""
 msgid "The preview could not be loaded."
 msgstr ""
 
+msgid "the product or post was not found on this site"
+msgstr ""
+
+msgid "The question now shows on the page you chose."
+msgstr ""
+
 msgid "The request failed. Try again."
 msgstr ""
 
@@ -4935,13 +6263,25 @@ msgstr ""
 msgid "The review request email will include this discount message. Make sure the discount is enabled."
 msgstr ""
 
+msgid "The text and all replies under it are removed for good. This cannot be undone."
+msgstr ""
+
+msgid "the text is empty or too long"
+msgstr ""
+
 msgid "Theme not detected? Add its dark mode marker"
+msgstr ""
+
+msgid "There are no questions to export yet."
 msgstr ""
 
 msgid "They are deleted from ReviewX Cloud and stop counting in the product rating. WordPress is checked again first, so a review that is back in WordPress is kept."
 msgstr ""
 
 msgid "This additional message will included in the review reminder emails to motivate the customer for leaving reviews."
+msgstr ""
+
+msgid "This file cannot be read. Use a CSV file in the format of the questions export."
 msgstr ""
 
 msgid "This is the first mail you send to ask a customer for a review. You can set it to send after a certain number of days from purchase, depending on the order status."
@@ -4959,6 +6299,12 @@ msgstr ""
 msgid "This post type has its own widget settings. Use Default to go back to inheriting."
 msgstr ""
 
+msgid "This question came from your earlier store, and its product was not found on this store. Shoppers do not see it until you choose where it belongs."
+msgstr ""
+
+msgid "This reply was removed."
+msgstr ""
+
 msgid "This usually takes a few minutes. You can keep this tab open."
 msgstr ""
 
@@ -4966,6 +6312,9 @@ msgid "This week"
 msgstr ""
 
 msgid "This year"
+msgstr ""
+
+msgid "Threads"
 msgstr ""
 
 msgid "Tip: on your store, the reviews block shows what decided its mode in its data-rvx-mode-reason attribute."
@@ -4992,19 +6341,34 @@ msgstr ""
 msgid "Trash"
 msgstr ""
 
+msgid "Turn on questions"
+msgstr ""
+
+msgid "Turn on questions and a \"Questions\" section appears on your product pages. New questions wait here until you approve and answer them."
+msgstr ""
+
 msgid "Twitter"
 msgstr ""
 
 msgid "Type a name"
 msgstr ""
 
+msgid "Typical time to first answer"
+msgstr ""
+
 msgid "Unapprove"
+msgstr ""
+
+msgid "Under an hour"
 msgstr ""
 
 msgid "Unlimited"
 msgstr ""
 
 msgid "Unlimited delivery"
+msgstr ""
+
+msgid "Unpin"
 msgstr ""
 
 msgid "Unpublished"
@@ -5061,10 +6425,16 @@ msgstr ""
 msgid "Usage restriction"
 msgstr ""
 
+msgid "Use a CSV file in the format of the export. Nobody gets an email, and questions that are already here are skipped."
+msgstr ""
+
 msgid "Use any page of your site. Placeholders are filled in for each product:"
 msgstr ""
 
 msgid "Use default"
+msgstr ""
+
+msgid "Use the \"Questions and answers\" block or the shortcode [rvx-questions]."
 msgstr ""
 
 msgid "Use this if new or updated reviews are not showing in the admin dashboard or review totals."
@@ -5079,13 +6449,13 @@ msgstr ""
 msgid "Uses the content currently in the editor, including unsaved changes."
 msgstr ""
 
-msgid "Verified"
-msgstr ""
-
 msgid "Very Good"
 msgstr ""
 
 msgid "View details"
+msgstr ""
+
+msgid "View in shop"
 msgstr ""
 
 msgid "View on Google Maps"
@@ -5094,16 +6464,40 @@ msgstr ""
 msgid "View pending reviews"
 msgstr ""
 
+msgid "vs the period before"
+msgstr ""
+
+msgid "Waiting for an answer"
+msgstr ""
+
 msgid "We are really grateful for your valuable feedback!"
 msgstr ""
 
 msgid "Week"
 msgstr ""
 
+msgid "What shoppers see, with sample questions."
+msgstr ""
+
 msgid "When to notify"
 msgstr ""
 
+msgid "Where is it shown?"
+msgstr ""
+
+msgid "Where shoppers can ask"
+msgstr ""
+
+msgid "Where the questions appear on the page."
+msgstr ""
+
 msgid "Where the Write a review buttons in review and discount emails take the customer."
+msgstr ""
+
+msgid "Who can answer"
+msgstr ""
+
+msgid "Who can ask"
 msgstr ""
 
 msgid "Who can send reviews on your shop?"
@@ -5115,6 +6509,9 @@ msgstr ""
 msgid "Widget settings"
 msgstr ""
 
+msgid "Width on the shop page"
+msgstr ""
+
 msgid "With attachment"
 msgstr ""
 
@@ -5124,10 +6521,10 @@ msgstr ""
 msgid "WP-Cron did not run a scheduled sync"
 msgstr ""
 
-msgid "Write a review"
+msgid "Write review title"
 msgstr ""
 
-msgid "Write review title"
+msgid "Write your answer. Shoppers see it as written by the store."
 msgstr ""
 
 msgid "Write your reply here"
@@ -5137,6 +6534,9 @@ msgid "Year"
 msgstr ""
 
 msgid "You can also export specific product reviews, if you want"
+msgstr ""
+
+msgid "You can always answer. Answers from customers show that they own the product."
 msgstr ""
 
 msgid "You don't have any reviews"
@@ -5151,6 +6551,9 @@ msgstr ""
 msgid "you@example.com"
 msgstr ""
 
+msgid "Your answer is online."
+msgstr ""
+
 msgid "Your customers can sent there review on your product based on multiple criteria"
 msgstr ""
 
@@ -5161,4 +6564,7 @@ msgid "Your private Google reCAPTCHA secret key."
 msgstr ""
 
 msgid "Your public Google reCAPTCHA site key."
+msgstr ""
+
+msgid "Your questions are safe. Check the connection of this site and try again."
 msgstr ""

@@ -1,0 +1,10 @@
+{# One reply in a whole thread. Params: r, can, action. #}
+<li data-rvx-reply="{{ r.uid|e('html_attr') }}" class="rvx-qa__reply rvx-qa__reply--w{{ r.wide }} rvx-qa__reply--n{{ r.narrow }}{% if r.best %} rvx-qa__reply--best{% endif %}">
+  {% if r.removed %}
+    <p class="rvx-text-sm rvx-italic rvx-text-fg-subtle">{{ __('Reply removed', 'reviewx') }}</p>
+  {% else %}
+    {% include 'storefront/qa/author.twig' with { author: r.author, date: r.date, best: r.best, to: r.to, to_wide: r.to_wide, to_narrow: r.to_narrow } only %}
+    <div class="rvx-qa__reply-text rvx-mt-[6px] rvx-text-base rvx-text-fg rvx-break-words">{{ r.body|raw }}</div>
+    {% include 'storefront/qa/reply-actions.twig' with { r: r, can: can, action: action } only %}
+  {% endif %}
+</li>

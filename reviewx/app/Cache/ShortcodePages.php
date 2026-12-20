@@ -56,6 +56,24 @@ final class ShortcodePages
         }
         return \array_values(\array_unique(\array_filter($ids)));
     }
+    /**
+     * Purge the pages whose content holds one of these tags, except the posts already purged.
+     *
+     * @param string[] $tags
+     * @param int[] $done
+     */
+    public static function purgeWith(array $tags, array $done = []) : void
+    {
+        foreach (\array_diff(self::ids(), $done) as $id) {
+            $content = (string) \get_post_field('post_content', $id);
+            foreach ($tags as $tag) {
+                if (\strpos($content, $tag) !== \false) {
+                    \ReviewX\Cache\Purger::post($id);
+                    break;
+                }
+            }
+        }
+    }
     /** Purge the cached HTML of every page that shows reviews besides the product itself. */
     public static function purge() : void
     {

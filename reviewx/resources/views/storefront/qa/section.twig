@@ -1,0 +1,133 @@
+{#
+  Questions and answers: the whole section, the ask form alone, or a list from several posts.
+  Data from Qa\View. Parts marked data-rvx-for="…" are for some visitors only; they are printed
+  hidden, because this HTML may come from a page cache, and shown by reviewx-questions.js.
+#}
+{% set label = 'rvx-block rvx-text-sm rvx-font-semibold rvx-text-fg rvx-mb-[6px]' %}
+<section id="{{ rvx_root_id('rvx-questions') }}"
+         class="rvx-storefront rvx-qa rvx-qa--{{ style|default('accordion')|e('html_attr') }} rvx-block rvx-w-full"{% if color_mode %} data-rvx-color-mode="{{ color_mode|e('html_attr') }}"{% endif %}
+         data-rvx-post-type="{{ post_type|e('html_attr') }}"
+         data-rvx-questions="{{ config|json_encode|e('html_attr') }}"
+         data-rvx-checks="{{ checks|json_encode|e('html_attr') }}"{% if brand or max_width %} style="{{ brand|e('html_attr') }}{% if max_width %}{{ brand ? ';' : '' }}max-width:{{ max_width }}px;margin-inline-end:auto{% endif %}"{% endif %}
+         {% if title and title != 'false' %}aria-label="{{ title|e('html_attr') }}"{% endif %}>
+
+  <div class="rvx-flex rvx-flex-wrap rvx-items-center rvx-justify-between rvx-gap-space12 rvx-mb-space16">
+    {% if title and title != 'false' %}
+      <h2 class="rvx-qa__title rvx-text-xl rvx-font-semibold rvx-text-fg">{{ title }}</h2>
+    {% endif %}
+    {% if asks and mode != 'form' %}
+      <div class="rvx-ms-auto">{% include 'storefront/ui/button.twig' with { label: __('Ask a question', 'reviewx'), variant: 'merchant', class: 'rvx-qa__ask-button', attrs: 'data-rvx-do="ask-open" aria-expanded="false"' } only %}</div>
+    {% endif %}
+  </div>
+
+  {% if asks %}
+    <div data-rvx-part="ask"{% if mode != 'form' %} hidden{% endif %} class="rvx-mb-space20">
+      <div data-rvx-part="login" hidden class="rvx-rounded-card rvx-border rvx-border-line rvx-bg-surface-sunken rvx-p-space20 rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-space12">
+        <p class="rvx-text-base rvx-text-fg rvx-flex-1 rvx-min-w-[200px]">{{ __('Please log in to ask a question.', 'reviewx') }}</p>
+        {% include 'storefront/ui/button.twig' with { tag: 'a', label: __('Log in', 'reviewx'), variant: 'merchant', size: 'sm', attrs: 'href="' ~ login_url|e('html_attr') ~ '"' } only %}
+        {% if register_url %}{% include 'storefront/ui/button.twig' with { tag: 'a', label: __('Create an account', 'reviewx'), variant: 'secondary', size: 'sm', attrs: 'href="' ~ register_url|e('html_attr') ~ '"' } only %}{% endif %}
+      </div>
+      <form data-rvx-part="ask-form" novalidate class="rvx-rounded-card rvx-border rvx-border-line rvx-bg-surface rvx-p-space16 sm:rvx-p-space20 rvx-space-y-space16">
+        <div>
+          <label class="{{ label }}">{{ __('Your question', 'reviewx') }}
+            <textarea name="question" rows="2" maxlength="500" class="rvx-input rvx-qa__textarea rvx-mt-[6px] rvx-font-normal" placeholder="{{ __('What would you like to know?', 'reviewx')|e('html_attr') }}"></textarea>
+          </label>
+          <div class="rvx-flex rvx-justify-between rvx-gap-space12 rvx-mt-[4px] rvx-text-xs">
+            <p data-rvx-error="question" class="rvx-text-danger" role="alert"></p>
+            <p data-rvx-part="length" class="rvx-ms-auto rvx-text-fg-subtle rvx-tabular-nums" aria-hidden="true">0/500</p>
+          </div>
+          <div data-rvx-part="similar" hidden class="rvx-mt-space8 rvx-rounded-control rvx-border rvx-border-line-subtle rvx-bg-surface-sunken rvx-p-space12" aria-live="polite">
+            <p class="rvx-text-xs rvx-font-semibold rvx-text-fg-muted rvx-mb-[6px]">{{ __('Already asked? Have a look at these:', 'reviewx') }}</p>
+            <ul data-rvx-part="similar-list" class="rvx-space-y-[4px]"></ul>
+          </div>
+        </div>
+        <label class="{{ label }}">{{ __('Details (optional)', 'reviewx') }}
+          <textarea name="details" rows="2" maxlength="2000" class="rvx-input rvx-qa__textarea rvx-mt-[6px] rvx-font-normal"></textarea>
+        </label>
+        {% include 'storefront/qa/person.twig' with { label: label, checks: checks } only %}
+        <div class="rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-space8">
+          {% include 'storefront/ui/button.twig' with { type: 'submit', label: __('Send question', 'reviewx'), variant: 'merchant' } only %}
+          {% if mode != 'form' %}{% include 'storefront/ui/button.twig' with { label: __('Cancel', 'reviewx'), variant: 'ghost', attrs: 'data-rvx-do="ask-close"' } only %}{% endif %}
+        </div>
+      </form>
+    </div>
+    <div data-rvx-part="thanks" hidden tabindex="-1" role="status" class="rvx-mb-space20 rvx-rounded-card rvx-border rvx-border-success-line rvx-bg-success-soft rvx-px-space16 rvx-py-space12 rvx-text-base rvx-text-success"></div>
+  {% endif %}
+
+  {% if mode != 'form' %}
+    {% if mode == 'section' %}<div data-rvx-part="summary">{{ summary|raw }}</div>{% endif %}
+    {% if tools %}
+      <div data-rvx-part="tools"{% if count is null or count < 3 %} hidden{% endif %} class="rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-space12 rvx-mb-space16">
+        <input type="search" data-rvx-part="search" maxlength="100" class="rvx-input rvx-qa__search" placeholder="{{ __('Search questions...', 'reviewx')|e('html_attr') }}" aria-label="{{ __('Search questions', 'reviewx')|e('html_attr') }}">
+        <div class="rvx-relative" data-rvx-part="sort">
+          <button type="button" data-rvx-do="sort-toggle" aria-haspopup="listbox" aria-expanded="false"
+                  class="rvx-inline-flex rvx-items-center rvx-gap-space8 rvx-h-control-md rvx-px-space12 rvx-rounded-control rvx-border rvx-border-line-strong rvx-bg-surface rvx-text-base rvx-text-fg hover:rvx-bg-surface-sunken">
+            <span class="rvx-text-fg-muted">{{ __('Sort:', 'reviewx') }}</span>
+            <span data-rvx-part="sort-label">{{ sorts[sort] }}</span>
+            {% include 'storefront/ui/icon.twig' with { name: 'chevron-down', size: 18 } only %}
+          </button>
+          <ul role="listbox" tabindex="-1" hidden data-rvx-part="sort-menu" aria-label="{{ __('Sort questions', 'reviewx')|e('html_attr') }}"
+              class="rvx-qa__menu rvx-absolute rvx-z-10 rvx-mt-[4px] rvx-start-0 rvx-min-w-full rvx-rounded-control rvx-border rvx-border-line rvx-bg-surface rvx-shadow-md rvx-py-[4px]">
+            {% for value, text in sorts %}
+              <li role="option" tabindex="-1" data-rvx-do="sort" data-value="{{ value }}" aria-selected="{{ value == sort ? 'true' : 'false' }}"
+                  class="rvx-px-space12 rvx-py-space8 rvx-text-base rvx-text-fg rvx-whitespace-nowrap rvx-cursor-pointer hover:rvx-bg-surface-sunken focus:rvx-bg-surface-sunken aria-selected:rvx-font-semibold">{{ text }}</li>
+            {% endfor %}
+          </ul>
+        </div>
+        <label class="rvx-inline-flex rvx-items-center rvx-gap-space8 rvx-text-base rvx-text-fg rvx-cursor-pointer">
+          <input type="checkbox" data-rvx-part="solved">
+          <span>{{ __('Solved only', 'reviewx') }}</span>
+        </label>
+      </div>
+    {% endif %}
+
+    <p data-rvx-part="offline" hidden class="rvx-mb-space16 rvx-rounded-card rvx-border rvx-border-warning-line rvx-bg-warning-soft rvx-px-space16 rvx-py-space12 rvx-text-base rvx-text-warning" role="status">{{ __('Questions cannot be updated right now. Please try again later.', 'reviewx') }}</p>
+
+    <div data-rvx-part="mine" class="rvx-qa__mine rvx-space-y-space12"></div>
+    <div data-rvx-part="list" class="rvx-qa__list rvx-space-y-space12"{% if list is null %} aria-busy="true"{% endif %}>{{ list|raw }}</div>
+
+    <div data-rvx-part="loading"{% if list is not null %} hidden{% endif %} class="rvx-space-y-space12 rvx-mt-space12" aria-hidden="true">
+      {% for i in 1..2 %}<div class="rvx-h-[84px] rvx-rounded-card rvx-bg-surface-sunken rvx-animate-pulse"></div>{% endfor %}
+    </div>
+    <div data-rvx-part="empty"{% if not empty %} hidden{% endif %}>
+      {% include 'storefront/ui/empty-state.twig' with { icon: 'chat', title: __('No questions yet', 'reviewx'), text: asks ? __('Be the first to ask.', 'reviewx') : '' } only %}
+    </div>
+    <div data-rvx-part="no-match" hidden>
+      {% include 'storefront/ui/empty-state.twig' with { icon: 'info', title: __('No question matches your search', 'reviewx'), text: asks ? __('Try other words, or ask it yourself.', 'reviewx') : '' } only %}
+    </div>
+    <div data-rvx-part="failed" hidden class="rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-space12 rvx-rounded-card rvx-border rvx-border-danger-line rvx-bg-danger-soft rvx-px-space16 rvx-py-space12 rvx-text-danger" role="alert">
+      <p class="rvx-text-base rvx-flex-1">{{ __('Questions could not be loaded right now.', 'reviewx') }}</p>
+      {% include 'storefront/ui/button.twig' with { label: __('Try again', 'reviewx'), variant: 'secondary', size: 'sm', attrs: 'data-rvx-do="retry"' } only %}
+    </div>
+    <div data-rvx-part="more"{% if not more %} hidden{% endif %} class="rvx-mt-space16 rvx-text-center">
+      {% include 'storefront/ui/button.twig' with { label: __('Show more questions', 'reviewx'), variant: 'secondary', attrs: 'data-rvx-do="more"' } only %}
+    </div>
+
+    {# One reply form, moved under the question or reply it answers. #}
+    <template data-rvx-part="reply-template">
+      <form data-rvx-part="reply-form" novalidate class="rvx-mt-space12 rvx-rounded-control rvx-border rvx-border-line rvx-bg-surface rvx-p-space12 rvx-space-y-space12">
+        <p data-rvx-part="as-store" hidden class="rvx-text-xs rvx-text-fg-muted">{{ __('You reply as the store.', 'reviewx') }}</p>
+        <div>
+          <textarea name="reply" rows="3" maxlength="5000" class="rvx-input rvx-qa__textarea" aria-label="{{ __('Your reply', 'reviewx')|e('html_attr') }}" placeholder="{{ __('Write a reply...', 'reviewx')|e('html_attr') }}"></textarea>
+          <p data-rvx-error="reply" class="rvx-text-xs rvx-text-danger rvx-mt-[4px]" role="alert"></p>
+        </div>
+        {% include 'storefront/qa/person.twig' with { label: label, checks: checks } only %}
+        <div class="rvx-flex rvx-flex-wrap rvx-gap-space8">
+          {% include 'storefront/ui/button.twig' with { type: 'submit', label: __('Send reply', 'reviewx'), variant: 'merchant', size: 'sm' } only %}
+          {% include 'storefront/ui/button.twig' with { label: __('Cancel', 'reviewx'), variant: 'ghost', size: 'sm', attrs: 'data-rvx-do="reply-close"' } only %}
+        </div>
+      </form>
+    </template>
+    {% if asks %}
+    <template data-rvx-part="mine-template">
+      <article class="rvx-rounded-card rvx-border rvx-border-dashed rvx-border-line-strong rvx-bg-surface rvx-p-space16">
+        <div class="rvx-flex rvx-flex-wrap rvx-items-start rvx-justify-between rvx-gap-space8">
+          <h3 data-rvx-part="mine-body" class="rvx-text-md rvx-font-semibold rvx-text-fg rvx-break-words rvx-min-w-0"></h3>
+          <span class="rvx-rounded-pill rvx-bg-warning-soft rvx-text-warning rvx-text-xs rvx-font-semibold rvx-px-space8 rvx-py-[2px]">{{ __('Waiting for approval', 'reviewx') }}</span>
+        </div>
+        <p class="rvx-text-xs rvx-text-fg-subtle rvx-mt-[4px]">{{ __('Only you can see this.', 'reviewx') }}</p>
+      </article>
+    </template>
+    {% endif %}
+  {% endif %}
+</section>

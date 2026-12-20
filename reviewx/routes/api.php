@@ -25,6 +25,8 @@ use ReviewX\Rest\Controllers\DataSyncController;
 use ReviewX\Rest\Controllers\LogController;
 use ReviewX\Rest\Controllers\CptController;
 use ReviewX\Rest\Controllers\PingController;
+use ReviewX\Rest\Controllers\QuestionsAdminController;
+use ReviewX\Rest\Controllers\QuestionsController;
 use ReviewX\Rest\Controllers\ReachabilityController;
 use ReviewX\Rest\Middleware\AuthSaasMiddleware;
 Route::group(['prefix' => '/api/v1'], function () {
@@ -59,6 +61,18 @@ Route::group(['prefix' => '/api/v1', 'middleware' => StorefrontNonceMiddleware::
     Route::post('/storefront/request/review/email/(?P<uid>[a-zA-Z0-9-]+)/store/items', [StoreFrontReviewController::class, 'reviewRequestStoreItem']);
     Route::post('/storefront/widgets/short/code/reviews', [StoreFrontReviewController::class, 'getSpecificReviewItem']);
     Route::post('/storefront/all/reviews/shortcode', [StoreFrontReviewController::class, 'getWidgetAllReviewsListForSite']);
+    /**
+     * Questions & answers. Reads are here too: a member's nonce decides what they may do.
+     */
+    Route::get('/storefront/questions', [QuestionsController::class, 'index']);
+    Route::get('/storefront/questions/session', [QuestionsController::class, 'session']);
+    Route::get('/storefront/questions/similar', [QuestionsController::class, 'similar']);
+    Route::get('/storefront/questions/count', [QuestionsController::class, 'count']);
+    Route::get('/storefront/questions/(?P<uid>qq-[a-zA-Z0-9_-]+)', [QuestionsController::class, 'show']);
+    Route::post('/storefront/questions', [QuestionsController::class, 'ask']);
+    Route::post('/storefront/questions/(?P<uid>qq-[a-zA-Z0-9_-]+)/replies', [QuestionsController::class, 'reply']);
+    Route::post('/storefront/questions/(?P<uid>qq-[a-zA-Z0-9_-]+)/progress', [QuestionsController::class, 'progress']);
+    Route::post('/storefront/questions/replies/(?P<uid>[a-zA-Z0-9_-]+)/vote', [QuestionsController::class, 'vote']);
     // Anonymous shopper applies a discount code to their own cart from an emailed link.
     Route::post('discount/wp/apply', [DiscountController::class, 'wpApplyCoupon']);
     //local WC apply
@@ -127,6 +141,24 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthMiddleware::class], fun
     Route::get('/dashboard/chart', [DashboardController::class, 'chart']);
     // Orders list for the Review Reminder "Orders" tab (proxied to SaaS)
     Route::get('/orders', [DashboardController::class, 'orders']);
+    /**
+     * Questions & answers (ReviewX > Questions)
+     */
+    Route::get('/questions', [QuestionsAdminController::class, 'index']);
+    Route::post('/questions', [QuestionsAdminController::class, 'store']);
+    Route::get('/questions/counts', [QuestionsAdminController::class, 'counts']);
+    Route::get('/questions/stats', [QuestionsAdminController::class, 'stats']);
+    Route::get('/questions/settings', [QuestionsAdminController::class, 'settings']);
+    Route::post('/questions/settings', [QuestionsAdminController::class, 'saveSettings']);
+    Route::get('/questions/export', [QuestionsAdminController::class, 'export']);
+    Route::post('/questions/import', [QuestionsAdminController::class, 'import']);
+    Route::post('/questions/actions', [QuestionsAdminController::class, 'act']);
+    Route::post('/questions/replies/actions', [QuestionsAdminController::class, 'actOnReplies']);
+    Route::put('/questions/replies/(?P<uid>[a-zA-Z0-9_-]+)', [QuestionsAdminController::class, 'updateReply']);
+    Route::get('/questions/(?P<uid>qq-[a-zA-Z0-9_-]+)', [QuestionsAdminController::class, 'show']);
+    Route::put('/questions/(?P<uid>qq-[a-zA-Z0-9_-]+)', [QuestionsAdminController::class, 'update']);
+    Route::post('/questions/(?P<uid>qq-[a-zA-Z0-9_-]+)/replies', [QuestionsAdminController::class, 'reply']);
+    Route::post('/questions/(?P<uid>qq-[a-zA-Z0-9_-]+)/best-answer', [QuestionsAdminController::class, 'bestAnswer']);
     /**
      * Review Settings
      */
@@ -288,6 +320,10 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthSaasMiddleware::class],
      * Settings sync from SaaS
      */
     Route::post('/user/plan/access', [SettingController::class, 'userSettingsAccess']);
+    // Questions changed outside WordPress (emailed link, portal, admin panel).
+    Route::post('/qa/changed', [QuestionsController::class, 'changed']);
+    // Questions moving here from the owner's earlier store: map its post ids to this store's.
+    Route::post('/qa/transfer/map', [QuestionsController::class, 'mapPosts']);
     Route::post('/site/all/settings', [SettingController::class, 'allSettingsSave']);
     Route::post('data/sync/complete', [DataSyncController::class, 'dataSynComplete']);
     Route::post('data/sync/report', [DataSyncController::class, 'dataSyncReport']);

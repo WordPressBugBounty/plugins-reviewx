@@ -238,6 +238,7 @@ class SettingService extends \ReviewX\Services\Service
         }
         Store::flush(Store::STOREFRONT);
         Store::flush(Store::SITEWIDE);
+        Store::flush(Store::QA);
         Purger::all();
     }
     public function hasMeaningfulReviewSettings($review_settings) : bool

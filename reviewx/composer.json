@@ -31,6 +31,9 @@
         "phpunit/phpunit": "9.6.x-dev",
         "wp-coding-standards/wpcs": "^3.0"
     },
+    "scripts": {
+        "post-autoload-dump": "@php -r \"is_file('dev-tools/nullable-types.php') && passthru(PHP_BINARY . ' dev-tools/nullable-types.php');\""
+    },
     "repositories": [
         {
             "type": "vcs",

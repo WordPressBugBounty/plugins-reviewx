@@ -91,10 +91,10 @@ class DiscountService extends \ReviewX\Services\Service
             $coupon->set_usage_limit_per_user((int) $data['usage_limit_per_user']);
         }
         if (isset($data['minimum_amount'])) {
-            $coupon->add_meta_data('minimum_amount', \sanitize_text_field($data['minimum_amount']), \true);
+            $coupon->set_minimum_amount(\sanitize_text_field($data['minimum_amount']));
         }
         if (isset($data['maximum_amount'])) {
-            $coupon->add_meta_data('maximum_amount', \sanitize_text_field($data['maximum_amount']), \true);
+            $coupon->set_maximum_amount(\sanitize_text_field($data['maximum_amount']));
         }
         $includedProductIds = $this->normalizeProductIds($data['product_ids'] ?? $data['included_product_ids'] ?? null);
         $excludedProductIds = $this->normalizeProductIds($data['excluded_product_ids'] ?? null);

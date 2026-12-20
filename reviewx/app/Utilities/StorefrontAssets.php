@@ -44,9 +44,9 @@ class StorefrontAssets
      */
     private static function protectFromOptimisers() : void
     {
-        $scripts = self::SCRIPTS;
+        $scripts = \array_merge(self::SCRIPTS, [\ReviewX\Qa\Assets::SCRIPT]);
         $styles = self::STYLES;
-        $needles = ['reviewx-saas-wp/resources/js/', 'reviewx-saas-wp/resources/assets/', 'alpine.js', 'reviewx-storefront.js', 'helper.js', 'widget.css'];
+        $needles = ['reviewx-saas-wp/resources/js/', 'reviewx-saas-wp/resources/assets/', 'alpine.js', 'reviewx-storefront.js', 'reviewx-questions.js', 'helper.js', 'widget.css'];
         \add_filter('script_loader_tag', static function ($tag, $handle) use($scripts) {
             if (!\in_array($handle, $scripts, \true) || \str_contains($tag, 'data-no-optimize')) {
                 return $tag;
@@ -130,6 +130,10 @@ class StorefrontAssets
         }
         foreach (self::SCRIPTS as $handle) {
             \wp_dequeue_script($handle);
+        }
+        // Questions (Qa\Assets) use the same styles without the review scripts.
+        if (\apply_filters('reviewx_storefront_styles_needed', \false)) {
+            return;
         }
         foreach (self::STYLES as $handle) {
             \wp_dequeue_style($handle);

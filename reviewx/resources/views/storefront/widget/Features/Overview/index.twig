@@ -27,7 +27,7 @@
     </div>
 
     {# ---- Distribution ---- #}
-    <div class="rvx-space-y-space8" role="list" aria-label="{{ __('Rating distribution', 'reviewx') }}">
+    <div class="rvx-space-y-[2px]" role="list" aria-label="{{ __('Rating distribution', 'reviewx') }}">
       <template x-for="row in distribution" :key="row.rating">
         <button type="button"
                 class="rvx-aggregation__row rvx-group rvx-flex rvx-w-full rvx-items-center rvx-gap-space12 rvx-rounded-control rvx-px-space5 rvx-py-[3px] rvx-text-start rvx-transition rvx-duration-fast hover:rvx-bg-surface-sunken disabled:rvx-cursor-default disabled:hover:rvx-bg-transparent"

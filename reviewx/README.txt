@@ -1,5 +1,5 @@
 === ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings ===
-Contributors: reviewx, jouleslabs7, re_enter_rupok, arnaim, mhrubel, sadhinsabbir, sujansarkar, sakhawatsifat, akmshakib
+Contributors: reviewx, jouleslabs7, mhrubel, re_enter_rupok, arnaim, sadhinsabbir, sujansarkar, sakhawatsifat, akmshakib
 Donate link: https://reviewx.io
 Tags: woocommerce reviews, product reviews, review reminder, photo reviews, customer reviews
 Requires at least: 6.0
@@ -7,7 +7,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 3.1
 WC tested up to: 11.3
-Stable tag: 3.2.0
+Stable tag: 3.3.0
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -54,6 +54,10 @@ Display your [Google Business reviews](https://reviewx.io/docs/google-reviews-in
 
 ReviewX is not limited to products. Turn on [reviews for any custom post type](https://reviewx.io/docs/how-to-use-reviewx-with-custom-post-types/), each with its own criteria, settings and look.
 
+### Questions and answers
+
+Let shoppers ask about a product, post, page or any public post type before they buy, and answer them where everyone can read it. Questions appear in their own product tab, after the content or wherever you place a shortcode or block, in three styles: an accordion (the default), Q & A pairs with the best answer first, or full threads. A summary above them shows how many questions were answered and how fast the store usually answers. Answer from **ReviewX → Questions** in WordPress or from the ReviewX customer portal, and see what shoppers ask about most in the question numbers on both.
+
 ### A review section that fits your store
 
 * **Rating summary and charts:** average rating, star distribution, criteria bars and recommendation score.
@@ -84,6 +88,7 @@ ReviewX is not limited to products. Turn on [reviews for any custom post type](h
 * [Verified buyer badge](https://reviewx.io/docs/verified-badge/) and [recommendations](https://reviewx.io/docs/recommendation-to-others/).
 * [Google reviews](https://reviewx.io/docs/google-reviews-integration/).
 * [Reviews on any post type](https://reviewx.io/docs/how-to-use-reviewx-with-custom-post-types/).
+* Questions and answers on products, posts and pages: unlimited questions, store answers, approval, spam protection, CSV export and 20 question emails a month.
 * All reviews in one place: approve, trash and filter reviews by post type.
 * [reCAPTCHA](https://reviewx.io/docs/how-to-enable-recaptcha/), consent checkbox, reviewer profile photos and review submission without a page reload.
 * Gutenberg, [Elementor](https://reviewx.io/docs/how-to-use-reviewx-product-data-tabs-elementor-widget/), [Divi](https://reviewx.io/docs/how-to-use-reviewx-woo-review-tab-divi-builder-module/) and [Oxygen](https://reviewx.io/docs/how-to-use-reviewx-woo-review-oxygen-builder-elements/).
@@ -100,6 +105,7 @@ Pro covers one store; Agency plans cover 5 or 50 stores from one dashboard. [See
 * **Share reviews** on social media.
 * **Add reviews manually** and **import reviews** from a CSV file.
 * **Instant alerts** for new reviews and your logo in review emails.
+* **Advanced questions and answers:** deep threads, answers from buyers and other shoppers, verified buyer badges, best answers, helpful votes, search and sort for shoppers, pinned questions, FAQ questions you write yourself, CSV import and 200 question emails a month.
 * **Agency:** multi-store license manager, CSV import and export, white-label branding and priority support.
 
 ### Shortcodes
@@ -113,6 +119,9 @@ Build any of them visually in **ReviewX → Shortcodes**, or see the [shortcode 
 * `[rvx-summary]`, `[rvx-criteria-graph]` and `[rvx-stats]` rating summaries and graphs.
 * `[rvx-star-count]` a compact star rating for product grids and titles.
 * `[rvx-google-review]` your Google reviews.
+* `[rvx-questions]` the questions and answers of the current product or post, with the ask form.
+* `[rvx-question-form]` the ask form alone, and `[rvx-question-count]` the number of questions.
+* `[rvx-question-list]` questions from several products or posts (paid plans).
 
 ### How ReviewX works
 
@@ -128,11 +137,11 @@ ReviewX connects your site to **ReviewX Cloud**, which sends review emails, crea
 
 ReviewX relies on the services below. Nothing is sent to ReviewX Cloud until you connect your site to a ReviewX account.
 
-**ReviewX Cloud** (api.reviewx.io), run by ReviewX. It stores and serves your reviews, sends review request, reminder and discount emails, creates discount codes and fetches your Google Business reviews. When you connect, it receives your site address, WordPress and ReviewX versions and the name and email of the account you create. It then keeps a copy of the data reviews depend on: products and posts with reviews enabled (title, link, image, price, categories), reviews (text, rating, photos, reviewer name, email and country), customers and guest buyers (name, email, country), orders and their items (products, totals, status and dates) and coupons. Review emails are sent to your customers from ReviewX Cloud, or through your own SMTP server if you set one up. [Terms of service](https://reviewx.io/terms-of-service/) | [Privacy policy](https://reviewx.io/privacy-policy).
+**ReviewX Cloud** (api.reviewx.io), run by ReviewX. It stores and serves your reviews, sends review request, reminder and discount emails, creates discount codes and fetches your Google Business reviews. When you connect, it receives your site address, WordPress and ReviewX versions and the name and email of the account you create. It then keeps a copy of the data reviews depend on: products and posts with reviews enabled (title, link, image, price, categories), reviews (text, rating, photos, reviewer name, email and country), customers and guest buyers (name, email, country), orders and their items (products, totals, status and dates) and coupons. Questions and answers are stored only in ReviewX Cloud (question and reply text, the author's name and email, whether they bought the product, the page the question was asked on and helpful votes); WordPress keeps a short-lived copy to show them fast. Review and question emails are sent to your customers from ReviewX Cloud, or through your own SMTP server if you set one up. [Terms of service](https://reviewx.io/terms-of-service/) | [Privacy policy](https://reviewx.io/privacy-policy).
 
 **cdn.reviewx.io**, run by ReviewX, serves the ReviewX logo shown in some admin notices. Only the request for the image is sent.
 
-**Google reCAPTCHA**, only if you turn on reCAPTCHA for the review form. The reviewer's browser loads reCAPTCHA from google.com, and when a review is submitted your site sends the reCAPTCHA token and the reviewer's IP address to Google to check it. [Google Privacy Policy](https://policies.google.com/privacy) | [Google Terms of Service](https://policies.google.com/terms).
+**Google reCAPTCHA**, only if you turn on reCAPTCHA for the review or question form. The visitor's browser loads reCAPTCHA from google.com, and when a review or question is submitted your site sends the reCAPTCHA token and the visitor's IP address to Google to check it. [Google Privacy Policy](https://policies.google.com/privacy) | [Google Terms of Service](https://policies.google.com/terms).
 
 **Google Fonts**, only if you pick a Google font in Appearance → Customize → ReviewX. Visitors' browsers then load that font from fonts.googleapis.com, which receives their IP address. [Google Privacy Policy](https://policies.google.com/privacy).
 
@@ -190,6 +199,10 @@ Yes. ReviewX reads and writes orders through the WooCommerce order API, so it wo
 
 They sync to ReviewX automatically when you connect, with their ratings. Earlier reviews have no criteria ratings, because they were written before you used ReviewX.
 
+= Can shoppers ask questions about a product? =
+
+Yes. Switch questions on in **ReviewX → Questions** and pick the post types that show them. Shoppers ask from the product page; you answer in WordPress or in the ReviewX customer portal, and the asker gets an email when an answer arrives. Choose the style (accordion, Q & A or threads), the width and whether a summary shows in **ReviewX → Questions → Widget settings**. Questions are free on every plan; paid plans add deep threads, shopper answers, best answers, votes and more.
+
 = Can I import reviews from another review plugin? =
 
 Existing WooCommerce reviews are picked up automatically. Paid plans can also import reviews from a CSV file.
@@ -241,6 +254,24 @@ Yes. ReviewX is translation ready, right-to-left ready and works with WPML and L
 15. Widget settings for every post type, with a live preview.
 
 == Changelog ==
+= 3.3.0 - 12-20-2026 =
+- New: questions and answers. Shoppers ask about a product, post, page or any public post type; the store, buyers and other shoppers answer in a thread. Each post type has its own on/off switch, and a product can show questions in their own tab.
+- New: the ReviewX > Questions page: inbox with Needs answer, Pending, Answered, Solved, Spam and Trash, a thread panel to answer, approve, edit and pick the best answer, bulk actions, settings with a live preview, and a count in the menu.
+- New: four shortcodes, [rvx-questions], [rvx-question-form], [rvx-question-count] and [rvx-question-list] (paid plans), a block, and a Questions group in the shortcode designer.
+- New: question emails. The store gets an alert for each new question; the people in a thread hear about new replies and can unsubscribe with one click.
+- New: CSV export of questions on every plan, CSV import on paid plans.
+- New: answer questions and change their settings in the ReviewX customer portal (paid plans). Reading them there works on every plan.
+- Free plan: unlimited questions, store answers, one reply level under an answer, approval, spam protection and 20 question emails a month. Paid plans add deep threads, answers from buyers and shoppers, verified buyer badges, best answers chosen by the asker, helpful votes, search and sort for shoppers, pinned questions, store-written FAQ questions and 200 question emails a month.
+- New: three question styles for the shop page, picked in ReviewX > Questions > Widget settings with a live preview: Accordion (the default; questions open to their conversation), Q & A (each question with its best answer, the other replies on request) and Threads (every conversation open).
+- New: a summary above the questions (how many were asked, the share answered and how fast the store usually answers), and a width setting: full width by default, or a maximum in pixels.
+- New: question numbers on the ReviewX > Questions page and in the customer portal: asked, answered share, questions waiting, typical time to the first answer, a chart over time and the products asked about most.
+- New: after moving to a new domain or reconnecting, questions from the earlier store can be moved over; questions about products that no longer match can be assigned to a product.
+- Privacy: questions and answers are included in WordPress personal data export and erasure.
+- Fixed: the rating breakdown bars spread too far apart in some themes, and some themes drew a box behind the stars while choosing a rating in the review form.
+- Fixed: after a domain change ReviewX checks again whether ReviewX Cloud can reach the site, instead of reusing the result for the old address.
+- Fixed: PHP 8.4 deprecation notices from bundled libraries.
+- Fixed: WooCommerce notices about coupon amounts when ReviewX created discount coupons.
+
 = 3.2.0 - 12-14-2026 =
 - Fixed: a store that is not connected to ReviewX Cloud no longer sends requests the cloud can only refuse. Before, every order, customer and product change sent several such requests.
 - Fixed: when ReviewX Cloud refuses the store's settings report (store inactive, plugin deactivated in your account, or key rejected), ReviewX tries again after an hour instead of on every page view. If ReviewX Cloud cannot be reached, it tries again after 15 minutes. A change to the settings is still reported straight away.
@@ -331,6 +362,9 @@ Yes. ReviewX is translation ready, right-to-left ready and works with WPML and L
 Older versions: see the [full changelog](https://reviewx.io/changelog/).
 
 == Upgrade Notice ==
+
+= 3.3.0 =
+New: questions and answers on products, posts and pages, with a Questions page, three shop styles, question numbers, shortcodes, a block and emails. Questions are off until you switch them on in ReviewX > Questions.
 
 = 3.2.0 =
 ReviewX sends far fewer requests to ReviewX Cloud: a store that is not connected sends none, and refused requests are retried after a pause instead of on every page view.

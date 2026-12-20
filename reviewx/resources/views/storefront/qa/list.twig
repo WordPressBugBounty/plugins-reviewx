@@ -1,0 +1,105 @@
+{#
+  Question cards in the shop's style (Qa\View::style()): accordion (questions that open to their
+  whole conversation), pairs (Q and its top answer, the rest on request) or threads (every
+  conversation open). body and details are escaped in Qa\Text::html().
+#}
+{% set action = 'rvx-inline-flex rvx-items-center rvx-gap-[4px] rvx-min-h-[28px] rvx-text-sm rvx-font-semibold rvx-text-fg-muted hover:rvx-text-fg' %}
+{% set style = style|default('accordion') %}
+{% for q in questions %}
+{% set badges %}
+  {% if q.pinned %}<span class="rvx-rounded-pill rvx-bg-surface-sunken rvx-text-fg-muted rvx-text-xs rvx-font-semibold rvx-px-space8 rvx-py-[2px]">{{ __('Pinned', 'reviewx') }}</span>{% endif %}
+  {% if q.progress == 'solved' %}<span class="rvx-inline-flex rvx-items-center rvx-gap-[4px] rvx-rounded-pill rvx-bg-success-soft rvx-text-success rvx-text-xs rvx-font-semibold rvx-px-space8 rvx-py-[2px]">{% include 'storefront/ui/icon.twig' with { name: 'check-circle', size: 14 } only %}{{ __('Solved', 'reviewx') }}</span>{% endif %}
+{% endset %}
+{% set question_actions %}
+  <div data-rvx-part="actions" class="rvx-mt-space12 rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-x-space16">
+    {% if q.hidden %}<button type="button" data-rvx-do="thread" class="{{ action }}{% if style != 'threads' %} rvx-qa__in-all{% endif %}">{{ q.hidden }}</button>{% endif %}
+    <button type="button" data-rvx-do="reply" data-rvx-for="answer" hidden class="{{ action }}">{% include 'storefront/ui/icon.twig' with { name: 'reply', size: 16, mirror: true } only %}{{ __('Answer', 'reviewx') }}</button>
+    {% if q.progress == 'solved' %}
+      <button type="button" data-rvx-do="reopen" data-rvx-for="solve" hidden class="{{ action }}">{{ __('Reopen', 'reviewx') }}</button>
+    {% else %}
+      <button type="button" data-rvx-do="solve" data-rvx-for="solve" hidden class="{{ action }}">{% include 'storefront/ui/icon.twig' with { name: 'check-circle', size: 16 } only %}{{ __('Mark as solved', 'reviewx') }}</button>
+    {% endif %}
+  </div>
+  <p data-rvx-error="card" class="rvx-text-sm rvx-text-danger" role="alert"></p>
+{% endset %}
+{% set thread %}
+  {% if q.replies %}
+  <ul class="rvx-qa__replies rvx-mt-space12 rvx-space-y-space12{% if style != 'threads' %} rvx-qa__all{% endif %}">
+    {% for r in q.replies %}{% include 'storefront/qa/reply.twig' with { r: r, can: can, action: action } only %}{% endfor %}
+  </ul>
+  {% endif %}
+{% endset %}
+{# The top answer: its text first, then who wrote it, as in a Q and A. #}
+{% set top %}
+  {% if q.top %}
+  <div class="rvx-qa__top" data-rvx-reply="{{ q.top.uid|e('html_attr') }}">
+    <div class="rvx-qa__reply-text rvx-text-base rvx-text-fg rvx-break-words">{{ q.top.body|raw }}</div>
+    <div class="rvx-mt-space8">{% include 'storefront/qa/author.twig' with { author: q.top.author, date: q.top.date, best: q.top.best } only %}</div>
+    {% include 'storefront/qa/reply-actions.twig' with { r: q.top, can: can, action: action } only %}
+  </div>
+  {% else %}
+  <p class="rvx-qa__none rvx-text-base rvx-italic rvx-text-fg-subtle">{{ __('No answer yet.', 'reviewx') }}</p>
+  {% endif %}
+  {% if q.all %}<button type="button" data-rvx-do="all" aria-expanded="false" class="rvx-qa__see-all {{ action }} rvx-mt-space8">{{ q.all }}{% include 'storefront/ui/icon.twig' with { name: 'chevron-down', size: 16 } only %}</button>{% endif %}
+{% endset %}
+{% set asker %}
+  <p class="rvx-qa__asker rvx-text-xs rvx-text-fg-subtle rvx-mt-[4px]">{{ q.asked_by }}{% if q.date.text %} · <time datetime="{{ q.date.iso|e('html_attr') }}">{{ q.date.text }}</time>{% endif %}</p>
+{% endset %}
+
+{% if style == 'pairs' %}
+<article id="rvx-question-{{ q.uid|e('html_attr') }}" data-rvx-question="{{ q.uid|e('html_attr') }}" data-post="{{ q.post_id }}" data-progress="{{ q.progress }}"
+         class="rvx-qa__question rvx-qa__item rvx-scroll-mt-space24">
+  <div class="rvx-qa__pair">
+    {# translators: first letter of "Question", beside each question #}
+    <span class="rvx-qa__mark" aria-hidden="true">{{ __('Q', 'reviewx') }}</span>
+    <div class="rvx-min-w-0">
+      <div class="rvx-flex rvx-flex-wrap rvx-items-start rvx-justify-between rvx-gap-space8">
+        <h3 class="rvx-qa__question-text rvx-text-md rvx-font-semibold rvx-text-fg rvx-break-words rvx-min-w-0 rvx-flex-1">{{ q.body|raw }}</h3>
+        <div class="rvx-flex rvx-gap-space8">{{ badges }}</div>
+      </div>
+      {% if q.details %}<div class="rvx-text-base rvx-text-fg-muted rvx-break-words rvx-mt-[4px]">{{ q.details|raw }}</div>{% endif %}
+      {{ asker }}
+      {% if q.post %}<p class="rvx-text-sm rvx-mt-[4px]"><a class="rvx-link" href="{{ q.post.url|e('html_attr') }}">{{ q.post.title }}</a></p>{% endif %}
+    </div>
+  </div>
+  <div class="rvx-qa__pair rvx-mt-space12">
+    {# translators: first letter of "Answer", beside the answer to a question #}
+    <span class="rvx-qa__mark rvx-qa__mark--a" aria-hidden="true">{{ __('A', 'reviewx') }}</span>
+    <div class="rvx-min-w-0">{{ top }}{{ thread }}{{ question_actions }}</div>
+  </div>
+</article>
+
+{% elseif style == 'accordion' %}
+<article id="rvx-question-{{ q.uid|e('html_attr') }}" data-rvx-question="{{ q.uid|e('html_attr') }}" data-post="{{ q.post_id }}" data-progress="{{ q.progress }}"
+         class="rvx-qa__question rvx-qa__fold rvx-rounded-card rvx-border rvx-border-line rvx-bg-surface rvx-scroll-mt-space24">
+  <div class="rvx-qa__head rvx-flex rvx-items-center rvx-justify-between rvx-gap-space8">
+    <h3 class="rvx-qa__question-text rvx-text-md rvx-font-semibold rvx-text-fg rvx-break-words rvx-min-w-0 rvx-flex-1">{{ q.body|raw }}</h3>
+    <div class="rvx-qa__badges rvx-flex rvx-gap-space8">{{ badges }}</div>
+    <button type="button" data-rvx-do="toggle" aria-expanded="false" aria-controls="rvx-question-body-{{ q.uid|e('html_attr') }}" class="rvx-qa__toggle {{ action }}">
+      <span>{{ q.answers }}</span>{% include 'storefront/ui/icon.twig' with { name: 'chevron-down', size: 18 } only %}
+    </button>
+  </div>
+  <div id="rvx-question-body-{{ q.uid|e('html_attr') }}" class="rvx-qa__body">
+    {% if q.details %}<div class="rvx-text-base rvx-text-fg-muted rvx-break-words rvx-mb-space8">{{ q.details|raw }}</div>{% endif %}
+    {% include 'storefront/qa/author.twig' with { author: q.author, date: q.date } only %}
+    {% if q.post %}<p class="rvx-text-sm rvx-mt-space8"><a class="rvx-link" href="{{ q.post.url|e('html_attr') }}">{{ q.post.title }}</a></p>{% endif %}
+    {{ thread }}
+    {{ question_actions }}
+  </div>
+</article>
+
+{% else %}
+<article id="rvx-question-{{ q.uid|e('html_attr') }}" data-rvx-question="{{ q.uid|e('html_attr') }}" data-post="{{ q.post_id }}" data-progress="{{ q.progress }}"
+         class="rvx-qa__question rvx-rounded-card rvx-border rvx-border-line rvx-bg-surface rvx-p-space16 sm:rvx-p-space20 rvx-scroll-mt-space24">
+  <div class="rvx-flex rvx-flex-wrap rvx-items-start rvx-justify-between rvx-gap-space8 rvx-mb-space8">
+    <h3 class="rvx-qa__question-text rvx-text-md rvx-font-semibold rvx-text-fg rvx-break-words rvx-min-w-0 rvx-flex-1">{{ q.body|raw }}</h3>
+    <div class="rvx-flex rvx-gap-space8">{{ badges }}</div>
+  </div>
+  {% if q.details %}<div class="rvx-text-base rvx-text-fg-muted rvx-break-words rvx-mb-space8">{{ q.details|raw }}</div>{% endif %}
+  {% include 'storefront/qa/author.twig' with { author: q.author, date: q.date } only %}
+  {% if q.post %}<p class="rvx-text-sm rvx-mt-space8"><a class="rvx-link" href="{{ q.post.url|e('html_attr') }}">{{ q.post.title }}</a></p>{% endif %}
+  {{ thread }}
+  {{ question_actions }}
+</article>
+{% endif %}
+{% endfor %}

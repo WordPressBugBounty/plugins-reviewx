@@ -43,6 +43,7 @@ $reviewx_admin_scripts = [
     $reviewx_admin_app('reviewx-admin-onBoarding-js', 'onBoarding/rvx-on-boarding.js', ['reviewx']),
     $reviewx_admin_app('reviewx-admin-dashboard-js', 'dashboard/rvx-dashboard.js', ['reviewx']),
     $reviewx_admin_app('reviewx-admin-reviews-js', 'reviews/rvx-reviews.js', ['reviewx_reviews']),
+    $reviewx_admin_app('reviewx-admin-questions-js', 'questions/rvx-questions.js', ['reviewx_questions']),
     $reviewx_admin_app('reviewx-admin-reviewReminder-js', 'reviewReminder/rvx-review-reminder.js', ['reviewx_review_reminder']),
     $reviewx_admin_app('reviewx-admin-reviewDiscount-js', 'reviewDiscount/rvx-review-discount.js', ['reviewx_discount_for_review']),
     $reviewx_admin_app('reviewx-admin-generalSettings-js', 'generalSettings/rvx-general-settings.js', ['reviewx_settings']),

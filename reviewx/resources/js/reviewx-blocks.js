@@ -80,6 +80,19 @@
             { key: 'reviewIds', label: __('Review IDs (comma separated)', 'reviewx') },
             { key: 'product', label: __('Show reviewed product (link)', 'reviewx'), type: 'toggle' },
         ] },
+        'reviewx/questions': { title: __('ReviewX: Questions', 'reviewx'), icon: 'format-chat', fields: [
+            { key: 'title', label: __('Title', 'reviewx'), help: __('Leave empty for the title in the settings, or "false" to hide.', 'reviewx') },
+            { key: 'postId', label: __('Post ID', 'reviewx'), help: __('Empty = this post.', 'reviewx') },
+            { key: 'form', label: __('Ask form', 'reviewx'), type: 'toggle' },
+            { key: 'sort', label: __('Sort by', 'reviewx'), type: 'select', options: [
+                { value: '', label: __('Latest activity', 'reviewx') },
+                { value: 'newest', label: __('Newest first', 'reviewx') },
+                { value: 'oldest', label: __('Oldest first', 'reviewx') },
+                { value: 'helpful', label: __('Most helpful', 'reviewx') },
+                { value: 'replies', label: __('Most replies', 'reviewx') },
+            ] },
+            { key: 'perPage', label: __('Questions per page (0 = settings)', 'reviewx'), type: 'range', min: 0, max: 50 },
+        ] },
     };
 
     // Light / dark mode, on every block (theme="…" on the shortcode). Empty = the post type's setting.

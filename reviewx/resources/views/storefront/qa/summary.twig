@@ -1,0 +1,17 @@
+{# Above a post's questions: count, answered share and answer speed. Data from Qa\View::summary. #}
+<div class="rvx-qa__summary rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-x-space20 rvx-gap-y-space12 rvx-rounded-card rvx-border rvx-border-line rvx-bg-surface rvx-px-space16 rvx-py-space12 rvx-mb-space16">
+  <p class="rvx-flex rvx-items-baseline rvx-gap-[6px] rvx-shrink-0">
+    <span class="rvx-text-2xl rvx-font-semibold rvx-text-fg rvx-tabular-nums">{{ total }}</span>
+    <span class="rvx-text-sm rvx-text-fg-muted">{{ noun }}</span>
+  </p>
+  <div class="rvx-flex-1 rvx-min-w-[180px]">
+    <p class="rvx-flex rvx-justify-between rvx-gap-space8 rvx-text-sm rvx-text-fg">
+      <span>{{ answered }}</span>
+      <span class="rvx-text-fg-muted rvx-tabular-nums">{{ percent }}%</span>
+    </p>
+    <div class="rvx-mt-[6px] rvx-h-[6px] rvx-overflow-hidden rvx-rounded-pill rvx-bg-line-subtle" role="progressbar" aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100" aria-label="{{ __('Questions with an answer', 'reviewx')|e('html_attr') }}">
+      <div class="rvx-h-full rvx-rounded-pill rvx-bg-merchant" style="width: {{ percent }}%"></div>
+    </div>
+  </div>
+  {% if speed %}<p class="rvx-text-sm rvx-text-fg-muted rvx-shrink-0">{{ speed }}</p>{% endif %}
+</div>

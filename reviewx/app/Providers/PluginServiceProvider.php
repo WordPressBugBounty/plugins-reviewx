@@ -111,6 +111,8 @@ class PluginServiceProvider extends ServiceProvider
         \ReviewX\Handlers\Dashboard\AdminDashboardWidget::boot();
         \ReviewX\Utilities\SiteCapabilities::boot();
         \ReviewX\Utilities\SiteMove::boot();
+        \ReviewX\Utilities\StoreTransfers::boot();
+        \ReviewX\Qa\Module::boot();
         \add_action(ImportExportServices::IMPORT_EVENT_HOOK, [new ImportExportServices(), 'processScheduledImport'], 10, 1);
         \add_action(DataSyncService::SCHEDULED_SYNC_HOOK, [new DataSyncService(), 'processScheduledDataSync'], 10, 2);
         \add_action(DataSyncService::SCHEDULED_INITIAL_SYNC_HOOK, [new DataSyncService(), 'processScheduledInitialDataSync'], 10, 2);
@@ -385,6 +387,8 @@ class PluginServiceProvider extends ServiceProvider
             'rvx_storefront_preview' => ['url' => \ReviewX\Handlers\StorefrontPreviewHandler::url()],
             // ReviewX → Shortcodes configurator (live preview + post picker).
             'rvx_shortcode_preview' => ['url' => \ReviewX\Handlers\ShortcodePreviewHandler::url(), 'postsUrl' => \ReviewX\Handlers\ShortcodePreviewHandler::postsUrl(), 'postTypes' => \ReviewX\Handlers\ShortcodePreviewHandler::postTypes()],
+            // ReviewX → Questions, its dashboard tile and its shortcodes.
+            'rvx_questions' => ['enabled' => \ReviewX\Qa\Settings::active(), 'counts' => (object) \ReviewX\Qa\Counts::known(), 'types' => \ReviewX\Qa\Scope::labels(), 'paid' => \ReviewX\Qa\Settings::can('advanced')],
             // Lets the sync overlay skip its check on a site whose first sync the cloud
             // already confirmed (is_saas_sync), unless an export is running right now.
             'rvx_site_synced' => Client::getSync() && !(new DataSyncService())->isProductSyncPending(),

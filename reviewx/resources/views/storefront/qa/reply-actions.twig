@@ -1,0 +1,6 @@
+{# Helpful, Reply and Mark as best answer under one reply. Params: r, can, action. #}
+<div class="rvx-qa__reply-actions rvx-mt-[4px] rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-x-space16">
+  {% if can.votes %}<button type="button" data-rvx-do="vote" aria-pressed="false" class="{{ action }} aria-pressed:rvx-text-success">{% include 'storefront/ui/icon.twig' with { name: 'thumb-up', size: 14 } only %}<span>{{ __('Helpful', 'reviewx') }}</span> <span data-rvx-part="votes" class="rvx-tabular-nums">{{ r.helpful ?: '' }}</span></button>{% endif %}
+  <button type="button" data-rvx-do="reply" data-rvx-for="talk" hidden class="{{ action }}">{{ __('Reply', 'reviewx') }}</button>
+  {% if can.best and r.answer and not r.best %}<button type="button" data-rvx-do="best" data-rvx-for="best" hidden class="{{ action }}">{{ __('Mark as best answer', 'reviewx') }}</button>{% endif %}
+</div>

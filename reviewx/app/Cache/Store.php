@@ -26,6 +26,8 @@ final class Store
     /** Google Places reviews — only invalidated when Google settings change (API calls cost). */
     public const GOOGLE = 'google';
     public const ADMIN = 'admin';
+    /** Questions & answers: first page per post and the list of posts that have questions (Qa\Snapshots). */
+    public const QA = 'qa';
     private const VERSION_OPTION = 'rvx_cache_versions';
     private const PREFIX = 'rvx';
     /** @var array<string,int>|null */
@@ -52,7 +54,7 @@ final class Store
     }
     public static function flushAll() : void
     {
-        foreach ([self::STOREFRONT, self::SITEWIDE, self::GOOGLE, self::ADMIN] as $group) {
+        foreach ([self::STOREFRONT, self::SITEWIDE, self::GOOGLE, self::ADMIN, self::QA] as $group) {
             self::flush($group);
         }
     }

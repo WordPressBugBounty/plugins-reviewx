@@ -73,7 +73,6 @@ if (!function_exists('grapheme_strripos')) { function grapheme_strripos() { retu
 if (!function_exists('grapheme_strrpos')) { function grapheme_strrpos() { return \ReviewX\grapheme_strrpos(...func_get_args()); } }
 if (!function_exists('grapheme_strstr')) { function grapheme_strstr() { return \ReviewX\grapheme_strstr(...func_get_args()); } }
 if (!function_exists('grapheme_substr')) { function grapheme_substr() { return \ReviewX\grapheme_substr(...func_get_args()); } }
-if (!function_exists('has_block')) { function has_block() { return \ReviewX\has_block(...func_get_args()); } }
 if (!function_exists('hrtime')) { function hrtime() { return \ReviewX\hrtime(...func_get_args()); } }
 if (!function_exists('is_countable')) { function is_countable() { return \ReviewX\is_countable(...func_get_args()); } }
 if (!function_exists('mb_check_encoding')) { function mb_check_encoding() { return \ReviewX\mb_check_encoding(...func_get_args()); } }

@@ -79,7 +79,7 @@ class Request
      * @var RequestInterface
      */
     protected RequestInterface $psrRequest;
-    public function __construct(AbstractClient $client = null)
+    public function __construct(?AbstractClient $client = null)
     {
         if (!$client) {
             $client = new GuzzleClient();

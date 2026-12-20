@@ -1,0 +1,12 @@
+{# Avatar, name, badges and date of one message. Params: author, date, best, to, to_wide, to_narrow. #}
+<div class="rvx-flex rvx-flex-wrap rvx-items-center rvx-gap-x-space8 rvx-gap-y-[2px] rvx-text-sm rvx-text-fg-subtle">
+  <span class="rvx-grid rvx-place-items-center rvx-size-7 rvx-shrink-0 rvx-rounded-pill rvx-text-xs rvx-font-semibold {{ author.store ? 'rvx-bg-merchant rvx-text-merchant-fg' : 'rvx-bg-surface-sunken rvx-text-fg-muted rvx-border rvx-border-line' }}" aria-hidden="true">
+    {%- if author.initial %}{{ author.initial }}{% else %}{% include 'storefront/ui/icon.twig' with { name: 'person', size: 16 } only %}{% endif -%}
+  </span>
+  <span class="rvx-font-semibold rvx-text-fg">{{ author.name }}</span>
+  {% if author.store %}<span class="rvx-rounded-pill rvx-bg-merchant-soft rvx-text-fg rvx-text-xs rvx-font-semibold rvx-px-space8 rvx-py-[2px]">{{ __('Store', 'reviewx') }}</span>{% endif %}
+  {% if author.verified %}<span class="rvx-inline-flex rvx-items-center rvx-gap-[4px] rvx-text-xs rvx-text-success">{% include 'storefront/ui/icon.twig' with { name: 'check-circle', size: 14 } only %}{{ __('Verified buyer', 'reviewx') }}</span>{% endif %}
+  {% if best|default(false) %}<span class="rvx-inline-flex rvx-items-center rvx-gap-[4px] rvx-rounded-pill rvx-bg-success-soft rvx-text-success rvx-text-xs rvx-font-semibold rvx-px-space8 rvx-py-[2px]">{% include 'storefront/ui/icon.twig' with { name: 'star', size: 12 } only %}{{ __('Best answer', 'reviewx') }}</span>{% endif %}
+  {% if to|default('') and (to_wide or to_narrow) %}<span class="rvx-text-xs{% if not to_wide %} sm:rvx-hidden{% endif %}">{{ to }}</span>{% endif %}
+  {% if date.text %}<time datetime="{{ date.iso|e('html_attr') }}" class="rvx-text-xs">{{ date.text }}</time>{% endif %}
+</div>

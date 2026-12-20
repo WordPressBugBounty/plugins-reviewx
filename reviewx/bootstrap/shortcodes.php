@@ -15,5 +15,9 @@ return function (Plugin $plugin) {
     Shortcode::add('rvx-google-review', \ReviewX\Shortcodes\GoogleReviewLIst::class);
     Shortcode::add('rvx-review-form', \ReviewX\Shortcodes\Products\ReviewListFormShortcode::class);
     Shortcode::add('rvx-woo-reviews', \ReviewX\Shortcodes\Products\WooReviewsFormShortcode::class);
+    Shortcode::add('rvx-questions', \ReviewX\Shortcodes\Questions\QuestionsShortcode::class);
+    Shortcode::add('rvx-question-form', \ReviewX\Shortcodes\Questions\QuestionFormShortcode::class);
+    Shortcode::add('rvx-question-count', \ReviewX\Shortcodes\Questions\QuestionCountShortcode::class);
+    Shortcode::add('rvx-question-list', \ReviewX\Shortcodes\Questions\QuestionListShortcode::class);
     // Shortcode::add('rvx_user_avatar', \ReviewX\Shortcodes\Users\UserAvatarShortcode::class); // future implementation
 };

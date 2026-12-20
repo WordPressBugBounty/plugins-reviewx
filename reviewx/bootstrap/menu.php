@@ -5,6 +5,7 @@ namespace ReviewX;
 \defined('ABSPATH') || exit;
 use ReviewX\WPDrill\Plugin;
 use ReviewX\WPDrill\Facades\Menu;
+use ReviewX\Qa\Counts;
 use ReviewX\Services\CacheServices;
 use ReviewX\Utilities\Auth\Client;
 return function (Plugin $plugin) {
@@ -22,6 +23,7 @@ return function (Plugin $plugin) {
             $menu->currentGroup()->position(2)->icon(\REVIEWX_URL . 'resources/assets/logo/ReviewX_dash_icon_white.png');
             $menu->add(\__("Dashboard", "reviewx"), \ReviewX\Handlers\DashboardMenuHandler::class, 'manage_options')->icon('dashicons-smiley')->slug('reviewx');
             $menu->add(\__("Reviews", "reviewx"), \ReviewX\Handlers\AllReviewsHandler::class, 'manage_options')->icon('dashicons-smiley');
+            $menu->add(\__("Questions", "reviewx"), \ReviewX\Handlers\QuestionsHandler::class, 'manage_options')->icon('dashicons-smiley')->slug('reviewx_questions');
             $menu->add(\__("Review Reminder", "reviewx"), \ReviewX\Handlers\ReviewReminderEmailHandler::class, 'manage_options')->icon('dashicons-smiley');
             $menu->add(\__("Discount for Review", "reviewx"), \ReviewX\Handlers\DiscountHandler::class, 'manage_options')->icon('dashicons-smiley');
             $menu->add(\__("Google Review", "reviewx"), \ReviewX\Handlers\GoogleReviewsHandler::class, 'manage_options')->icon('dashicons-smiley');
@@ -40,17 +42,21 @@ return function (Plugin $plugin) {
     if ($shouldRenderPendingBadge) {
         \add_action('admin_head', static function () {
             echo '<style>
-                #toplevel_page_reviewx .reviewx-admin-notice-badge,
-                #toplevel_page_reviewx .reviewx-admin-notice-badge .pending-count {
+                #adminmenu #toplevel_page_reviewx .reviewx-questions-badge,
+                #adminmenu #toplevel_page_reviewx .reviewx-questions-badge .pending-count,
+                #adminmenu #toplevel_page_reviewx .reviewx-admin-notice-badge,
+                #adminmenu #toplevel_page_reviewx .reviewx-admin-notice-badge .pending-count {
                     min-width: 18px;
                     line-height: 18px;
                 }
-                #toplevel_page_reviewx .reviewx-admin-notice-badge {
+                #adminmenu #toplevel_page_reviewx .reviewx-questions-badge,
+                #adminmenu #toplevel_page_reviewx .reviewx-admin-notice-badge {
                     margin-inline-start: 6px;
                     background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
                     box-shadow: 0 6px 14px rgba(37, 99, 235, 0.18);
                 }
-                #toplevel_page_reviewx .reviewx-admin-notice-badge[hidden] {
+                #adminmenu #toplevel_page_reviewx .reviewx-questions-badge[hidden],
+                #adminmenu #toplevel_page_reviewx .reviewx-admin-notice-badge[hidden] {
                     display: none !important;
                 }
             </style>';
@@ -68,6 +74,15 @@ return function (Plugin $plugin) {
                 unset($menuItem);
             }
             if (isset($submenu['reviewx']) && \is_array($submenu['reviewx'])) {
+                $waiting = Counts::waiting();
+                foreach ($submenu['reviewx'] as &$submenuItem) {
+                    if (($submenuItem[2] ?? '') === 'reviewx_questions') {
+                        // The Questions screen keeps this number in step (frontend/apps/questions).
+                        $submenuItem[0] .= \sprintf(' <span class="awaiting-mod reviewx-questions-badge"%s><span class="pending-count">%d</span></span>', $waiting > 0 ? '' : ' hidden', $waiting);
+                        break;
+                    }
+                }
+                unset($submenuItem);
                 foreach ($submenu['reviewx'] as &$submenuItem) {
                     $submenuTitle = \wp_strip_all_tags((string) ($submenuItem[0] ?? ''));
                     if ($submenuTitle === \__('Reviews', 'reviewx')) {

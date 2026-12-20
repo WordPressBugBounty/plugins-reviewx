@@ -184,7 +184,7 @@ final class BillingNotices
                 '<span class="rvx-ann__countdown" data-rvx-ends="%1$s" data-rvx-label="%2$s" hidden></span>',
                 \esc_attr((string) \strtotime($n['ends_at'])),
                 /* translators: %s: time left, such as "3d 04h 12m" */
-                esc_attr__('Ends in %s', 'reviewx')
+                \esc_attr__('Ends in %s', 'reviewx')
             );
         }
         $button = $url ? \sprintf('<a class="button button-primary rvx-ann__cta" href="%1$s" target="_blank" rel="noopener">%2$s</a>', \esc_url($url), \esc_html($label)) : '';

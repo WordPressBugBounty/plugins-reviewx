@@ -86,6 +86,20 @@ class ReviewXBlocks
         \register_block_type('reviewx/google-reviews', ['title' => \__('ReviewX Google Reviews', 'reviewx'), 'description' => \__('Display Google Place reviews in a grid layout.', 'reviewx'), 'category' => 'widgets', 'icon' => 'google', 'keywords' => ['reviewx', 'google', 'reviews', 'place'], 'attributes' => ['title' => ['type' => 'string', 'default' => ''], 'id' => ['type' => 'string', 'default' => ''], 'limit' => ['type' => 'number', 'default' => 3], 'truncate' => ['type' => 'number', 'default' => 300], 'loadmore' => ['type' => 'string', 'default' => 'true'], 'cache' => ['type' => 'number', 'default' => 86400], 'theme' => ['type' => 'string', 'default' => '']], 'render_callback' => [$this, 'renderGoogleReviewsBlock']]);
         // Register ReviewX Selected Reviews with IDs Block
         \register_block_type('reviewx/reviews-with-ids', ['title' => \__('ReviewX Selected Reviews', 'reviewx'), 'description' => \__('Display specific selected reviews by ID.', 'reviewx'), 'category' => 'widgets', 'icon' => 'format-status', 'keywords' => ['reviewx', 'selected', 'reviews', 'ids'], 'attributes' => ['title' => ['type' => 'string', 'default' => ''], 'reviewIds' => ['type' => 'string', 'default' => ''], 'product' => ['type' => 'string', 'default' => 'on'], 'theme' => ['type' => 'string', 'default' => '']], 'render_callback' => [$this, 'renderReviewsWithIdsBlock']]);
+        // Questions & answers of one post
+        \register_block_type('reviewx/questions', ['title' => \__('ReviewX Questions', 'reviewx'), 'description' => \__('Questions and answers with an ask form.', 'reviewx'), 'category' => 'widgets', 'icon' => 'format-chat', 'keywords' => ['reviewx', 'questions', 'answers', 'faq'], 'attributes' => [
+            'title' => ['type' => 'string', 'default' => ''],
+            'postId' => ['type' => 'string', 'default' => ''],
+            'form' => ['type' => 'string', 'default' => 'on'],
+            'sort' => ['type' => 'string', 'default' => ''],
+            'perPage' => ['type' => 'number', 'default' => 0],
+            // 0 = the number in the settings
+            'theme' => ['type' => 'string', 'default' => ''],
+        ], 'render_callback' => [$this, 'renderQuestionsBlock']]);
+    }
+    public function renderQuestionsBlock(array $attributes) : string
+    {
+        return self::park((new \ReviewX\Shortcodes\Questions\QuestionsShortcode())->render(['title' => (string) ($attributes['title'] ?? ''), 'post_id' => (string) ($attributes['postId'] ?? ''), 'form' => (string) ($attributes['form'] ?? 'on'), 'sort' => (string) ($attributes['sort'] ?? ''), 'per_page' => (string) ($attributes['perPage'] ?? 0), 'theme' => (string) ($attributes['theme'] ?? '')]));
     }
     public function renderReviewListBlock(array $attributes) : string
     {

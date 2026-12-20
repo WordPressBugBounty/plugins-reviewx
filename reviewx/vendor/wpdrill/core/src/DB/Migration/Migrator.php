@@ -14,7 +14,7 @@ class Migrator
     protected ?InputInterface $input = null;
     protected ?OutputInterface $output = null;
     private \wpdb $db;
-    public function __construct(string $migrationPath, InputInterface $input = null, OutputInterface $output = null)
+    public function __construct(string $migrationPath, ?InputInterface $input = null, ?OutputInterface $output = null)
     {
         global $wpdb;
         $this->input = $input;

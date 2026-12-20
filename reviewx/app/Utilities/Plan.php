@@ -56,6 +56,8 @@ final class Plan
         \wp_clear_scheduled_hook(self::REFRESH_HOOK);
         self::forget();
         \ReviewX\Utilities\BillingNotices::forget();
+        \ReviewX\Utilities\StoreTransfers::forget();
+        \ReviewX\Qa\Settings::forget();
     }
     /**
      * Store the plan the cloud just returned. Called from the admin API proxy, so the
@@ -66,7 +68,12 @@ final class Plan
         if (!\is_array($plan)) {
             return;
         }
-        \set_transient(self::TRANSIENT, ['title' => (string) ($plan['title'] ?? ''), 'type' => isset($plan['type']) ? (int) $plan['type'] : null, 'processor_product_id' => (string) ($plan['processor_product_id'] ?? '')], self::TTL);
+        $new = ['title' => (string) ($plan['title'] ?? ''), 'type' => isset($plan['type']) ? (int) $plan['type'] : null, 'processor_product_id' => (string) ($plan['processor_product_id'] ?? '')];
+        $old = \get_transient(self::TRANSIENT);
+        \set_transient(self::TRANSIENT, $new, self::TTL);
+        if (\is_array($old) && $old != $new) {
+            \do_action('reviewx_plan_changed', $new, $old);
+        }
     }
     /**
      * The cached plan, or null when nothing is known yet. A miss queues a single

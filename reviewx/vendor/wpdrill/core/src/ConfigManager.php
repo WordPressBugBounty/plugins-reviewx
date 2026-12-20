@@ -14,7 +14,7 @@ class ConfigManager extends \ReviewX\Noodlehaus\Config
      *
      * @throws EmptyDirectoryException If `$path` is an empty directory
      */
-    protected function loadFromFile($path, ParserInterface $parser = null)
+    protected function loadFromFile($path, ?ParserInterface $parser = null)
     {
         $paths = $this->getValidPath($path);
         $this->data = [];
