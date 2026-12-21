@@ -131,7 +131,7 @@ class StorefrontSubmissionGuard
             return $this->reject('invalid_feedback', \__('Please write your review.', 'reviewx'), 422);
         }
         if ($this->verifiedOnly($reviews, $postType)) {
-            if ($userId <= 0) {
+            if ($userId <= 0 && !$this->reviewLinkAllows($request, $postId, $email)) {
                 return $this->reject('login_required', \__('Please log in to submit a review.', 'reviewx'), 401);
             }
             if (!$this->purchaseVerified($postId, $userId, $email, $reviews)) {
@@ -259,6 +259,24 @@ class StorefrontSubmissionGuard
             }
         }
         return $statuses;
+    }
+    /**
+     * A guest who arrived from a review email may submit on a "verified buyers only" store
+     * without logging in, as eligibilityForEmail() already lets them see the form. The link
+     * must still resolve for this product and the email must be the order's, so the purchase
+     * check that follows runs against the buyer behind the link.
+     *
+     * @param \WP_REST_Request $request
+     */
+    private function reviewLinkAllows($request, int $postId, string $email) : bool
+    {
+        $token = (string) $request->get_param('review_link_token');
+        $item = (string) $request->get_param('order_item_wp_unique_id');
+        if ($token === '' || $item === '' || $email === '') {
+            return \false;
+        }
+        $link = (new \ReviewX\Services\ReviewLinkResolver())->resolve($token, $item, $postId);
+        return $link['valid'] && \strtolower((string) $link['email']) === \strtolower($email);
     }
     private function verifiedOnly(array $reviews, string $postType) : bool
     {

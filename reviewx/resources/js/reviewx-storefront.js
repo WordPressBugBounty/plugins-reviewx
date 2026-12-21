@@ -270,7 +270,7 @@
                     if (!link?.valid || !link.can_review) return;
                     if (!this.form.reviewer_name) this.form.reviewer_name = link.name || '';
                     if (!this.form.reviewer_email) this.form.reviewer_email = link.email || '';
-                    this.myAccountOrder = { orderId: link.order_id, orderItemUid: link.order_item };
+                    this.myAccountOrder = { orderId: link.order_id, orderItemUid: link.order_item, linkToken: token };
                     this.canReview = true;
                     // Wait for the review list and images above the form to settle, or the
                     // scroll lands short of the form.
@@ -843,6 +843,8 @@
                 // (applyReviewLink), so the review is tied to the order and its emails stop.
                 if (this.myAccountOrder?.orderId) payload.append('order_id', this.myAccountOrder.orderId);
                 if (this.myAccountOrder?.orderItemUid) payload.append('order_item_wp_unique_id', this.myAccountOrder.orderItemUid);
+                // Lets a guest buyer from the email submit on a "verified buyers only" store.
+                if (this.myAccountOrder?.linkToken) payload.append('review_link_token', this.myAccountOrder.linkToken);
                 if (this.recaptchaToken) { payload.append('recaptcha_token', this.recaptchaToken); this.recaptchaToken = null; }
 
                 if (this.isDemo) {

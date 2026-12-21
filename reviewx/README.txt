@@ -7,7 +7,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 3.1
 WC tested up to: 11.3
-Stable tag: 3.3.0
+Stable tag: 3.3.1
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -254,6 +254,9 @@ Yes. ReviewX is translation ready, right-to-left ready and works with WPML and L
 15. Widget settings for every post type, with a live preview.
 
 == Changelog ==
+= 3.3.1 - 12-21-2026 =
+- Fixed: on stores set to verified buyers only, a guest who opened the review link from a review request email could not submit the review and was asked to log in.
+
 = 3.3.0 - 12-20-2026 =
 - New: questions and answers. Shoppers ask about a product, post, page or any public post type; the store, buyers and other shoppers answer in a thread. Each post type has its own on/off switch, and a product can show questions in their own tab.
 - New: the ReviewX > Questions page: inbox with Needs answer, Pending, Answered, Solved, Spam and Trash, a thread panel to answer, approve, edit and pick the best answer, bulk actions, settings with a live preview, and a count in the menu.
@@ -362,6 +365,9 @@ Yes. ReviewX is translation ready, right-to-left ready and works with WPML and L
 Older versions: see the [full changelog](https://reviewx.io/changelog/).
 
 == Upgrade Notice ==
+
+= 3.3.1 =
+Fixes review submission for guest buyers who open a review request email link on stores set to verified buyers only.
 
 = 3.3.0 =
 New: questions and answers on products, posts and pages, with a Questions page, three shop styles, question numbers, shortcodes, a block and emails. Questions are off until you switch them on in ReviewX > Questions.
