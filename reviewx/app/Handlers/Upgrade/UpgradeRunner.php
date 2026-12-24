@@ -16,7 +16,7 @@ class UpgradeRunner
     public const OPTION = 'rvx_db_version';
     private const LOCK = 'rvx_db_upgrade_lock';
     /** @var array<string, class-string> version => step class (ascending) */
-    private const STEPS = ['3.0.0' => \ReviewX\Handlers\Upgrade\Upgrade300::class, '3.0.1' => \ReviewX\Handlers\Upgrade\Upgrade301::class, '3.0.3' => \ReviewX\Handlers\Upgrade\Upgrade303::class];
+    private const STEPS = ['3.0.0' => \ReviewX\Handlers\Upgrade\Upgrade300::class, '3.0.1' => \ReviewX\Handlers\Upgrade\Upgrade301::class, '3.0.3' => \ReviewX\Handlers\Upgrade\Upgrade303::class, '3.3.2' => \ReviewX\Handlers\Upgrade\Upgrade332::class];
     public static function boot() : void
     {
         \add_action('init', [new self(), 'run'], 5);

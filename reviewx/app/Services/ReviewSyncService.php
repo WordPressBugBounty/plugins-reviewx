@@ -65,34 +65,18 @@ class ReviewSyncService extends \ReviewX\Services\Service
     {
         return $this->criteria;
     }
-    public function processReviewForSync(&$buffer, $post_type) : int
+    /**
+     * Reviews of one post type, by id. STRAIGHT_JOIN keeps MySQL walking the comments by primary
+     * key; left to itself it starts from the posts and sorts every review for each page.
+     *
+     * @return int[] ascending
+     */
+    public static function idsAfter(string $postType, int $after, int $limit) : array
     {
-        return $this->syncReview($buffer, $post_type);
-    }
-    public function syncReview(&$buffer, $post_type) : int
-    {
-        $this->procesedReviews = [];
-        $this->reviewids = [];
-        $this->reviewRelationId = [];
-        $reviewCount = 0;
-        //WC Reviews / CPT Reviews
-        $review_type = $post_type === 'product' ? ['review'] : ['comment'];
-        DB::table('comments')->join('posts', 'posts.ID', '=', 'comments.comment_post_ID')->where('posts.post_type', $post_type)->where('comment_parent', '=', 0)->whereIn('comment_type', $review_type)->whereIn('comment_approved', ['0', '1', 'spam', 'trash'])->orderBy('comments.comment_ID')->chunk(100, function ($comments) use(&$buffer, &$reviewCount, $post_type) {
-            $commentIds = [];
-            foreach ($comments as $comment) {
-                $commentIds[] = (int) $comment->comment_ID;
-            }
-            $this->syncReviewMata($commentIds);
-            $this->loadCommentReplyRelation($commentIds);
-            foreach ($comments as $comment) {
-                $this->procesedReviews = $this->processReview($comment);
-                if (Helper::appendToJsonl($buffer, $this->procesedReviews)) {
-                    $reviewCount++;
-                }
-            }
-        });
-        // Review sync count is returned to the caller.
-        return $reviewCount;
+        global $wpdb;
+        // Statuses are explicit: everything else ('post-trashed', legacy junk) never reaches the cloud.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the next ids of a full export, WP_Comment_Query cannot page by id
+        return \array_map('intval', $wpdb->get_col($wpdb->prepare("SELECT STRAIGHT_JOIN c.comment_ID FROM {$wpdb->comments} c INNER JOIN {$wpdb->posts} p ON p.ID = c.comment_post_ID WHERE c.comment_ID > %d AND p.post_type = %s AND c.comment_parent = 0 AND c.comment_type = %s AND c.comment_approved IN ('0', '1', 'spam', 'trash') ORDER BY c.comment_ID LIMIT %d", $after, $postType, $postType === 'product' ? 'review' : 'comment', $limit)));
     }
     /**
      * One review in the sync payload shape (live sync).
@@ -123,14 +107,14 @@ class ReviewSyncService extends \ReviewX\Services\Service
         $reviewCount = 0;
         $this->syncReviewMata($commentIds);
         $this->loadCommentReplyRelation($commentIds);
-        DB::table('comments')->join('posts', 'posts.ID', '=', 'comments.comment_post_ID')->whereIn('comments.comment_ID', $commentIds)->where('comment_parent', '=', 0)->orderBy('comments.comment_ID')->chunk(100, function ($comments) use(&$buffer, &$reviewCount) {
-            foreach ($comments as $comment) {
-                $this->procesedReviews = $this->processReview($comment);
-                if (Helper::appendToJsonl($buffer, $this->procesedReviews)) {
-                    $reviewCount++;
-                }
+        $comments = DB::table('comments')->join('posts', 'posts.ID', '=', 'comments.comment_post_ID')->whereIn('comments.comment_ID', $commentIds)->where('comment_parent', '=', 0)->orderBy('comments.comment_ID')->get();
+        Helper::failOnDbError();
+        foreach ($comments as $comment) {
+            $this->procesedReviews = $this->processReview($comment);
+            if (Helper::appendToJsonl($buffer, $this->procesedReviews)) {
+                $reviewCount++;
             }
-        });
+        }
         return $reviewCount;
     }
     /**
@@ -275,104 +259,101 @@ class ReviewSyncService extends \ReviewX\Services\Service
         if (!empty($commentIds)) {
             $query->whereIn('comment_id', $commentIds);
         }
-        // chunk() pages with LIMIT/OFFSET and adds no order. Without one, MySQL returned
-        // some meta rows on two pages and never returned others, so a verified review
-        // (or its rating, title...) reached the Cloud without that value on every sync.
-        $query->orderBy('meta_id')->chunk(100, function ($allCommentMeta) {
-            $orderIds = [];
-            foreach ($allCommentMeta as $commentMeta) {
-                $commentId = $commentMeta->comment_id;
-                $this->reviewMetaIdsSeen[$commentId] = \true;
-                // Only `reviewx_order` used to be read, so reviews from the current forms were
-                // synced without their order. `rvx_order` wins when a review has both.
-                if (($commentMeta->meta_key === 'rvx_order' || $commentMeta->meta_key === 'reviewx_order' && !isset($this->reviewMetaOrder[$commentId])) && (int) $commentMeta->meta_value > 0) {
-                    $this->reviewMetaOrder[$commentId] = (int) $commentMeta->meta_value;
-                    $orderIds[] = (int) $commentMeta->meta_value;
-                }
-                if ($commentMeta->meta_key === 'rvx_comment_order_item') {
-                    $this->reviewMetaOrderItem[$commentId] = $commentMeta->meta_value;
-                }
-                // Process each meta_key
-                if ($commentMeta->meta_key === 'rvx_title') {
-                    $this->reviewMetaTitleV2[$commentId] = $commentMeta->meta_value;
-                }
-                if ($commentMeta->meta_key === 'rvx_comment_title') {
-                    $this->reviewMetaCommentTitleV2[$commentId] = $commentMeta->meta_value;
-                }
-                if ($commentMeta->meta_key === 'reviewx_title') {
-                    $this->reviewMetaTitleV1[$commentId] = $commentMeta->meta_value;
-                }
-                if ($commentMeta->meta_key === 'verified') {
-                    $this->reviewMetaVerified[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
-                }
-                if ($commentMeta->meta_key === 'rating') {
-                    $this->reviewMetaRating[$commentId] = $commentMeta->meta_value;
-                    if (!ReviewXChecker::isReviewXExists() && !ReviewXChecker::isReviewXSaasExists()) {
-                        $criteria = $this->criteriaMappingWC($commentId, $commentMeta->meta_value);
-                        if ($this->criteriaHasUsableData($criteria)) {
-                            $this->reviewMetaCriteriaWC[$commentId] = $criteria;
-                        }
-                    }
-                }
-                if ($commentMeta->meta_key === 'rvx_criterias') {
-                    $criteria = $this->criteriaMappingV2($commentId, $commentMeta->meta_value);
+        $allCommentMeta = $query->orderBy('meta_id')->get();
+        Helper::failOnDbError();
+        $orderIds = [];
+        foreach ($allCommentMeta as $commentMeta) {
+            $commentId = $commentMeta->comment_id;
+            $this->reviewMetaIdsSeen[$commentId] = \true;
+            // Only `reviewx_order` used to be read, so reviews from the current forms were
+            // synced without their order. `rvx_order` wins when a review has both.
+            if (($commentMeta->meta_key === 'rvx_order' || $commentMeta->meta_key === 'reviewx_order' && !isset($this->reviewMetaOrder[$commentId])) && (int) $commentMeta->meta_value > 0) {
+                $this->reviewMetaOrder[$commentId] = (int) $commentMeta->meta_value;
+                $orderIds[] = (int) $commentMeta->meta_value;
+            }
+            if ($commentMeta->meta_key === 'rvx_comment_order_item') {
+                $this->reviewMetaOrderItem[$commentId] = $commentMeta->meta_value;
+            }
+            // Process each meta_key
+            if ($commentMeta->meta_key === 'rvx_title') {
+                $this->reviewMetaTitleV2[$commentId] = $commentMeta->meta_value;
+            }
+            if ($commentMeta->meta_key === 'rvx_comment_title') {
+                $this->reviewMetaCommentTitleV2[$commentId] = $commentMeta->meta_value;
+            }
+            if ($commentMeta->meta_key === 'reviewx_title') {
+                $this->reviewMetaTitleV1[$commentId] = $commentMeta->meta_value;
+            }
+            if ($commentMeta->meta_key === 'verified') {
+                $this->reviewMetaVerified[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
+            }
+            if ($commentMeta->meta_key === 'rating') {
+                $this->reviewMetaRating[$commentId] = $commentMeta->meta_value;
+                if (!ReviewXChecker::isReviewXExists() && !ReviewXChecker::isReviewXSaasExists()) {
+                    $criteria = $this->criteriaMappingWC($commentId, $commentMeta->meta_value);
                     if ($this->criteriaHasUsableData($criteria)) {
-                        $this->reviewMetaCriteriaV2[$commentId] = $criteria;
+                        $this->reviewMetaCriteriaWC[$commentId] = $criteria;
                     }
                 }
-                if ($commentMeta->meta_key === 'rvx_attachments') {
-                    $this->reviewMetaAttachmentsV2[$commentId] = $this->mergeAttachmentSets($this->reviewMetaAttachmentsV2[$commentId] ?? [], $this->attachmentsV2($commentId, $commentMeta->meta_value));
+            }
+            if ($commentMeta->meta_key === 'rvx_criterias') {
+                $criteria = $this->criteriaMappingV2($commentId, $commentMeta->meta_value);
+                if ($this->criteriaHasUsableData($criteria)) {
+                    $this->reviewMetaCriteriaV2[$commentId] = $criteria;
                 }
-                if ($commentMeta->meta_key === 'reviewx_rating') {
-                    // ReviewX 1.x wrote either a per-criterion map or, with multi-criteria
-                    // switched off, a single overall number. Both must survive the migration.
-                    $legacy = $this->decodeMetaValue($commentMeta->meta_value);
-                    if (\is_numeric($legacy)) {
-                        $this->reviewMetaRatingV1[$commentId] = (float) $legacy;
-                    } else {
-                        $criteria = $this->criteriaMappingV1($commentId, $commentMeta->meta_value);
-                        if ($this->criteriaHasUsableData($criteria)) {
-                            $this->reviewMetaCriteriaV1[$commentId] = $criteria;
-                        }
+            }
+            if ($commentMeta->meta_key === 'rvx_attachments') {
+                $this->reviewMetaAttachmentsV2[$commentId] = $this->mergeAttachmentSets($this->reviewMetaAttachmentsV2[$commentId] ?? [], $this->attachmentsV2($commentId, $commentMeta->meta_value));
+            }
+            if ($commentMeta->meta_key === 'reviewx_rating') {
+                // ReviewX 1.x wrote either a per-criterion map or, with multi-criteria
+                // switched off, a single overall number. Both must survive the migration.
+                $legacy = $this->decodeMetaValue($commentMeta->meta_value);
+                if (\is_numeric($legacy)) {
+                    $this->reviewMetaRatingV1[$commentId] = (float) $legacy;
+                } else {
+                    $criteria = $this->criteriaMappingV1($commentId, $commentMeta->meta_value);
+                    if ($this->criteriaHasUsableData($criteria)) {
+                        $this->reviewMetaCriteriaV1[$commentId] = $criteria;
                     }
                 }
-                if (\in_array($commentMeta->meta_key, ['reviewx_attachments', 'reviewx_video_url'], \true)) {
-                    $metaData = ['reviewx_attachments' => $commentMeta->meta_key === 'reviewx_attachments' ? $commentMeta->meta_value : null, 'reviewx_video_url' => $commentMeta->meta_key === 'reviewx_video_url' ? $commentMeta->meta_value : null];
-                    $this->reviewMetaAttachmentsV1[$commentId] = $this->mergeAttachmentSets($this->reviewMetaAttachmentsV1[$commentId] ?? [], $this->attachmentsV1($commentId, $metaData));
-                }
-                if ($commentMeta->meta_key === 'is_recommended') {
-                    $this->reviewMetaRecommendedV2[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
-                }
-                if ($commentMeta->meta_key === 'reviewx_recommended') {
-                    $this->reviewMetaRecommendedV1[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
-                }
-                if ($commentMeta->meta_key === 'is_anonymous') {
-                    $this->reviewMetaAnonymousV2[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
-                }
-                if ($commentMeta->meta_key === 'reviewx_anonymous') {
-                    $this->reviewMetaAnonymousV1[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
-                }
-                if ($commentMeta->meta_key === '_wp_trash_meta_status') {
-                    $this->reviewTrashStatus[$commentId] = $commentMeta->meta_value;
-                }
-                if ($commentMeta->meta_key === '_wp_trash_meta_time') {
-                    $this->reviewTrashTime[$commentId] = $commentMeta->meta_value;
-                }
             }
-            // The customer of each linked order, keyed the way customers are synced
-            // (user id, or md5 of the email for guests). Read from the order itself:
-            // WooCommerce Analytics tables (wc_order_stats) are missing or empty when
-            // Analytics is off, which used to abort the whole reviews export.
-            foreach (\array_unique($orderIds) as $orderId) {
-                if (isset($this->orderIdentity[(int) $orderId])) {
-                    continue;
-                }
-                $identity = self::orderIdentity((int) $orderId);
-                if ($identity !== null) {
-                    $this->orderIdentity[(int) $orderId] = $identity;
-                }
+            if (\in_array($commentMeta->meta_key, ['reviewx_attachments', 'reviewx_video_url'], \true)) {
+                $metaData = ['reviewx_attachments' => $commentMeta->meta_key === 'reviewx_attachments' ? $commentMeta->meta_value : null, 'reviewx_video_url' => $commentMeta->meta_key === 'reviewx_video_url' ? $commentMeta->meta_value : null];
+                $this->reviewMetaAttachmentsV1[$commentId] = $this->mergeAttachmentSets($this->reviewMetaAttachmentsV1[$commentId] ?? [], $this->attachmentsV1($commentId, $metaData));
             }
-        });
+            if ($commentMeta->meta_key === 'is_recommended') {
+                $this->reviewMetaRecommendedV2[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
+            }
+            if ($commentMeta->meta_key === 'reviewx_recommended') {
+                $this->reviewMetaRecommendedV1[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
+            }
+            if ($commentMeta->meta_key === 'is_anonymous') {
+                $this->reviewMetaAnonymousV2[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
+            }
+            if ($commentMeta->meta_key === 'reviewx_anonymous') {
+                $this->reviewMetaAnonymousV1[$commentId] = $this->parseBooleanMetaValue($commentMeta->meta_value);
+            }
+            if ($commentMeta->meta_key === '_wp_trash_meta_status') {
+                $this->reviewTrashStatus[$commentId] = $commentMeta->meta_value;
+            }
+            if ($commentMeta->meta_key === '_wp_trash_meta_time') {
+                $this->reviewTrashTime[$commentId] = $commentMeta->meta_value;
+            }
+        }
+        // The customer of each linked order, keyed the way customers are synced
+        // (user id, or md5 of the email for guests). Read from the order itself:
+        // WooCommerce Analytics tables (wc_order_stats) are missing or empty when
+        // Analytics is off, which used to abort the whole reviews export.
+        foreach (\array_unique($orderIds) as $orderId) {
+            if (isset($this->orderIdentity[(int) $orderId])) {
+                continue;
+            }
+            $identity = self::orderIdentity((int) $orderId);
+            if ($identity !== null) {
+                $this->orderIdentity[(int) $orderId] = $identity;
+            }
+        }
         $this->resolveCollectedReviewMeta();
     }
     private function resetReviewMetaState() : void
@@ -813,10 +794,10 @@ class ReviewSyncService extends \ReviewX\Services\Service
         } elseif (!empty($postType)) {
             $query->where('posts.post_type', $postType);
         }
-        $query->chunk(100, function ($comments) {
-            foreach ($comments as $comment) {
-                $this->commentReplyRelation[$comment->comment_parent][] = ['reply' => $comment->comment_content, 'replied_at' => $comment->comment_date_gmt ?: $comment->comment_date];
-            }
-        });
+        $replies = $query->get();
+        Helper::failOnDbError();
+        foreach ($replies as $comment) {
+            $this->commentReplyRelation[$comment->comment_parent][] = ['reply' => $comment->comment_content, 'replied_at' => $comment->comment_date_gmt ?: $comment->comment_date];
+        }
     }
 }

@@ -8,12 +8,18 @@ use ReviewX\Models\Site;
 use ReviewX\Services\CacheServices;
 use ReviewX\Services\CptService;
 use ReviewX\Services\DataSyncService;
+use ReviewX\Sync\Bulk\ExportFile;
 use ReviewX\Sync\Bulk\Reporter;
+use ReviewX\Sync\Bulk\Ticker;
+use ReviewX\Sync\Bulk\Transport;
+use ReviewX\Utilities\Auth\Client;
 use ReviewX\Services\SettingService;
 use ReviewX\Utilities\Helper;
 use Throwable;
 class DataSyncController
 {
+    /** Percent of the progress bar for the work on this site; the rest is the cloud's import. */
+    private const LOCAL_SHARE = 60;
     protected SettingService $settingService;
     protected DataSyncService $dataSyncService;
     protected CptService $cptService;
@@ -29,8 +35,6 @@ class DataSyncController
     {
         $resp = $this->dataSyncService->dataSync('default');
         if ($resp) {
-            (new \ReviewX\Services\DiscountService())->clearCouponCodesCache();
-            $this->cacheServices->refreshPendingReviewNoticeSummary();
             return Helper::rvxApi()->success('Data Sync Success');
         } else {
             return Helper::rvxApi()->fails('Data Sync Failed');
@@ -55,13 +59,16 @@ class DataSyncController
         if (!\is_array($report) || empty($report['run_id'])) {
             return Helper::rvxApi()->fails('run_id missing', 422);
         }
+        $this->storeReport($report);
+        return Helper::rvxApi(['run_id' => $report['run_id']])->success('Report stored');
+    }
+    /** What a finished run changes on this site, whether the cloud told us or we asked. */
+    public function storeReport(array $report) : void
+    {
         Reporter::applyReport($report);
         // The cloud has the data now; do not keep the export (customer and order data) on disk.
         if (\in_array($report['status'] ?? '', ['completed', 'partial'], \true)) {
-            $exportFile = \ReviewX\Sync\Bulk\Exporter::directory() . '/' . \ReviewX\Sync\Bulk\Exporter::fileName(\sanitize_key((string) ($report['post_type'] ?? 'product')));
-            if (\is_file($exportFile)) {
-                \wp_delete_file($exportFile);
-            }
+            ExportFile::forget((string) ($report['post_type'] ?? 'product'));
         }
         if (($report['post_type'] ?? 'product') === 'product' && \in_array($report['status'] ?? '', ['completed', 'partial'], \true)) {
             $this->updateSettingsOnSync();
@@ -69,12 +76,27 @@ class DataSyncController
             $this->cacheServices->refreshPendingReviewNoticeSummary();
             Site::where("is_saas_sync", 0)->update(['is_saas_sync' => 1]);
         }
-        return Helper::rvxApi(['run_id' => $report['run_id']])->success('Report stored');
+    }
+    /**
+     * ReviewX Cloud asks a connected store that has not finished a sync to go on with it.
+     * Continues what is waiting; starts a sync only when none ever got through.
+     */
+    public function syncNudge()
+    {
+        $started = \false;
+        if (Client::has() && !Client::getSyncFlag() && !$this->dataSyncService->isProductSyncPending() && !Reporter::hasOpen()) {
+            Transport::forgetProbe();
+            $started = $this->dataSyncService->scheduleInitialDataSync('nudge', 'nudge');
+        } else {
+            Ticker::start();
+        }
+        return Helper::rvxApi(['started' => $started, 'in_flight' => $this->dataSyncService->inFlight()])->success('Sync checked');
     }
     /** Tools → Data sync: recent runs, the current notice, and what is in flight. */
     public function syncLog()
     {
         \header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
+        Ticker::assist();
         $this->dataSyncService->reconcileLog();
         $flight = $this->dataSyncService->inFlight();
         return Helper::rest(['runs' => Reporter::all(), 'notice' => Reporter::currentNotice(), 'in_flight' => $flight, 'pending' => $flight['in_flight'], 'post_types' => \array_values((new \ReviewX\CPT\CptHelper())->usedCPTOnSync('used'))])->success('Sync log');
@@ -83,18 +105,16 @@ class DataSyncController
     public function syncRun(WP_REST_Request $request)
     {
         $postType = \sanitize_key((string) $request->get_param('post_type'));
-        // Events WP-Cron never fired would make "already scheduled" a permanent no-op.
-        DataSyncService::clearOverdueEvents();
         $flight = $this->dataSyncService->inFlight($postType === '' || $postType === 'all' ? null : $postType);
         if ($flight['in_flight']) {
             return Helper::rvxApi(['in_flight' => $flight])->fails(\__('A sync is already running. It will finish on its own; try again in a few minutes.', 'reviewx'), 409);
         }
+        Transport::forgetProbe();
         if ($postType === '' || $postType === 'all') {
             $scheduled = $this->dataSyncService->scheduleInitialDataSync('manual', 'manual');
         } else {
             $scheduled = $this->dataSyncService->scheduleDataSync('manual', $postType);
         }
-        \ReviewX\Sync\Bulk\Transport::forgetProbe();
         return $scheduled ? Helper::rest(['scheduled' => \true])->success('Sync scheduled') : Helper::rvxApi()->fails('Could not schedule the sync', 500);
     }
     /** Tools → Data sync → "Clear history": wipe the run log and unblock local state. */
@@ -112,11 +132,30 @@ class DataSyncController
     {
         \header("Cache-Control: no-store, no-cache, must-revalidate, max-age=0");
         \header("Pragma: no-cache");
-        // A product export scheduled or running on this site has not reached the cloud
+        // Somebody is watching the progress: move the sync along if nothing else does.
+        Ticker::assist();
+        // A product export waiting or running on this site has not reached the cloud
         // yet, so the cloud would still report the previous run as complete and the
         // progress overlay would close before it started. Report "in progress" locally.
-        if ($this->dataSyncService->isProductSyncPending()) {
-            return Helper::rest(['progress_status_percentage' => 0, 'sync_stats' => 0, 'pending' => 'local'])->success('DB Sync status loaded');
+        $local = $this->dataSyncService->inFlight('product');
+        if ($local['in_flight']) {
+            return $this->syncProgress((int) \floor($local['percentage'] * self::LOCAL_SHARE / 100), $local['message']);
+        }
+        $run = Reporter::latest('product');
+        if (($run['status'] ?? '') === 'processing' && ($run['transport'] ?? '') !== 'v1') {
+            $this->dataSyncService->reconcileLog();
+            // asks the cloud about this run and stores the answer
+            $run = Reporter::latest('product') ?? $run;
+            if (($run['status'] ?? '') === 'processing') {
+                $done = (int) ($run['success'] ?? 0) + (int) ($run['failed'] ?? 0);
+                $total = (int) ($run['total'] ?? 0);
+                $share = $total > 0 ? \min(1, $done / $total) : 0;
+                return $this->syncProgress(\min(99, self::LOCAL_SHARE + (int) \floor((100 - self::LOCAL_SHARE) * $share)));
+            }
+        }
+        if (\in_array($run['status'] ?? '', ['failed', 'checksum_mismatch', 'stale'], \true)) {
+            $errors = (array) ($run['errors'] ?? []);
+            return Helper::rest(['progress_status_percentage' => 0, 'sync_stats' => 0, 'state' => 'failed', 'message' => $errors ? (string) \end($errors) : \__('ReviewX Cloud could not import the data.', 'reviewx')])->success('DB Sync status loaded');
         }
         $response = $this->dataSyncService->syncStatus();
         if (!empty($response->getApiData()['sync_stats']) && $response->getApiData()['sync_stats'] === 1) {
@@ -127,6 +166,10 @@ class DataSyncController
             Site::where("is_saas_sync", 0)->update(['is_saas_sync' => 1]);
         }
         return Helper::saasResponse($response);
+    }
+    private function syncProgress(int $percentage, string $message = '')
+    {
+        return Helper::rest(['progress_status_percentage' => $percentage, 'sync_stats' => 0, 'pending' => 'local', 'state' => 'running', 'message' => $message])->success('DB Sync status loaded');
     }
     public function updateSettingsOnSync()
     {
@@ -205,12 +248,7 @@ class DataSyncController
         $post_type = $request->get_param('post_type') ?? 'product';
         // Sanitize just in case:
         $post_type = \sanitize_key($post_type);
-        if ($post_type === 'product') {
-            $file_name = "shop-bulk-data.jsonl";
-        } else {
-            $file_name = "{$post_type}-cpt-bulk-data.jsonl";
-        }
-        $file_path = \ReviewX\Sync\Bulk\Exporter::directory() . '/' . $file_name;
+        $file_path = ExportFile::path($post_type);
         global $wp_filesystem;
         if (empty($wp_filesystem)) {
             require_once \ABSPATH . 'wp-admin/includes/file.php';

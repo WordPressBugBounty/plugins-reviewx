@@ -6,10 +6,7 @@ namespace ReviewX\Rest\Controllers;
 use Exception;
 use ReviewX\Services\CategorySyncService;
 use ReviewX\Services\DataSyncService;
-use ReviewX\Services\OrderItemSyncService;
-use ReviewX\Services\ProductSyncService;
-use ReviewX\Services\ReviewSyncService;
-use ReviewX\Services\UserSyncService;
+use ReviewX\Sync\Bulk\Sources;
 use ReviewX\Utilities\Helper;
 use ReviewX\WPDrill\Contracts\InvokableContract;
 use ReviewX\Services\CacheServices;
@@ -141,15 +138,7 @@ class LogController implements InvokableContract
             $file_buffer = "";
             $syncedCaterories = new CategorySyncService();
             $syncedCaterories->syncCategory($file_buffer);
-            (new UserSyncService())->syncUser($file_buffer);
-            $processProduct = new ProductSyncService();
-            $processProduct->processProductForSync($file_buffer, 'product');
-            (new ReviewSyncService())->processReviewForSync($file_buffer, 'product');
-            if (\class_exists('WooCommerce')) {
-                $order = new OrderItemSyncService();
-                $order->syncOrder($file_buffer);
-                $order->syncOrderItem($file_buffer);
-            }
+            Sources::drain('product', ['customers', 'products', 'reviews', 'orders', 'items'], $file_buffer);
             $file_path = \ReviewX\Utilities\PrivateStorage::dir() . '/sync.jsonl';
             $wp_filesystem->put_contents($file_path, $file_buffer, \FS_CHMOD_FILE);
             \esc_html_e('jsonl create done', 'reviewx');

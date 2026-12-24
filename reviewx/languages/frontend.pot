@@ -44,9 +44,6 @@ msgstr ""
 msgid "A label for this review setup."
 msgstr ""
 
-msgid "A queued sync was never picked up, so background tasks on this site look stalled. Sync now re-queues it and pings WP-Cron; if it keeps happening, check DISABLE_WP_CRON or your host's cron setup."
-msgstr ""
-
 msgid "A review page hosted by ReviewX. Works for every product, with no setup."
 msgstr ""
 
@@ -306,6 +303,9 @@ msgid "Available on the Pro plan and above"
 msgstr ""
 
 msgid "Back"
+msgstr ""
+
+msgid "Background tasks do not run on this site at the moment. The sync goes on while this page is open. To let it run on its own, check DISABLE_WP_CRON or your host's cron setup."
 msgstr ""
 
 msgid "Badge"
@@ -920,7 +920,7 @@ msgstr ""
 msgid "Exporting %s right now. It continues in the background; the button unlocks as soon as the export is handed to the cloud."
 msgstr ""
 
-msgid "Exports the selected data and uploads it to the cloud. Safe to run any time; existing records are updated, nothing is deleted."
+msgid "Exports the selected data and uploads it to the cloud. Safe to run any time; existing records are updated, nothing is deleted. Orders from the last 60 days are included."
 msgstr ""
 
 msgid "extra"
@@ -2324,6 +2324,12 @@ msgstr ""
 msgid "The review request email will include this discount message. Make sure the discount is enabled."
 msgstr ""
 
+msgid "The sync did not finish"
+msgstr ""
+
+msgid "The sync is waiting for this site"
+msgstr ""
+
 msgid "The text and all replies under it are removed for good. This cannot be undone."
 msgstr ""
 
@@ -2366,7 +2372,7 @@ msgstr ""
 msgid "This reply was removed."
 msgstr ""
 
-msgid "This usually takes a few minutes. You can keep this tab open."
+msgid "This usually takes a few minutes, longer for a large store. It continues in the background if you leave."
 msgstr ""
 
 msgid "This week"
@@ -2412,6 +2418,9 @@ msgid "Trash"
 msgstr ""
 
 msgid "Try again"
+msgstr ""
+
+msgid "Try again now. If you leave, ReviewX tries again a few times by itself."
 msgstr ""
 
 msgid "Turn on questions"
@@ -2601,9 +2610,6 @@ msgid "With attachment"
 msgstr ""
 
 msgid "Without attachment"
-msgstr ""
-
-msgid "WP-Cron did not run a scheduled sync"
 msgstr ""
 
 msgid "Write a review"

@@ -30,9 +30,24 @@ final class Reporter
         }
         return null;
     }
-    public static function start(string $runId, string $postType, string $from) : array
+    /** Whether the cloud has yet to finish a run it accepted. */
+    public static function hasOpen() : bool
     {
-        $entry = ['run_id' => $runId, 'post_type' => $postType, 'from' => $from, 'status' => 'exporting', 'transport' => null, 'schema' => null, 'lines' => 0, 'bytes' => 0, 'sha256' => null, 'total' => 0, 'success' => 0, 'failed' => 0, 'reasons' => [], 'sample' => [], 'errors' => [], 'started_at' => \gmdate('c'), 'exported_at' => null, 'finished_at' => null];
+        return \in_array('processing', \array_column(self::all(), 'status'), \true);
+    }
+    /** The newest run of a post type. */
+    public static function latest(string $postType) : ?array
+    {
+        foreach (self::all() as $entry) {
+            if (($entry['post_type'] ?? '') === $postType) {
+                return $entry;
+            }
+        }
+        return null;
+    }
+    public static function start(string $runId, string $postType, string $from, int $retry = 0) : array
+    {
+        $entry = ['run_id' => $runId, 'post_type' => $postType, 'from' => $from, 'retry' => $retry, 'status' => 'exporting', 'transport' => null, 'schema' => null, 'lines' => 0, 'bytes' => 0, 'sha256' => null, 'total' => 0, 'success' => 0, 'failed' => 0, 'reasons' => [], 'sample' => [], 'errors' => [], 'started_at' => \gmdate('c'), 'exported_at' => null, 'finished_at' => null];
         self::put($entry);
         return $entry;
     }
@@ -69,10 +84,21 @@ final class Reporter
         if ($runId === '') {
             return;
         }
+        if (($report['error'] ?? '') === 'superseded') {
+            // Not lost: a newer run of the same data took over, and that one reports the result.
+            self::update($runId, ['status' => 'stale', 'errors' => [\__('A newer sync took over.', 'reviewx')], 'finished_at' => \gmdate('c')]);
+            return;
+        }
+        $entry = self::find($runId);
         $failed = (int) ($report['failed'] ?? 0);
         $status = (string) ($report['status'] ?? ($failed > 0 ? 'partial' : 'completed'));
+        if ($status === 'completed' && !empty($entry['incomplete'])) {
+            $status = 'partial';
+            // the cloud took everything it got, but the export left something out
+        }
         self::update($runId, ['post_type' => (string) ($report['post_type'] ?? self::find($runId)['post_type'] ?? 'product'), 'status' => $status, 'transport' => $report['transport'] ?? self::find($runId)['transport'] ?? null, 'total' => (int) ($report['total'] ?? 0), 'success' => (int) ($report['success'] ?? 0), 'failed' => $failed, 'reasons' => \array_values(\array_map(static fn($r) => ['code' => \sanitize_key((string) ($r['code'] ?? '')), 'count' => (int) ($r['count'] ?? 0), 'label' => \sanitize_text_field((string) ($r['label'] ?? ''))], (array) ($report['reasons'] ?? []))), 'sample' => \array_slice(\array_values(\array_map(static fn($s) => ['rid' => \sanitize_text_field((string) ($s['rid'] ?? '')), 'reason' => \sanitize_key((string) ($s['reason'] ?? '')), 'excerpt' => \sanitize_text_field((string) ($s['excerpt'] ?? ''))], (array) ($report['sample'] ?? []))), 0, 10), 'errors' => !empty($report['error']) ? [\sanitize_text_field((string) $report['error'])] : self::find($runId)['errors'] ?? [], 'finished_at' => \gmdate('c')]);
         if ($status === 'checksum_mismatch' || $status === 'failed') {
+            self::retry($entry);
             self::notice(\sprintf(
                 /* translators: 1: post type, 2: status */
                 \__('ReviewX data sync for "%1$s" did not complete (%2$s). See Tools → Data sync.', 'reviewx'),
@@ -88,6 +114,13 @@ final class Reporter
             ), 'warning');
         } else {
             self::clearNotice();
+        }
+    }
+    /** The cloud lost or refused a run it had accepted: export again, a while later. */
+    public static function retry(?array $entry) : void
+    {
+        if ($entry !== null && ($entry['status'] ?? '') === 'processing') {
+            \ReviewX\Sync\Bulk\Runner::retryLater((string) $entry['post_type'], (string) ($entry['from'] ?? 'default'), (int) ($entry['retry'] ?? 0));
         }
     }
     /** Tools → Data sync → "Clear history". */

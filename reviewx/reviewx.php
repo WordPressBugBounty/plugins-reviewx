@@ -3,7 +3,7 @@
  * Plugin Name: ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings
  * Plugin URI:  https://reviewx.io
  * Description: WooCommerce product reviews with photo reviews, review reminder emails, discounts for reviews, multi-criteria ratings and Google rich snippets. Works on any post type.
- * Version:     3.3.1
+ * Version:     3.3.2
  * Author:      ReviewX
  * Author URI:  https://reviewx.io
  * Text Domain: reviewx
@@ -25,7 +25,7 @@ if (defined('REVIEWX_BOOTSTRAPPED')) {
 
 define('REVIEWX_BOOTSTRAPPED', true);
 
-defined('REVIEWX_VERSION') || define('REVIEWX_VERSION', '3.3.1');
+defined('REVIEWX_VERSION') || define('REVIEWX_VERSION', '3.3.2');
 defined('REVIEWX_DIR_PATH') || define('REVIEWX_DIR_PATH', plugin_dir_path(__FILE__));
 defined('REVIEWX_DIR_NAME') || define('REVIEWX_DIR_NAME', basename(REVIEWX_DIR_PATH));
 defined('REVIEWX_PREFIX') || define('REVIEWX_PREFIX', 'rvx_');
@@ -71,8 +71,14 @@ $reviewxPreviousErrorHandler = set_error_handler(static function ($errno, $errst
     return false;
 });
 
+// Command line tools do without ReviewX, except cron: `wp cron event run` and a server cron job
+// calling wp-cron.php take the plugin's events off the queue, so it has to be there to handle them.
 if (php_sapi_name() === 'cli') {
-    return;
+    // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized, WordPress.Security.ValidatedSanitizedInput.MissingUnslash -- compared with a fixed word only
+    $reviewxCliArguments = isset($_SERVER['argv']) ? (array) $_SERVER['argv'] : [];
+    if (!(defined('DOING_CRON') && DOING_CRON) && !(defined('WP_CLI') && WP_CLI && in_array('cron', $reviewxCliArguments, true))) {
+        return;
+    }
 }
 
 // Load Composer

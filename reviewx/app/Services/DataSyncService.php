@@ -3,108 +3,40 @@
 namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
-use Exception;
 use ReviewX\Api\DataSyncApi;
-use ReviewX\Api\WebhookRequestApi;
 use ReviewX\CPT\CptHelper;
 use ReviewX\Handlers\DataSyncHandler;
-use ReviewX\Services\Service;
-use ReviewX\Services\OrderService;
-use ReviewX\Services\OrderItemSyncService;
-use ReviewX\Services\UserSyncService;
-use ReviewX\Services\ProductSyncService;
-use ReviewX\Services\ReviewSyncService;
-// use ReviewX\Services\CategorySyncService;
 use ReviewX\Utilities\Helper;
-use ReviewX\Services\DiscountSyncService;
-use ReviewX\Sync\Bulk\Exporter;
-use ReviewX\Sync\Bulk\Lock;
-use ReviewX\Sync\Bulk\Manifest;
+use ReviewX\Sync\Bulk\JobStore;
 use ReviewX\Sync\Bulk\Reporter;
-use ReviewX\Sync\Bulk\Transport;
+use ReviewX\Sync\Bulk\Runner;
+use ReviewX\Sync\Bulk\Sources;
+use ReviewX\Sync\Bulk\Ticker;
 use ReviewX\Sync\Payload\Line;
-class DataSyncService extends Service
+class DataSyncService extends \ReviewX\Services\Service
 {
     public const SCHEDULED_SYNC_HOOK = 'reviewx_process_scheduled_data_sync';
     public const SCHEDULED_INITIAL_SYNC_HOOK = 'reviewx_process_scheduled_initial_data_sync';
     protected DataSyncHandler $dataSyncHandler;
-    protected UserSyncService $userSyncService;
-    // protected CategorySyncService $categorySyncService;
-    protected ProductSyncService $productSyncService;
-    protected ReviewSyncService $reviewSyncService;
-    protected OrderService $orderService;
-    protected OrderItemSyncService $orderItemSyncService;
-    protected DiscountSyncService $discountSyncService;
     public function __construct()
     {
         $this->dataSyncHandler = new DataSyncHandler();
-        $this->userSyncService = new UserSyncService();
-        // $this->categorySyncService = new CategorySyncService();
-        $this->productSyncService = new ProductSyncService();
-        $this->reviewSyncService = new ReviewSyncService();
-        $this->orderService = new OrderService();
-        $this->orderItemSyncService = new OrderItemSyncService();
-        $this->discountSyncService = new DiscountSyncService();
     }
     /**
      * Export one post type and hand the file to ReviewX Cloud.
      *
-     * Orchestration only: lock → export (Sync\Bulk\Exporter) → transport
-     * (push, then pull) → log (Sync\Bulk\Reporter). Nothing is swallowed: a
-     * failure ends in the run log, an admin notice and `false`.
+     * Returns at once: the export runs in the background, a few seconds per request
+     * (Sync\Bulk\Runner), and its outcome ends in the run log (Sync\Bulk\Reporter).
      */
     public function dataSync($from, $post_type = 'product') : bool
     {
-        $post_type = \sanitize_key($post_type);
-        $from = \sanitize_key((string) $from) ?: 'default';
-        $lock = new Lock($post_type);
-        if (!$lock->acquire()) {
-            return \true;
-            // another export of this type is alive; it will report
-        }
-        $runId = Manifest::newRunId($post_type);
-        Reporter::start($runId, $post_type, $from);
-        try {
-            $schema = Transport::schema();
-            $exporter = new Exporter($lock);
-            $manifest = $exporter->run($post_type, $from, $schema, $runId);
-            $this->logExport($runId, $manifest, $exporter->errors());
-            $transport = new Transport();
-            $result = $transport->send($manifest, $manifest->lines);
-            // The cloud received bytes that do not match the manifest (truncated in
-            // transit, or the file changed under us): export once more and resend.
-            if ($result['status'] === 422) {
-                $manifest = $exporter->run($post_type, $from, $schema, $runId);
-                $this->logExport($runId, $manifest, $exporter->errors());
-                $result = $transport->send($manifest, $manifest->lines);
-                if ($result['status'] === 422) {
-                    throw new \RuntimeException('The cloud rejected the export twice (checksum mismatch).');
-                }
-            }
-            if ($result['status'] === 409) {
-                Reporter::update($runId, ['status' => 'skipped', 'transport' => $result['transport'], 'errors' => [\__('The cloud is still processing the previous sync.', 'reviewx')], 'finished_at' => \gmdate('c')]);
-                return \true;
-            }
-            Reporter::update($runId, ['status' => $exporter->errors() ? 'partial' : 'processing', 'transport' => $result['transport'], 'errors' => \array_merge($exporter->errors(), $transport->notes())]);
-            if (!$exporter->errors()) {
-                Reporter::clearNotice();
-            }
-            return \true;
-        } catch (\Throwable $e) {
-            Reporter::fail($runId, $e->getMessage());
-            if (\function_exists('error_log')) {
-                \ReviewX\Utilities\Helper::rvxLog('ReviewX data sync failed for post_type ' . $post_type . ': ' . $e->getMessage());
-            }
-            return \false;
-        } finally {
-            $lock->release();
-        }
+        return $this->scheduleDataSync((string) $from, (string) $post_type);
     }
     /**
      * Bring open runs in the local log up to date with the cloud (Tools → Data
      * sync). The cloud pushes a report when a run ends, but a report can be
      * missed (site unreachable, plugin updated mid-run); asking for the run's
-     * status closes the gap. Local phases that outlived their lock are marked
+     * status closes the gap. Local phases nobody works on any more are marked
      * interrupted.
      */
     public function reconcileLog() : void
@@ -117,10 +49,11 @@ class DataSyncService extends Service
         $asked = 0;
         $legacyStatus = null;
         // one v1 status call answers for the whole site
+        $current = Runner::current()['run_id'] ?? '';
         foreach ($open as $run) {
             $started = \strtotime((string) ($run['started_at'] ?? '')) ?: 0;
             if (\in_array($run['status'], ['exporting', 'exported'], \true)) {
-                if (!(new Lock((string) $run['post_type']))->held() && $started < \time() - Lock::STALE) {
+                if ($run['run_id'] !== $current && $started < \time() - self::EXPORT_STALE) {
                     Reporter::update($run['run_id'], ['status' => 'failed', 'errors' => \array_merge($run['errors'] ?? [], [\__('The export was interrupted before it reached the cloud.', 'reviewx')]), 'finished_at' => \gmdate('c')]);
                 }
                 continue;
@@ -149,6 +82,7 @@ class DataSyncService extends Service
                 $data = $response->getApiData();
                 if ((int) $response->getStatusCode() === 200 && (!\is_array($data) || ($data['run_id'] ?? '') !== $run['run_id'])) {
                     // The cloud has no such run (rolled back, pruned): nothing will ever report it.
+                    Reporter::retry($run);
                     Reporter::update($run['run_id'], ['status' => 'stale', 'errors' => \array_merge($run['errors'] ?? [], [\__('The cloud has no record of this run.', 'reviewx')]), 'finished_at' => \gmdate('c')]);
                     continue;
                 }
@@ -156,7 +90,7 @@ class DataSyncService extends Service
                     continue;
                 }
                 if (\in_array($data['status'] ?? '', ['completed', 'partial', 'failed', 'checksum_mismatch'], \true)) {
-                    Reporter::applyReport($data);
+                    (new \ReviewX\Rest\Controllers\DataSyncController())->storeReport($data);
                 } elseif (isset($data['progress']) && \is_array($data['progress'])) {
                     Reporter::update($run['run_id'], ['total' => (int) ($data['progress']['total'] ?? 0), 'success' => (int) ($data['progress']['success'] ?? 0), 'failed' => (int) ($data['progress']['failed'] ?? 0)]);
                 }
@@ -203,184 +137,84 @@ class DataSyncService extends Service
         }
         Reporter::update($run['run_id'], ['total' => $total, 'success' => $success, 'failed' => $failed]);
     }
-    private function logExport(string $runId, Manifest $manifest, array $errors) : void
-    {
-        Reporter::update($runId, ['status' => 'exported', 'schema' => $manifest->schema, 'lines' => $manifest->lines, 'bytes' => $manifest->bytes, 'sha256' => $manifest->sha256, 'errors' => $errors, 'exported_at' => \gmdate('c')]);
-    }
-    /** Cron events older than this that still have not fired mean WP-Cron is not running. */
-    public const CRON_OVERDUE = 300;
     /** A cloud-side run without a report for this long is treated as lost, not running. */
     public const RUN_STALE = 6 * \HOUR_IN_SECONDS;
-    /** True while a product export is scheduled (cron) or currently writing (lock). */
+    /** An entry still "exporting" that is not the current run: left behind by an older version. */
+    private const EXPORT_STALE = 900;
+    /** Work is waiting but nobody touched it for this long: neither cron nor loopback gets through. */
+    private const STALLED = 600;
+    /** True while a product export is waiting or being worked on. */
     public function isProductSyncPending() : bool
     {
         return $this->inFlight('product')['in_flight'];
     }
     /**
-     * What is genuinely running right now — from live signals only (a lock with
-     * a fresh heartbeat, a cron event that is due or barely overdue), never from
-     * the run log. A log row can be stale for many reasons (missed report, cron
-     * that never fired, plugin updated mid-run); none of them may block the
-     * "Sync now" button for good.
+     * What is genuinely going on right now, from the job itself, never from the run log: a log
+     * row can be stale for many reasons (missed report, plugin updated mid-run) and must not
+     * block the "Sync now" button for good.
      *
-     * @return array{in_flight:bool, phase:?string, post_type:?string, since:?int, cron_overdue:bool}
+     * @return array{in_flight:bool, phase:?string, post_type:?string, since:?int, cron_overdue:bool, percentage:int, message:string}
      */
     public function inFlight(?string $onlyType = null) : array
     {
-        $types = $onlyType ? [$onlyType] : \array_values((new CptHelper())->usedCPTOnSync('used'));
-        if (!\in_array('product', $types, \true) && !$onlyType) {
-            $types[] = 'product';
+        $current = Runner::current();
+        if ($current === null || $onlyType && $current['post_type'] !== $onlyType && !$this->isRequested($onlyType)) {
+            return ['in_flight' => \false, 'phase' => null, 'post_type' => null, 'since' => null, 'cron_overdue' => \false, 'percentage' => 0, 'message' => ''];
         }
-        foreach ($types as $type) {
-            $lock = new Lock((string) $type);
-            if ($lock->held()) {
-                return ['in_flight' => \true, 'phase' => 'exporting', 'post_type' => (string) $type, 'since' => $lock->since(), 'cron_overdue' => \false];
+        return ['in_flight' => \true, 'phase' => $current['phase'], 'post_type' => $current['post_type'], 'since' => $current['since'], 'cron_overdue' => $current['progress_at'] < \time() - self::STALLED && !JobStore::claimed(), 'percentage' => $current['percentage'], 'message' => $current['message']];
+    }
+    private function isRequested(string $type) : bool
+    {
+        foreach (JobStore::requests() as $request) {
+            if ($request['type'] === $type && ((int) $request['retry'] === 0 || (int) $request['not_before'] <= \time())) {
+                return \true;
             }
         }
-        $now = \time();
-        $overdue = \false;
-        foreach (self::scheduledEvents() as $event) {
-            $type = $event['post_type'];
-            if ($onlyType && $type !== $onlyType && $type !== '*') {
-                continue;
-            }
-            if ($event['timestamp'] >= $now - self::CRON_OVERDUE) {
-                // Due now or within the last few minutes: cron is about to pick it up.
-                return ['in_flight' => \true, 'phase' => 'scheduled', 'post_type' => $type, 'since' => $event['timestamp'], 'cron_overdue' => \false];
-            }
-            $overdue = \true;
-            // still in the queue long after its time: WP-Cron is not firing
-        }
-        return ['in_flight' => \false, 'phase' => null, 'post_type' => null, 'since' => null, 'cron_overdue' => $overdue];
+        return \false;
     }
     /**
-     * "Clear history": forget the run log and every local state that could hold
-     * the "Sync now" button — overdue cron events and locks whose holder stopped
-     * heart-beating. A lock refreshed in the last two minutes belongs to an
-     * export that is really writing and is left alone.
+     * "Clear history": forget the run log and everything that is waiting or half done. Work a
+     * process is on at this moment is left alone.
      */
     public function resetLocalState() : array
     {
         Reporter::clear();
-        $cleared = self::clearOverdueEvents();
-        $released = [];
-        $types = \array_values((new CptHelper())->usedCPTOnSync('used'));
-        $types[] = 'product';
-        foreach (\array_unique($types) as $type) {
-            $lock = new Lock((string) $type);
-            $since = $lock->since();
-            if ($since !== null && $since < \time() - 120) {
-                $lock->release();
-                $released[] = (string) $type;
-            }
-        }
-        return ['cron_events_cleared' => $cleared, 'locks_released' => $released];
+        return ['stopped' => Runner::abandon()];
     }
-    /** @return array<int, array{hook:string, timestamp:int, args:array, post_type:string}> our pending cron events */
-    public static function scheduledEvents() : array
-    {
-        $crons = \_get_cron_array();
-        $out = [];
-        if (!\is_array($crons)) {
-            return $out;
-        }
-        foreach ($crons as $timestamp => $hooks) {
-            foreach ([self::SCHEDULED_SYNC_HOOK, self::SCHEDULED_INITIAL_SYNC_HOOK] as $hook) {
-                foreach ($hooks[$hook] ?? [] as $event) {
-                    $args = $event['args'] ?? [];
-                    $out[] = ['hook' => $hook, 'timestamp' => (int) $timestamp, 'args' => $args, 'post_type' => $hook === self::SCHEDULED_INITIAL_SYNC_HOOK ? '*' : (string) ($args[1] ?? 'product')];
-                }
-            }
-        }
-        return $out;
-    }
-    /**
-     * Drop our cron events that WP-Cron never fired, so a new request can be
-     * scheduled instead of "already scheduled" silently doing nothing.
-     */
-    public static function clearOverdueEvents() : int
-    {
-        $n = 0;
-        foreach (self::scheduledEvents() as $event) {
-            if ($event['timestamp'] < \time() - self::CRON_OVERDUE) {
-                \wp_unschedule_event($event['timestamp'], $event['hook'], $event['args']);
-                $n++;
-            }
-        }
-        return $n;
-    }
+    /** Export one post type in the background. */
     public function scheduleDataSync($from, $post_type = 'product', int $delay = 0) : bool
     {
-        $from = \sanitize_key($from);
-        $post_type = \sanitize_key($post_type);
-        $args = [$from, $post_type];
-        $next = \wp_next_scheduled(self::SCHEDULED_SYNC_HOOK, $args);
-        if ($next && $next >= \time() - self::CRON_OVERDUE) {
-            return \true;
-        }
-        if ($next) {
-            // Sat in the queue past its time: WP-Cron is not firing. Re-arm and spawn.
-            \wp_unschedule_event($next, self::SCHEDULED_SYNC_HOOK, $args);
-        }
-        $scheduled = \wp_schedule_single_event(\time() + \max(0, $delay), self::SCHEDULED_SYNC_HOOK, $args);
-        if ($scheduled && \function_exists('spawn_cron')) {
-            \spawn_cron(\time() + \max(0, $delay));
-        }
-        return (bool) $scheduled;
+        $this->request((string) $post_type, (string) $from, $delay);
+        Ticker::start($delay);
+        return \true;
     }
-    public function processScheduledDataSync($from, $post_type = 'product') : void
-    {
-        if (\ReviewX\Utilities\SiteMove::isMoved()) {
-            return;
-            // paused until the admin resyncs on the new domain
-        }
-        if ($this->dataSync($from, $post_type)) {
-            (new \ReviewX\Services\CacheServices())->refreshPendingReviewNoticeSummary();
-        }
-    }
+    /** Export products with their customers, orders and reviews, then every other used post type. */
     public function scheduleInitialDataSync($from, $cpt_from = 'default', int $delay = 0) : bool
     {
-        $from = \sanitize_key($from);
-        $cpt_from = \sanitize_key($cpt_from);
-        $args = [$from, $cpt_from];
-        $next = \wp_next_scheduled(self::SCHEDULED_INITIAL_SYNC_HOOK, $args);
-        if ($next && $next >= \time() - self::CRON_OVERDUE) {
-            return \true;
+        $this->request('product', (string) $from, $delay);
+        foreach ((new CptHelper())->usedCPTOnSync('used') as $post_type) {
+            if ($post_type !== 'product') {
+                $this->request((string) $post_type, (string) $cpt_from, $delay);
+            }
         }
-        if ($next) {
-            // Sat in the queue past its time: WP-Cron is not firing. Re-arm and spawn.
-            \wp_unschedule_event($next, self::SCHEDULED_INITIAL_SYNC_HOOK, $args);
+        Ticker::start($delay);
+        return \true;
+    }
+    private function request(string $post_type, string $from, int $delay) : void
+    {
+        $post_type = \sanitize_key($post_type);
+        if ($post_type !== '') {
+            JobStore::request($post_type, \sanitize_key($from) ?: 'default', $delay > 0 ? \time() + $delay : 0);
         }
-        $scheduled = \wp_schedule_single_event(\time() + \max(0, $delay), self::SCHEDULED_INITIAL_SYNC_HOOK, $args);
-        if ($scheduled && \function_exists('spawn_cron')) {
-            \spawn_cron(\time() + \max(0, $delay));
-        }
-        return (bool) $scheduled;
+    }
+    /** Cron events queued by versions before 3.3.2 still arrive here. */
+    public function processScheduledDataSync($from, $post_type = 'product') : void
+    {
+        $this->scheduleDataSync($from, $post_type);
     }
     public function processScheduledInitialDataSync($from, $cpt_from = 'default') : void
     {
-        if (\ReviewX\Utilities\SiteMove::isMoved()) {
-            return;
-            // paused until the admin resyncs on the new domain
-        }
-        // A full export can outlast the default limit; the guard keeps it safe on hosts
-        // where the function is disabled.
-        // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-        if (\function_exists('set_time_limit')) {
-            // phpcs:ignore Squiz.PHP.DiscouragedFunctions.Discouraged
-            @\set_time_limit(0);
-        }
-        if (!$this->dataSync($from, 'product')) {
-            return;
-        }
-        \sleep(1);
-        $enabled_post_types = (new CptHelper())->usedCPTOnSync('used');
-        unset($enabled_post_types['product']);
-        foreach ($enabled_post_types as $post_type) {
-            $this->dataSync($cpt_from, $post_type);
-            \sleep(1);
-        }
-        (new \ReviewX\Services\CacheServices())->refreshPendingReviewNoticeSummary();
+        $this->scheduleInitialDataSync($from, $cpt_from);
     }
     protected function dataSyncFile($file_path, $from, $total_objects)
     {
@@ -398,6 +232,11 @@ class DataSyncService extends Service
     private function prepareFileInfo($file_path)
     {
         return ['name' => \basename($file_path), 'full_path' => \realpath($file_path), 'type' => "application/json", 'tmp_name' => $file_path, 'error' => 0, 'size' => \filesize($file_path)];
+    }
+    /** @param string[] $steps */
+    private function drain(array $steps, string &$buffer) : int
+    {
+        return Sources::drain('product', $steps, $buffer);
     }
     public function syncStatus()
     {
@@ -429,41 +268,34 @@ class DataSyncService extends Service
         $totalLines = 0;
         if ("users" === $action) {
             $totalLines = (int) \get_option('rvx_sync_number', 0);
-            $userSync = new UserSyncService();
-            $totalLines += $userSync->syncUser($buffer);
-            if (\class_exists('WooCommerce') || $this->dataSyncHandler->wc_data_exists_in_db()) {
-                $totalLines += $userSync->syncGuestCustomers($buffer);
-            }
+            $totalLines += $this->drain(['customers', 'guests'], $buffer);
             \update_option('rvx_sync_number', $totalLines);
         }
         if ("categories" === $action) {
             if (\class_exists('WooCommerce') || $this->dataSyncHandler->wc_data_exists_in_db()) {
-                $processProduct = new ProductSyncService();
                 $totalLines = (int) \get_option('rvx_sync_number', 0);
-                $totalLines += $processProduct->processProductForSync($buffer, 'product');
+                $totalLines += $this->drain(['products'], $buffer);
                 \update_option('rvx_sync_number', $totalLines);
             }
         }
         if ("reviews" === $action) {
             if (\class_exists('WooCommerce') || $this->dataSyncHandler->wc_data_exists_in_db()) {
                 $totalLines = (int) \get_option('rvx_sync_number', 0);
-                $totalLines += (new ReviewSyncService())->processReviewForSync($buffer, 'product');
+                $totalLines += $this->drain(['reviews'], $buffer);
                 \update_option('rvx_sync_number', $totalLines);
             }
         }
         if ("order" === $action) {
             if (\class_exists('WooCommerce') || $this->dataSyncHandler->wc_data_exists_in_db()) {
-                $order = new OrderItemSyncService();
                 $totalLines = (int) \get_option('rvx_sync_number', 0);
-                $totalLines += $order->syncOrder($buffer);
-                $totalLines += $order->syncOrderItem($buffer);
+                $totalLines += $this->drain(['orders', 'items'], $buffer);
                 \update_option('rvx_sync_number', $totalLines);
             }
         }
         if ("discount" === $action) {
             if (\class_exists('WooCommerce') || $this->dataSyncHandler->wc_data_exists_in_db()) {
                 $totalLines = (int) \get_option('rvx_sync_number', 0);
-                $totalLines += $this->discountSyncService->processDiscountForSync($buffer);
+                $totalLines += $this->drain(['coupons'], $buffer);
                 \update_option('rvx_sync_number', $totalLines);
             }
         }

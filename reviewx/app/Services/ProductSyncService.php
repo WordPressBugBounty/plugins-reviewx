@@ -3,7 +3,6 @@
 namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
-use Exception;
 use ReviewX\Utilities\Helper;
 use ReviewX\WPDrill\Facades\DB;
 use ReviewX\Services\CategorySyncService;
@@ -28,10 +27,6 @@ class ProductSyncService extends \ReviewX\Services\Service
         $this->syncedCategories = new CategorySyncService();
         $this->postTermRelation = $this->syncedCategories->getPostTermRelation();
     }
-    public function processProductForSync(&$buffer, $post_type) : int
-    {
-        return $this->syncProducts($buffer, $post_type);
-    }
     public function getProductAttachementRalation()
     {
         return $this->postAttachmentRelation;
@@ -47,42 +42,36 @@ class ProductSyncService extends \ReviewX\Services\Service
         }
         // Define relation targets by meta key
         $relationMap = ['_price' => 'postMetaPriceRelation', '_sale_price' => 'postMetaSalePriceRelation', '_wc_review_count' => 'postMetaReviewsCountRelation', '_wc_rating_count' => 'postMetaRatingCountPercentageRelation', '_thumbnail_id' => 'postMetaThumbnaiRelation', 'rvx_total_reviews' => 'postMetaReviewsCountRelation'];
-        try {
-            $query = DB::table('postmeta')->whereIn('meta_key', $dbTableKeys);
-            if (!empty($productIds)) {
-                $query->whereIn('post_id', $productIds);
+        $query = DB::table('postmeta')->whereIn('meta_key', $dbTableKeys);
+        if (!empty($productIds)) {
+            $query->whereIn('post_id', $productIds);
+        }
+        $rows = $query->orderBy('meta_id')->get();
+        Helper::failOnDbError();
+        foreach ($rows as $meta) {
+            $key = $meta->meta_key;
+            $pid = $meta->post_id;
+            $value = $meta->meta_value;
+            // Direct assignment using map
+            if (isset($relationMap[$key])) {
+                $this->{$relationMap[$key]}[$pid] = $value;
+                continue;
             }
-            // chunk() pages with LIMIT/OFFSET; a unique order stops product meta (price,
-            // image, review counts) from being skipped on one page and repeated on another.
-            $query->orderBy('meta_id')->chunk(100, function ($allPostMeta) use($relationMap) {
-                foreach ($allPostMeta as $meta) {
-                    $key = $meta->meta_key;
-                    $pid = $meta->post_id;
-                    $value = $meta->meta_value;
-                    // Direct assignment using map
-                    if (isset($relationMap[$key])) {
-                        $this->{$relationMap[$key]}[$pid] = $value;
-                        continue;
-                    }
-                    // Collect Star Counts for CPT
-                    if (\strpos($key, 'rvx_star_count_') === 0) {
-                        $starIndex = \str_replace('rvx_star_count_', '', $key);
-                        // 1, 2, 3...
-                        $this->postMetaStarCountsRelation[$pid][$starIndex] = $value;
-                        continue;
-                    }
-                    // --- Rating Prioritization Logic ---
-                    // Priority: _wc_average_rating > reviewx_avg_rating > rating
-                    if ($key === '_wc_average_rating' || $key === 'rvx_avg_rating' || $key === 'rating') {
-                        // Assign only if not already assigned by a higher-priority field
-                        if (!isset($this->postMetaAverageRatingRelation[$pid])) {
-                            $this->postMetaAverageRatingRelation[$pid] = $value;
-                        }
-                    }
+            // Collect Star Counts for CPT
+            if (\strpos($key, 'rvx_star_count_') === 0) {
+                $starIndex = \str_replace('rvx_star_count_', '', $key);
+                // 1, 2, 3...
+                $this->postMetaStarCountsRelation[$pid][$starIndex] = $value;
+                continue;
+            }
+            // --- Rating Prioritization Logic ---
+            // Priority: _wc_average_rating > reviewx_avg_rating > rating
+            if ($key === '_wc_average_rating' || $key === 'rvx_avg_rating' || $key === 'rating') {
+                // Assign only if not already assigned by a higher-priority field
+                if (!isset($this->postMetaAverageRatingRelation[$pid])) {
+                    $this->postMetaAverageRatingRelation[$pid] = $value;
                 }
-            });
-        } catch (Exception $e) {
-            throw new Exception(\esc_html($e->getMessage()));
+            }
         }
     }
     private function resetProductsMetaState()
@@ -98,39 +87,39 @@ class ProductSyncService extends \ReviewX\Services\Service
         $this->productids = [];
         $this->syncedCategories->resetPostTermRelation();
     }
-    public function syncProducts(&$buffer, $post_type)
+    /** @return int[] ascending */
+    public static function idsAfter(string $postType, int $after, int $limit) : array
     {
-        $productCount = 0;
-        $attachmentRelation = [];
-        $this->postMetaAttachmentsRelation = [];
-        DB::table('posts')->select(['ID', 'post_type', 'post_title', 'post_name', 'post_status', 'post_modified_gmt', 'comment_count'])->orderBy('ID')->whereIn('post_type', [$post_type])->whereNotIn('post_status', ['auto-draft'])->chunk(100, function ($products) use(&$attachmentRelation, &$buffer, &$productCount, $post_type) {
-            $productIds = [];
-            foreach ($products as $product) {
-                $productIds[] = (int) $product->ID;
-            }
-            $this->syncProductsMeta($post_type, $productIds);
-            $this->syncedCategories->syncTermTaxonomyRelation($productIds);
-            $this->postTermRelation = $this->syncedCategories->getPostTermRelation();
-            foreach ($products as $product) {
-                $this->productids[] = $product->ID;
-                $productImage = \get_the_post_thumbnail_url($product->ID, 'full') ? \get_the_post_thumbnail_url($product->ID, 'full') : null;
-                if ($product->post_type !== 'product') {
-                    $this->postMetaReviewsCountRelation[$product->ID] = $product->comment_count;
-                }
-                $formatedProduct = $this->processProduct($product, $productImage);
-                if ($formatedProduct['post_type'] !== 'attachment') {
-                    if (Helper::appendToJsonl($buffer, $formatedProduct)) {
-                        $productCount++;
-                    }
-                }
-            }
-        });
-        $this->setPostAttachemtRelation($attachmentRelation);
-        return $productCount;
+        global $wpdb;
+        // Never-saved editor placeholders are not products; trashed ones are sent (status 3) so the cloud hides them.
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the next ids of a full export, WP_Query cannot page by id
+        return \array_map('intval', $wpdb->get_col($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = %s AND post_status <> 'auto-draft' AND ID > %d ORDER BY ID LIMIT %d", $postType, $after, $limit)));
     }
-    public function setPostAttachemtRelation($attachmentRelation) : void
+    /**
+     * Products (or posts of a used post type), one line each.
+     *
+     * @param int[] $ids
+     */
+    public function renderProducts(array $ids, string &$out, string $post_type) : int
     {
-        $this->postAttachmentRelation = $attachmentRelation;
+        $count = 0;
+        _prime_post_caches($ids, \false, \true);
+        // the image lookup reads post and meta per product otherwise
+        $products = DB::table('posts')->select(['ID', 'post_type', 'post_title', 'post_name', 'post_status', 'post_modified_gmt', 'comment_count'])->whereIn('ID', $ids)->orderBy('ID')->get();
+        Helper::failOnDbError();
+        $this->syncProductsMeta($post_type, $ids);
+        $this->syncedCategories->syncTermTaxonomyRelation($ids);
+        $this->postTermRelation = $this->syncedCategories->getPostTermRelation();
+        foreach ($products as $product) {
+            if ($product->post_type !== 'product') {
+                $this->postMetaReviewsCountRelation[$product->ID] = $product->comment_count;
+            }
+            $image = \get_the_post_thumbnail_url($product->ID, 'full') ?: null;
+            if (Helper::appendToJsonl($out, $this->processProduct($product, $image))) {
+                $count++;
+            }
+        }
+        return $count;
     }
     public function processProduct($product, $productImage) : array
     {

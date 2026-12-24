@@ -3,7 +3,6 @@
 namespace ReviewX\Services;
 
 \defined("ABSPATH") || exit;
-use Exception;
 use ReviewX\Utilities\Auth\Client;
 use ReviewX\Utilities\Helper;
 use ReviewX\Sync\Payload\DiscountPayload;
@@ -11,8 +10,6 @@ use WC_Coupon;
 use ReviewX\WPDrill\Facades\DB;
 class DiscountSyncService extends \ReviewX\Services\Service
 {
-    protected $discountCount = 0;
-    protected $usedbyRelation;
     protected $maximumAmountRelation;
     protected $minimumAmountRelation;
     protected $freeShippingRelation;
@@ -36,72 +33,90 @@ class DiscountSyncService extends \ReviewX\Services\Service
         $this->syncPostMeta([$id]);
         return $this->processDiscount($post);
     }
-    public function processDiscountForSync(&$file) : int
+    /** @return int[] ascending */
+    public static function idsAfter(int $after, int $limit) : array
     {
-        return $this->syncPost($file);
+        global $wpdb;
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- reads the next ids of a full export, WP_Query cannot page by id
+        return \array_map('intval', $wpdb->get_col($wpdb->prepare("SELECT ID FROM {$wpdb->posts} WHERE post_type = 'shop_coupon' AND ID > %d ORDER BY ID LIMIT %d", $after, $limit)));
+    }
+    /**
+     * Coupons, one line each.
+     *
+     * @param int[] $ids
+     */
+    public function renderDiscounts(array $ids, string &$out) : int
+    {
+        $count = 0;
+        _prime_post_caches($ids, \false, \true);
+        // WC_Coupon reads post and meta per coupon otherwise
+        $discounts = DB::table('posts')->select(['ID', 'post_type', 'post_title', 'post_name', 'post_status', 'post_modified'])->whereIn('ID', $ids)->orderBy('ID')->get();
+        Helper::failOnDbError();
+        $this->syncPostMeta($ids);
+        foreach ($discounts as $discount) {
+            $row = $this->processDiscount($discount);
+            if (empty($row['single_code']) || empty($row['type'])) {
+                Helper::rvxLog(\sprintf('ReviewX: Skipping coupon ID %d for sync: no code or unknown type', $discount->ID));
+                continue;
+            }
+            if (Helper::appendToJsonl($out, $row)) {
+                $count++;
+            }
+        }
+        return $count;
     }
     public function syncPostMeta(array $discountIds = [])
     {
-        try {
-            $this->resetDiscountMetaState();
-            $query = DB::table('postmeta')->whereIn('meta_key', ['_used_by', 'maximum_amount', 'minimum_amount', 'free_shipping', 'date_expires', 'usage_limit_per_user', 'usage_limit', 'coupon_amount', 'discount_type', 'individual_use', 'usage_count', \ReviewX\Services\DiscountService::REWARD_TYPE_META, \ReviewX\Services\DiscountService::REWARD_CODE_TYPE_META]);
-            if (!empty($discountIds)) {
-                $query->whereIn('post_id', $discountIds);
+        $this->resetDiscountMetaState();
+        $query = DB::table('postmeta')->whereIn('meta_key', ['maximum_amount', 'minimum_amount', 'free_shipping', 'date_expires', 'usage_limit_per_user', 'usage_limit', 'coupon_amount', 'discount_type', 'individual_use', 'usage_count', \ReviewX\Services\DiscountService::REWARD_TYPE_META, \ReviewX\Services\DiscountService::REWARD_CODE_TYPE_META]);
+        if (!empty($discountIds)) {
+            $query->whereIn('post_id', $discountIds);
+        }
+        $rows = $query->orderBy('meta_id')->get();
+        Helper::failOnDbError();
+        foreach ($rows as $postMetas) {
+            switch ($postMetas->meta_key) {
+                case \ReviewX\Services\DiscountService::REWARD_TYPE_META:
+                    $this->rewardTypeRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
+                    break;
+                case \ReviewX\Services\DiscountService::REWARD_CODE_TYPE_META:
+                    $this->rewardCodeTypeRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
+                    break;
+                case 'maximum_amount':
+                    $this->maximumAmountRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'minimum_amount':
+                    $this->minimumAmountRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'free_shipping':
+                    $this->freeShippingRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'date_expires':
+                    $this->dateExpiresRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'usage_limit_per_user':
+                    $this->usageLimitPerUserRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'usage_limit':
+                    $this->usageLimitRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'coupon_amount':
+                    $this->couponAmountRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'discount_type':
+                    $this->discountTypeRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'individual_use':
+                    $this->individualUseRelation[$postMetas->post_id] = $postMetas->meta_value;
+                    break;
+                case 'usage_count':
+                    $this->usageCountRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
+                    break;
             }
-            // chunk() pages with LIMIT/OFFSET; without a unique order MySQL can return
-            // the same row on two pages and skip another, dropping coupon fields.
-            $query->orderBy('meta_id')->chunk(100, function ($allPostMeta) {
-                foreach ($allPostMeta as $postMetas) {
-                    switch ($postMetas->meta_key) {
-                        case \ReviewX\Services\DiscountService::REWARD_TYPE_META:
-                            $this->rewardTypeRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
-                            break;
-                        case \ReviewX\Services\DiscountService::REWARD_CODE_TYPE_META:
-                            $this->rewardCodeTypeRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
-                            break;
-                        case '_used_by':
-                            $this->usedbyRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'maximum_amount':
-                            $this->maximumAmountRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'minimum_amount':
-                            $this->minimumAmountRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'free_shipping':
-                            $this->freeShippingRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'date_expires':
-                            $this->dateExpiresRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'usage_limit_per_user':
-                            $this->usageLimitPerUserRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'usage_limit':
-                            $this->usageLimitRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'coupon_amount':
-                            $this->couponAmountRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'discount_type':
-                            $this->discountTypeRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'individual_use':
-                            $this->individualUseRelation[$postMetas->post_id] = $postMetas->meta_value;
-                            break;
-                        case 'usage_count':
-                            $this->usageCountRelation[$postMetas->post_id] = (int) $postMetas->meta_value;
-                            break;
-                    }
-                }
-            });
-        } catch (Exception $e) {
-            throw new Exception(\esc_html($e->getMessage()));
         }
     }
     private function resetDiscountMetaState()
     {
-        $this->usedbyRelation = [];
         $this->maximumAmountRelation = [];
         $this->minimumAmountRelation = [];
         $this->freeShippingRelation = [];
@@ -114,29 +129,6 @@ class DiscountSyncService extends \ReviewX\Services\Service
         $this->usageCountRelation = [];
         $this->rewardTypeRelation = [];
         $this->rewardCodeTypeRelation = [];
-    }
-    public function syncPost(&$file)
-    {
-        $discountCount = 0;
-        DB::table('posts')->select(['ID', 'post_type', 'post_title', 'post_name', 'post_status', 'post_modified'])->orderBy('ID')->whereIn('post_type', ['shop_coupon'])->chunk(100, function ($discounts) use(&$file, &$discountCount) {
-            $discountIds = [];
-            foreach ($discounts as $discount) {
-                $discountIds[] = (int) $discount->ID;
-            }
-            $this->syncPostMeta($discountIds);
-            foreach ($discounts as $discount) {
-                $formatedDiscount = $this->processDiscount($discount);
-                $hasCode = !empty($formatedDiscount['single_code']);
-                $hasType = !empty($formatedDiscount['type']);
-                if ($hasCode && $hasType) {
-                    Helper::appendToJsonl($file, $formatedDiscount);
-                    $discountCount++;
-                } else {
-                    \ReviewX\Utilities\Helper::rvxLog(\sprintf('ReviewX: Skipping coupon ID %d for sync: single_code=%s, type=%s', $discount->ID, $hasCode ? 'yes' : 'no', $hasType ? 'yes' : 'no'));
-                }
-            }
-        });
-        return $discountCount;
     }
     public function processDiscount($discount) : array
     {

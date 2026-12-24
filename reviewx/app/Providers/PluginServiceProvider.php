@@ -106,6 +106,7 @@ class PluginServiceProvider extends ServiceProvider
         \ReviewX\Cache\ShortcodePages::boot();
         \ReviewX\Sync\Hooks::boot();
         \ReviewX\Sync\Bulk\AdminNotice::boot();
+        \ReviewX\Sync\Bulk\Ticker::boot();
         \ReviewX\Utilities\Plan::boot();
         \ReviewX\Utilities\BillingNotices::boot();
         \ReviewX\Handlers\Dashboard\AdminDashboardWidget::boot();
@@ -127,9 +128,10 @@ class PluginServiceProvider extends ServiceProvider
             WpUser::setAbility(\is_user_logged_in() && (\current_user_can('manage_options') || \current_user_can('edit_others_posts') || \current_user_can('manage_woocommerce')) ? \true : \false);
         }, 5);
         \add_action('init', new ReviewXoldPluginDeactivateHandler(), 10);
-        // The cloud lost this store's key: ask an administrator to reconnect.
+        \ReviewX\Utilities\ConnectionState::register();
+        // The cloud no longer accepts this store's key: ask an administrator to reconnect.
         \add_action('admin_notices', function () {
-            if (!\get_option('rvx_site_key_missing') || !\current_user_can('manage_options')) {
+            if (!\ReviewX\Utilities\ConnectionState::needsReconnect() || !\current_user_can('manage_options')) {
                 return;
             }
             \printf('<div class="notice notice-error"><p><strong>%s</strong> %s <a href="%s">%s</a></p></div>', \esc_html__('ReviewX is disconnected from ReviewX Cloud.', 'reviewx'), \esc_html__('Reviews and settings cannot sync until you reconnect this site.', 'reviewx'), \esc_url(\admin_url('admin.php?page=reviewx')), \esc_html__('Reconnect ReviewX', 'reviewx'));

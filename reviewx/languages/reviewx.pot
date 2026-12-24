@@ -2,7 +2,7 @@
 # This file is distributed under the GPLv3 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings 3.3.0\n"
+"Project-Id-Version: ReviewX – Product Reviews for WooCommerce: Photo Reviews, Review Reminders & Multi-Criteria Ratings 3.3.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/reviewx/\n"
 "Last-Translator: ReviewX <support@reviewx.io>\n"
 "Language-Team: ReviewX <support@reviewx.io>\n"
@@ -10,7 +10,7 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-17T14:56:49+00:00\n"
+"POT-Creation-Date: 2026-12-24T10:12:51+00:00\n"
 "PO-Revision-Date: 2026-09-30 00:00+0000\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: reviewx\n"
@@ -36,11 +36,11 @@ msgstr ""
 msgid "ReviewX"
 msgstr ""
 
-#: app/Api/BaseApi.php:159
+#: app/Api/BaseApi.php:149
 msgid "ReviewX is paused because this site moved to a new domain. Resync it from the ReviewX dashboard."
 msgstr ""
 
-#: app/Api/BaseApi.php:204 app/Utilities/SiteMove.php:265
+#: app/Api/BaseApi.php:194 app/Utilities/SiteMove.php:265
 msgid "ReviewX Cloud could not be reached. Please try again in a moment."
 msgstr ""
 
@@ -1850,7 +1850,7 @@ msgstr ""
 #. translators: %d: number of files a shopper may attach.
 #. translators: %d: maximum number of files
 #: app/Form/StorefrontConfig.php:93
-#: app/Services/StorefrontSubmissionGuard.php:382
+#: app/Services/StorefrontSubmissionGuard.php:403
 #, php-format
 msgid "You can attach up to %d files."
 msgstr ""
@@ -2192,19 +2192,19 @@ msgstr ""
 msgid "Review"
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:154
+#: app/Providers/PluginServiceProvider.php:157
 msgid "ReviewX is disconnected from ReviewX Cloud."
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:155
+#: app/Providers/PluginServiceProvider.php:158
 msgid "Reviews and settings cannot sync until you reconnect this site."
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:157
+#: app/Providers/PluginServiceProvider.php:160
 msgid "Reconnect ReviewX"
 msgstr ""
 
-#: app/Providers/PluginServiceProvider.php:515
+#: app/Providers/PluginServiceProvider.php:518
 msgid "You are not allowed to access pending review summary."
 msgstr ""
 
@@ -2521,39 +2521,43 @@ msgstr ""
 msgid "I agree to the terms."
 msgstr ""
 
-#: app/Rest/Controllers/DataSyncController.php:112
+#: app/Rest/Controllers/DataSyncController.php:135
 msgid "A sync is already running. It will finish on its own; try again in a few minutes."
 msgstr ""
 
-#: app/Rest/Controllers/DataSyncController.php:226
+#: app/Rest/Controllers/DataSyncController.php:200
+msgid "ReviewX Cloud could not import the data."
+msgstr ""
+
+#: app/Rest/Controllers/DataSyncController.php:287
 msgid "Sync data prepared"
 msgstr ""
 
-#: app/Rest/Controllers/DataSyncController.php:234
+#: app/Rest/Controllers/DataSyncController.php:295
 msgid "Manual sync failed"
 msgstr ""
 
-#: app/Rest/Controllers/LogController.php:73
+#: app/Rest/Controllers/LogController.php:70
 msgid "No log files found"
 msgstr ""
 
-#: app/Rest/Controllers/LogController.php:85
+#: app/Rest/Controllers/LogController.php:82
 msgid "File not found"
 msgstr ""
 
-#: app/Rest/Controllers/LogController.php:116
+#: app/Rest/Controllers/LogController.php:113
 msgid "Log folder does not exist"
 msgstr ""
 
-#: app/Rest/Controllers/LogController.php:128
+#: app/Rest/Controllers/LogController.php:125
 msgid "Log folder and files deleted successfully"
 msgstr ""
 
-#: app/Rest/Controllers/LogController.php:130
+#: app/Rest/Controllers/LogController.php:127
 msgid "Failed to delete the log folder"
 msgstr ""
 
-#: app/Rest/Controllers/LogController.php:182
+#: app/Rest/Controllers/LogController.php:171
 msgid "jsonl create done"
 msgstr ""
 
@@ -2642,19 +2646,15 @@ msgstr ""
 msgid "Failed reCAPTCHA validation."
 msgstr ""
 
-#: app/Services/DataSyncService.php:94
-msgid "The cloud is still processing the previous sync."
-msgstr ""
-
-#: app/Services/DataSyncService.php:141
+#: app/Services/DataSyncService.php:62
 msgid "The export was interrupted before it reached the cloud."
 msgstr ""
 
-#: app/Services/DataSyncService.php:147
+#: app/Services/DataSyncService.php:68
 msgid "No completion report arrived from the cloud."
 msgstr ""
 
-#: app/Services/DataSyncService.php:169
+#: app/Services/DataSyncService.php:91
 msgid "The cloud has no record of this run."
 msgstr ""
 
@@ -2891,12 +2891,12 @@ msgstr ""
 msgid "Please accept the terms before submitting your review."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:377
+#: app/Services/StorefrontSubmissionGuard.php:398
 msgid "Attachments are not accepted for this product."
 msgstr ""
 
-#: app/Services/StorefrontSubmissionGuard.php:393
-#: app/Services/StorefrontSubmissionGuard.php:408
+#: app/Services/StorefrontSubmissionGuard.php:414
+#: app/Services/StorefrontSubmissionGuard.php:429
 msgid "One of the attached files is not an accepted type."
 msgstr ""
 
@@ -2992,29 +2992,148 @@ msgstr ""
 msgid "ReviewX shortcode"
 msgstr ""
 
-#: app/Shortcodes/ShortcodeNotice.php:42 app/Utilities/SiteMove.php:439
+#: app/Shortcodes/ShortcodeNotice.php:42 app/Utilities/SiteMove.php:441
 msgid "Only visible to editors and administrators."
 msgstr ""
 
 #. translators: %s: error message
-#: app/Sync/Bulk/Reporter.php:95
+#: app/Sync/Bulk/Reporter.php:114
 #, php-format
 msgid "ReviewX data sync failed: %s"
 msgstr ""
 
+#: app/Sync/Bulk/Reporter.php:128
+msgid "A newer sync took over."
+msgstr ""
+
 #. translators: 1: post type, 2: status
-#: app/Sync/Bulk/Reporter.php:133
+#: app/Sync/Bulk/Reporter.php:163
 #, php-format
 msgid "ReviewX data sync for \"%1$s\" did not complete (%2$s). See Tools → Data sync."
 msgstr ""
 
 #. translators: 1: number of failed lines, 2: post type
-#: app/Sync/Bulk/Reporter.php:140
+#: app/Sync/Bulk/Reporter.php:170
 #, php-format
 msgid "%1$d record could not be synced for \"%2$s\". See Tools → Data sync."
 msgid_plural "%1$d records could not be synced for \"%2$s\". See Tools → Data sync."
 msgstr[0] ""
 msgstr[1] ""
+
+#: app/Sync/Bulk/Runner.php:161
+msgid "Starting the sync"
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:171
+msgid "Checking the export file"
+msgstr ""
+
+#. translators: 1: kind of record, e.g. reviews, 2: number prepared so far, 3: total number
+#: app/Sync/Bulk/Runner.php:177
+#, php-format
+msgid "Preparing %1$s: %2$s of %3$s"
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:178
+msgid "Preparing your store data"
+msgstr ""
+
+#. translators: 1: part being sent, 2: number of parts
+#: app/Sync/Bulk/Runner.php:183
+#, php-format
+msgid "Sending to ReviewX Cloud: part %1$d of %2$d"
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:186
+msgid "Handing the data to ReviewX Cloud"
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:399
+msgid "The site was connected again while its data was being exported."
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:456 app/Sync/Bulk/Runner.php:619
+#: app/Sync/Bulk/Runner.php:660
+msgid "ReviewX Cloud could not be reached. Trying again shortly."
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:600
+msgid "ReviewX Cloud received a damaged copy of the export."
+msgstr ""
+
+#. translators: %d: HTTP status code
+#: app/Sync/Bulk/Runner.php:649
+#, php-format
+msgid "ReviewX Cloud did not accept the data (%d). Trying again shortly."
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:687
+msgid "ReviewX Cloud is still working on the previous sync. This one follows."
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:692
+msgid "ReviewX Cloud asked to slow down. Continuing shortly."
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:703
+msgid "ReviewX Cloud did not accept this site's connection. Reconnect ReviewX and sync again."
+msgstr ""
+
+#: app/Sync/Bulk/Runner.php:807
+msgid "The database did not answer. Trying again shortly."
+msgstr ""
+
+#. translators: 1: kind of record, 2: record id, 3: error message
+#: app/Sync/Bulk/Runner.php:891
+#, php-format
+msgid "%1$s: record %2$d was left out: %3$s"
+msgstr ""
+
+#. translators: 1: kind of record, 2: error message
+#: app/Sync/Bulk/Runner.php:906
+#, php-format
+msgid "%1$s could not be exported: %2$s"
+msgstr ""
+
+#. translators: 1: kind of record, 2: error message
+#: app/Sync/Bulk/Runner.php:916
+#, php-format
+msgid "%1$s could not be exported completely: %2$s"
+msgstr ""
+
+#: app/Sync/Bulk/Sources.php:41
+msgid "products"
+msgstr ""
+
+#: app/Sync/Bulk/Sources.php:41
+msgid "posts"
+msgstr ""
+
+#: app/Sync/Bulk/Sources.php:51
+#: resources/views/storefront/shortcode/reviewStats.twig:13
+#: resources/views/storefront/widget/Features/Overview/index.twig:19
+msgid "reviews"
+msgstr ""
+
+#: app/Sync/Bulk/Sources.php:66
+msgid "customers"
+msgstr ""
+
+#: app/Sync/Bulk/Sources.php:86
+msgid "guest customers"
+msgstr ""
+
+#: app/Sync/Bulk/Sources.php:97
+msgid "orders"
+msgstr ""
+
+#: app/Sync/Bulk/Sources.php:108
+msgid "order items"
+msgstr ""
+
+#: app/Sync/Bulk/Sources.php:116
+msgid "coupons"
+msgstr ""
 
 #: app/Utilities/BillingNotices.php:127
 msgid "Open"
@@ -3031,7 +3150,7 @@ msgid "Ends in %s"
 msgstr ""
 
 #. translators: %s: Template name
-#: app/Utilities/Helper.php:317
+#: app/Utilities/Helper.php:330
 #, php-format
 msgid "Template file not found: %s"
 msgstr ""
@@ -3052,43 +3171,43 @@ msgstr ""
 msgid "This site is now connected on its new domain. The sync has started."
 msgstr ""
 
-#: app/Utilities/SiteMove.php:370
+#: app/Utilities/SiteMove.php:372
 msgid "ReviewX is paused: this site moved to a new domain."
 msgstr ""
 
 #. translators: 1: domain ReviewX is connected to, 2: this site's domain
-#: app/Utilities/SiteMove.php:373
+#: app/Utilities/SiteMove.php:375
 #, php-format
 msgid "ReviewX is connected to %1$s, but this site now runs on %2$s. Your storefront shows the standard WooCommerce reviews until you resync."
 msgstr ""
 
-#: app/Utilities/SiteMove.php:378
+#: app/Utilities/SiteMove.php:380
 msgid "Review and resync"
 msgstr ""
 
 #. translators: %s: domain ReviewX is connected to
-#: app/Utilities/SiteMove.php:403
+#: app/Utilities/SiteMove.php:405
 #, php-format
 msgid "(was %s)"
 msgstr ""
 
-#: app/Utilities/SiteMove.php:414
+#: app/Utilities/SiteMove.php:416
 msgid "ReviewX needs a resync on these sites."
 msgstr ""
 
-#: app/Utilities/SiteMove.php:415
+#: app/Utilities/SiteMove.php:417
 msgid "They moved to a new domain. An administrator of each site can resync it from its ReviewX dashboard."
 msgstr ""
 
-#: app/Utilities/SiteMove.php:422
+#: app/Utilities/SiteMove.php:424
 msgid "ReviewX is paused because this site moved to a new domain. Shoppers see the standard WooCommerce reviews. An administrator can resync ReviewX from its dashboard to turn it back on."
 msgstr ""
 
-#: app/Utilities/SiteMove.php:436
+#: app/Utilities/SiteMove.php:438
 msgid "ReviewX needs a resync"
 msgstr ""
 
-#: app/Utilities/SiteMove.php:438
+#: app/Utilities/SiteMove.php:440
 msgid "Open ReviewX"
 msgstr ""
 
@@ -3711,11 +3830,6 @@ msgstr ""
 msgid "No reviews to show"
 msgstr ""
 
-#: resources/views/storefront/shortcode/reviewStats.twig:13
-#: resources/views/storefront/widget/Features/Overview/index.twig:19
-msgid "reviews"
-msgstr ""
-
 #: resources/views/storefront/shortcode/reviewStats.twig:18
 #: resources/views/storefront/widget/Features/Overview/index.twig:24
 msgid "Highly rated"
@@ -4166,9 +4280,6 @@ msgstr ""
 msgid "A label for this review setup."
 msgstr ""
 
-msgid "A queued sync was never picked up, so background tasks on this site look stalled. Sync now re-queues it and pings WP-Cron; if it keeps happening, check DISABLE_WP_CRON or your host's cron setup."
-msgstr ""
-
 msgid "A review page hosted by ReviewX. Works for every product, with no setup."
 msgstr ""
 
@@ -4404,6 +4515,9 @@ msgid "Available on the Pro plan and above"
 msgstr ""
 
 msgid "Back"
+msgstr ""
+
+msgid "Background tasks do not run on this site at the moment. The sync goes on while this page is open. To let it run on its own, check DISABLE_WP_CRON or your host's cron setup."
 msgstr ""
 
 msgid "Badge"
@@ -4985,7 +5099,7 @@ msgstr ""
 msgid "Exporting %s right now. It continues in the background; the button unlocks as soon as the export is handed to the cloud."
 msgstr ""
 
-msgid "Exports the selected data and uploads it to the cloud. Safe to run any time; existing records are updated, nothing is deleted."
+msgid "Exports the selected data and uploads it to the cloud. Safe to run any time; existing records are updated, nothing is deleted. Orders from the last 60 days are included."
 msgstr ""
 
 msgid "extra"
@@ -6263,6 +6377,12 @@ msgstr ""
 msgid "The review request email will include this discount message. Make sure the discount is enabled."
 msgstr ""
 
+msgid "The sync did not finish"
+msgstr ""
+
+msgid "The sync is waiting for this site"
+msgstr ""
+
 msgid "The text and all replies under it are removed for good. This cannot be undone."
 msgstr ""
 
@@ -6305,7 +6425,7 @@ msgstr ""
 msgid "This reply was removed."
 msgstr ""
 
-msgid "This usually takes a few minutes. You can keep this tab open."
+msgid "This usually takes a few minutes, longer for a large store. It continues in the background if you leave."
 msgstr ""
 
 msgid "This week"
@@ -6339,6 +6459,9 @@ msgid "Total reviews collected"
 msgstr ""
 
 msgid "Trash"
+msgstr ""
+
+msgid "Try again now. If you leave, ReviewX tries again a few times by itself."
 msgstr ""
 
 msgid "Turn on questions"
@@ -6516,9 +6639,6 @@ msgid "With attachment"
 msgstr ""
 
 msgid "Without attachment"
-msgstr ""
-
-msgid "WP-Cron did not run a scheduled sync"
 msgstr ""
 
 msgid "Write review title"

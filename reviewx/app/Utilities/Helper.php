@@ -57,6 +57,17 @@ class Helper
         self::$jsonlSink = null;
     }
     /**
+     * wpdb answers a failed query with an empty result, which an export reads as "no records".
+     * Call it right after a query whose rows must not be missed.
+     */
+    public static function failOnDbError() : void
+    {
+        global $wpdb;
+        if ((string) $wpdb->last_error !== '') {
+            throw new \ReviewX\Sync\Bulk\DbError('Database error: ' . \esc_html(\mb_substr($wpdb->last_error, 0, 300)));
+        }
+    }
+    /**
      * True if any write to the sink failed during the last sync — the generated file is
      * incomplete and must NOT be handed to SaaS.
      */

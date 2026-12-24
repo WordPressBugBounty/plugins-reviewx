@@ -75,6 +75,7 @@ if (!function_exists('grapheme_strstr')) { function grapheme_strstr() { return \
 if (!function_exists('grapheme_substr')) { function grapheme_substr() { return \ReviewX\grapheme_substr(...func_get_args()); } }
 if (!function_exists('hrtime')) { function hrtime() { return \ReviewX\hrtime(...func_get_args()); } }
 if (!function_exists('is_countable')) { function is_countable() { return \ReviewX\is_countable(...func_get_args()); } }
+if (!function_exists('litespeed_finish_request')) { function litespeed_finish_request() { return \ReviewX\litespeed_finish_request(...func_get_args()); } }
 if (!function_exists('mb_check_encoding')) { function mb_check_encoding() { return \ReviewX\mb_check_encoding(...func_get_args()); } }
 if (!function_exists('mb_chr')) { function mb_chr() { return \ReviewX\mb_chr(...func_get_args()); } }
 if (!function_exists('mb_convert_case')) { function mb_convert_case() { return \ReviewX\mb_convert_case(...func_get_args()); } }

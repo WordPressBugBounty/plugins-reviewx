@@ -75,7 +75,7 @@ class BaseApi extends AbstractApi
         }
         try {
             $response = $send();
-            self::noteSiteKeyState($response);
+            self::noteConnectionState($response, $uri);
             return $response;
         } catch (\ReviewX\GuzzleHttp\Exception\TransferException $e) {
             // TransferException covers ConnectException and a RequestException that
@@ -84,25 +84,15 @@ class BaseApi extends AbstractApi
             return $this->unreachableResponse($method, $uri, $e);
         }
     }
-    /**
-     * The cloud answers 401 `site_key_missing` when it no longer holds this store's key
-     * (older clouds wiped it on uninstall). Remember it, so wp-admin can ask the merchant
-     * to reconnect; clear it again on the next successful call.
-     */
-    private static function noteSiteKeyState($response) : void
+    /** Keeps what a refusal says about the connection (see ConnectionState). */
+    private static function noteConnectionState($response, string $uri) : void
     {
         if (!\is_object($response) || !\method_exists($response, 'getStatusCode')) {
             return;
         }
         $code = (int) $response->getStatusCode();
-        if ($code === 401) {
-            $body = \json_decode((string) $response, \true);
-            if (($body['data']['error'] ?? null) === 'site_key_missing') {
-                \update_option('rvx_site_key_missing', 1, \false);
-            }
-        } elseif ($code >= 200 && $code < 300 && \get_option('rvx_site_key_missing')) {
-            \delete_option('rvx_site_key_missing');
-        }
+        $refused = $code === 401 || $code === 403;
+        \ReviewX\Utilities\ConnectionState::note($code, $refused ? \json_decode((string) $response, \true) : null, $uri);
     }
     /**
      * One line per outage, not per request: the admin app polls every few seconds, so

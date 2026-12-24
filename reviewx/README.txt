@@ -7,7 +7,7 @@ Tested up to: 7.2
 Requires PHP: 7.4
 WC requires at least: 3.1
 WC tested up to: 11.3
-Stable tag: 3.3.1
+Stable tag: 3.3.2
 License: GPLv3 or later
 License URI: https://www.gnu.org/licenses/gpl-3.0.html
 
@@ -254,6 +254,16 @@ Yes. ReviewX is translation ready, right-to-left ready and works with WPML and L
 15. Widget settings for every post type, with a live preview.
 
 == Changelog ==
+= 3.3.2 - 12-24-2026 =
+- Fixed: the first sync of a large store could stop half way without any message, because the whole store was exported in one request that ran out of memory or time. The export now works in short steps, remembers its place and continues in the next request. It also needs less memory and is several times faster.
+- Fixed: stores whose first sync never got through start it again on their own after this update.
+- Fixed: the data sync did nothing on sites that run WordPress cron from the command line.
+- Improved: the sync screen shows what is being prepared or sent, says why a sync did not finish and offers to try again. A failed sync also starts again on its own.
+- Improved: a single record that cannot be read no longer stops the sync. It is left out and named in ReviewX > Tools > Data sync.
+- Fixed: if ReviewX Cloud had the store marked as deactivated, syncing stopped without any message. The store now reports itself active again on its own.
+- Fixed: if ReviewX Cloud no longer accepts the store's key, administrators now see a notice with a button to reconnect, instead of syncing failing silently.
+- Improved: ReviewX > Tools > Data sync now says that a full sync includes orders from the last 60 days.
+
 = 3.3.1 - 12-21-2026 =
 - Fixed: on stores set to verified buyers only, a guest who opened the review link from a review request email could not submit the review and was asked to log in.
 
@@ -365,6 +375,9 @@ Yes. ReviewX is translation ready, right-to-left ready and works with WPML and L
 Older versions: see the [full changelog](https://reviewx.io/changelog/).
 
 == Upgrade Notice ==
+
+= 3.3.2 =
+Recommended. Large stores now sync completely. Stores that stopped syncing with ReviewX Cloud recover on their own, or ask you to reconnect.
 
 = 3.3.1 =
 Fixes review submission for guest buyers who open a review request email link on stores set to verified buyers only.

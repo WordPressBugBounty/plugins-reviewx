@@ -11,94 +11,97 @@ class UserSyncService extends \ReviewX\Services\Service
 {
     protected $users;
     /**
-     * Registered customers: users who reviewed something, placed an order, or
-     * hold the `customer` role. Every other account (editors, subscribers,
-     * admins) is not a customer and is no longer sent to the cloud.
+     * Registered customers, one line each.
+     *
+     * @param int[] $ids
      */
-    public function syncUser(&$file)
+    public function renderUsers(array $ids, string &$out) : int
     {
-        $userCount = 0;
-        $ids = $this->customerUserIds();
-        if (!$ids) {
-            return 0;
-        }
-        foreach (\array_chunk($ids, 100) as $chunk) {
-            $users = DB::table('users')->select(['ID', 'display_name', 'user_email', 'user_status'])->whereIn('ID', $chunk)->get();
-            foreach ($users as $user) {
-                if (Helper::appendToJsonl($file, $this->formatUserData($user))) {
-                    $userCount++;
-                }
+        $count = 0;
+        cache_users($ids);
+        // their meta in one query instead of one per customer
+        $users = DB::table('users')->select(['ID', 'display_name', 'user_email', 'user_status'])->whereIn('ID', $ids)->orderBy('ID')->get();
+        Helper::failOnDbError();
+        foreach ($users as $user) {
+            if (Helper::appendToJsonl($out, $this->formatUserData($user))) {
+                $count++;
             }
         }
-        return $userCount;
-    }
-    /** @return int[] */
-    public function customerUserIds() : array
-    {
-        global $wpdb;
-        $ids = [];
-        // Review authors (any used post type; parent comments only).
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $rows = $wpdb->get_col("SELECT DISTINCT user_id FROM {$wpdb->comments} WHERE user_id > 0 AND comment_parent = 0 AND comment_type IN ('review', 'comment')");
-        foreach ($rows as $id) {
-            $ids[(int) $id] = \true;
-        }
-        // Order customers: HPOS table when present, legacy postmeta otherwise.
-        if (self::hposEnabled()) {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $rows = $wpdb->get_col("SELECT DISTINCT customer_id FROM {$wpdb->prefix}wc_orders WHERE customer_id > 0");
-        } else {
-            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-            $rows = $wpdb->get_col("SELECT DISTINCT pm.meta_value FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type = 'shop_order' AND pm.meta_key = '_customer_user' AND pm.meta_value > 0");
-        }
-        foreach ((array) $rows as $id) {
-            $ids[(int) $id] = \true;
-        }
-        // Accounts with the customer role.
-        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
-        $rows = $wpdb->get_col($wpdb->prepare("SELECT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value LIKE %s", $wpdb->prefix . 'capabilities', '%' . $wpdb->esc_like('"customer"') . '%'));
-        foreach ((array) $rows as $id) {
-            $ids[(int) $id] = \true;
-        }
-        unset($ids[0]);
-        $ids = \array_keys($ids);
-        \sort($ids);
-        return $ids;
+        return $count;
     }
     /**
-     * Sync WooCommerce guest customers (no WP user account) from wc_customer_lookup.
-     * The users-table sync above only covers registered accounts, so guests who ordered
-     * were previously only discovered via the last-60-days order scan — older guests
-     * never became customers on the SaaS side. Identity matches the rest of the sync:
-     * wp_id 0 + wp_unique_id "{site_uid}-md5(lowercase email)".
+     * Registered customers: users who reviewed something, placed an order, or
+     * hold the `customer` role. Every other account (editors, subscribers,
+     * admins) is not a customer and is not sent to the cloud.
+     *
+     * The next $limit ids of each source are read and merged, so the lowest $limit of them are
+     * complete and in order.
+     *
+     * @return int[] ascending
      */
-    public function syncGuestCustomers(&$file) : int
+    public function customerIdsAfter(int $after, int $limit) : array
     {
-        $guestCount = 0;
-        $seen = [];
+        global $wpdb;
+        $queries = [
+            // Review authors (any used post type; parent comments only).
+            $wpdb->prepare("SELECT DISTINCT user_id FROM {$wpdb->comments} WHERE user_id > %d AND comment_parent = 0 AND comment_type IN ('review', 'comment') ORDER BY user_id LIMIT %d", $after, $limit),
+            // Order customers: HPOS table when present, legacy postmeta otherwise.
+            self::hposEnabled() ? $wpdb->prepare("SELECT DISTINCT customer_id FROM {$wpdb->prefix}wc_orders WHERE customer_id > %d ORDER BY customer_id LIMIT %d", $after, $limit) : $wpdb->prepare("SELECT DISTINCT CAST(pm.meta_value AS UNSIGNED) AS customer_id FROM {$wpdb->postmeta} pm INNER JOIN {$wpdb->posts} p ON p.ID = pm.post_id WHERE p.post_type = 'shop_order' AND pm.meta_key = '_customer_user' AND CAST(pm.meta_value AS UNSIGNED) > %d ORDER BY customer_id LIMIT %d", $after, $limit),
+            // Accounts with the customer role.
+            $wpdb->prepare("SELECT DISTINCT user_id FROM {$wpdb->usermeta} WHERE meta_key = %s AND meta_value LIKE %s AND user_id > %d ORDER BY user_id LIMIT %d", $wpdb->prefix . 'capabilities', '%' . $wpdb->esc_like('"customer"') . '%', $after, $limit),
+        ];
+        $ids = [];
+        foreach ($queries as $query) {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching, WordPress.DB.PreparedSQL.NotPrepared -- prepared above; ids of a full export, no WordPress API unites these sources
+            foreach ($wpdb->get_col($query) as $id) {
+                $ids[(int) $id] = \true;
+            }
+            Helper::failOnDbError();
+        }
+        $ids = \array_keys($ids);
+        \sort($ids);
+        return \array_slice($ids, 0, $limit);
+    }
+    /**
+     * WooCommerce guest customers (no WP user account) from wc_customer_lookup.
+     * The users-table export above only covers registered accounts, so guests who ordered
+     * would otherwise only be discovered via the last-60-days order scan. A guest with several
+     * rows is taken once, from the first.
+     *
+     * @return int[] customer_id, ascending
+     */
+    public function guestIdsAfter(int $after, int $limit) : array
+    {
+        global $wpdb;
         // Absent on older WooCommerce versions / installs where analytics never built its
         // lookup tables. Querying it blind would abort the whole sync.
         if (!Helper::tableExists('wc_customer_lookup')) {
-            return 0;
+            return [];
         }
-        DB::table('wc_customer_lookup')->select(['customer_id', 'user_id', 'first_name', 'last_name', 'email', 'country'])->orderBy('customer_id')->chunk(100, function ($customers) use(&$file, &$guestCount, &$seen) {
-            foreach ($customers as $customer) {
-                // Registered accounts are covered by the users-table sync.
-                if (!empty($customer->user_id) || empty($customer->email) || !\is_email($customer->email)) {
-                    continue;
-                }
-                $email_hash = \md5(\strtolower($customer->email));
-                if (isset($seen[$email_hash])) {
-                    continue;
-                }
-                $seen[$email_hash] = \true;
-                $formattedGuest = CustomerPayload::guest($customer->email, \trim(($customer->first_name ?? '') . ' ' . ($customer->last_name ?? '')), $customer->country ?? null);
-                if (Helper::appendToJsonl($file, $formattedGuest)) {
-                    $guestCount++;
-                }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- WooCommerce analytics table, no API lists it
+        return \array_map('intval', $wpdb->get_col($wpdb->prepare("SELECT c.customer_id FROM {$wpdb->prefix}wc_customer_lookup c WHERE c.customer_id > %d AND (c.user_id IS NULL OR c.user_id = 0) AND c.email <> '' AND NOT EXISTS (SELECT 1 FROM {$wpdb->prefix}wc_customer_lookup d WHERE d.email = c.email AND d.customer_id < c.customer_id AND (d.user_id IS NULL OR d.user_id = 0)) ORDER BY c.customer_id LIMIT %d", $after, $limit)));
+    }
+    /**
+     * Guest customers, one line each. Identity matches the rest of the sync:
+     * wp_id 0 + wp_unique_id "{site_uid}-md5(lowercase email)".
+     *
+     * @param int[] $ids
+     */
+    public function renderGuests(array $ids, string &$out) : int
+    {
+        $count = 0;
+        $customers = DB::table('wc_customer_lookup')->select(['customer_id', 'user_id', 'first_name', 'last_name', 'email', 'country'])->whereIn('customer_id', $ids)->orderBy('customer_id')->get();
+        Helper::failOnDbError();
+        foreach ($customers as $customer) {
+            // Registered accounts are covered by the users-table sync.
+            if (!empty($customer->user_id) || empty($customer->email) || !\is_email($customer->email)) {
+                continue;
             }
-        });
-        return $guestCount;
+            if (Helper::appendToJsonl($out, CustomerPayload::guest($customer->email, \trim(($customer->first_name ?? '') . ' ' . ($customer->last_name ?? '')), $customer->country ?? null))) {
+                $count++;
+            }
+        }
+        return $count;
     }
     /** WooCommerce stores orders in wc_orders (HPOS) — the postmeta path is authoritative otherwise. */
     public static function hposEnabled() : bool

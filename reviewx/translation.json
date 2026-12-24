@@ -613,9 +613,9 @@
   "rvx_dismiss": "Dismiss",
   "rvx_data_sync_help": "ReviewX keeps a copy of your products, reviews, orders, customers and coupons in ReviewX Cloud. Changes sync live; a full sync rebuilds that copy from WordPress.",
   "rvx_sync_now": "Sync now",
-  "rvx_sync_now_help": "Exports the selected data and uploads it to the cloud. Safe to run any time; existing records are updated, nothing is deleted.",
-  "rvx_cron_overdue": "WP-Cron did not run a scheduled sync",
-  "rvx_cron_overdue_help": "A queued sync was never picked up, so background tasks on this site look stalled. Sync now re-queues it and pings WP-Cron; if it keeps happening, check DISABLE_WP_CRON or your host's cron setup.",
+  "rvx_sync_now_help": "Exports the selected data and uploads it to the cloud. Safe to run any time; existing records are updated, nothing is deleted. Orders from the last 60 days are included.",
+  "rvx_cron_overdue": "The sync is waiting for this site",
+  "rvx_cron_overdue_help": "Background tasks do not run on this site at the moment. The sync goes on while this page is open. To let it run on its own, check DISABLE_WP_CRON or your host's cron setup.",
   "rvx_recent_syncs": "Recent syncs",
   "rvx_recent_syncs_help": "The last 20 runs, newest first. Open a run to see why records were skipped.",
   "rvx_clear_sync_history": "Clear history",
@@ -692,7 +692,7 @@
   "rvx_confirm_orphan_removal": "Remove orphan reviews",
   "rvx_orphan_remove_confirm_suffix": "They are deleted from ReviewX Cloud and stop counting in the product rating. WordPress is checked again first, so a review that is back in WordPress is kept.",
   "rvx_syncing_to_cloud": "Syncing data to ReviewX Cloud",
-  "rvx_syncing_hint": "This usually takes a few minutes. You can keep this tab open.",
+  "rvx_syncing_hint": "This usually takes a few minutes, longer for a large store. It continues in the background if you leave.",
   "rvx_failed_lc": "failed",
   "rvx_preview": "Preview",
   "rvx_reviews_title": "Reviews",
@@ -903,5 +903,8 @@
   "rvx_qa_w_width_px": "Maximum width in pixels",
   "rvx_qa_w_width_help": "Full width uses all the space your theme gives the questions.",
   "rvx_qa_w_stats": "Show a summary above the questions",
-  "rvx_qa_w_stats_help": "How many questions there are, how many have an answer and how fast you usually answer."
+  "rvx_qa_w_stats_help": "How many questions there are, how many have an answer and how fast you usually answer.",
+  "rvx_sync_did_not_finish": "The sync did not finish",
+  "rvx_sync_failed_hint": "Try again now. If you leave, ReviewX tries again a few times by itself.",
+  "rvx_try_again": "Try again"
 }

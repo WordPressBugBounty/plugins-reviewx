@@ -6,7 +6,7 @@ use ReviewX\Apiz\Http\Response;
 /** ReviewX Cloud API v2 — bulk data sync. */
 class SyncApi extends \ReviewX\Api\BaseApi
 {
-    protected array $config = ['http_errors' => \false, 'timeout' => 600.0, 'connect_timeout' => 15.0];
+    protected array $config = ['http_errors' => \false, 'timeout' => 300.0, 'connect_timeout' => 15.0];
     /** One chunk of the export file with the manifest fields. */
     public function upload(string $chunkPath, array $fields) : Response
     {

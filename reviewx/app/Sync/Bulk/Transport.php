@@ -7,14 +7,14 @@ namespace ReviewX\Sync\Bulk;
 // has no streaming API, so the native calls are deliberate. A trailing ignore does
 // not survive php-scoper's reformatting, hence the file-level disable.
 // phpcs:disable WordPress.WP.AlternativeFunctions
-use ReviewX\Api\BaseApi;
 use ReviewX\Api\SyncApi;
 use ReviewX\Api\WebhookRequestApi;
 use ReviewX\Sync\Payload\Line;
 use ReviewX\Utilities\Auth\Client;
 use ReviewX\Utilities\Helper;
 /**
- * Gets an export file to the cloud.
+ * The requests that get an export file to the cloud. Each method makes one request and returns
+ * the answer; Runner decides what follows.
  *
  * Order of preference: push (`v2/sync/upload`, chunked so it fits any upload
  * limit) → pull (`v2/sync/finished` with the manifest; the cloud downloads
@@ -31,14 +31,19 @@ final class Transport
     public const REFUSED_TRANSIENT = 'rvx_saas_sync_probe_refused';
     public const REFUSED_TTL = 300;
     // 5 minutes
-    /** @var string[] why a preferred transport was skipped (kept in the run log) */
-    private array $notes = [];
-    public function notes() : array
-    {
-        return $this->notes;
-    }
-    /** @return int Line::SCHEMA_V2 when the cloud serves v2 sync, else SCHEMA_V1 */
+    /** ask(): no usable answer (network, cloud down). */
+    public const UNREACHABLE = 0;
+    /** ask(): the cloud does not accept this site's token, or the site is not connected. */
+    public const REFUSED = -1;
+    /** runStatus(): the cloud never got this run. */
+    public const NO_RUN = 'none';
+    /** @return int Line::SCHEMA_V2 when the cloud serves v2 sync, else SCHEMA_V1 (also without an answer) */
     public static function schema() : int
+    {
+        return \get_transient(self::REFUSED_TRANSIENT) ? Line::SCHEMA_V1 : \max(Line::SCHEMA_V1, self::ask());
+    }
+    /** @return int Line::SCHEMA_V2, Line::SCHEMA_V1, UNREACHABLE or REFUSED */
+    public static function ask() : int
     {
         $cached = \get_transient(self::PROBE_TRANSIENT);
         if ($cached === 'v2') {
@@ -50,14 +55,10 @@ final class Transport
         // Not connected: there is no token, so the probe could only be refused (426). Same
         // answer as a refused probe, without asking: legacy hooks asked on every change.
         if (!Client::has()) {
-            return Line::SCHEMA_V1;
-        }
-        if (\get_transient(self::REFUSED_TRANSIENT)) {
-            return Line::SCHEMA_V1;
+            return self::REFUSED;
         }
         try {
-            $response = (new SyncApi())->status('product');
-            $code = (int) $response->getStatusCode();
+            $code = (int) (new SyncApi())->status('product')->getStatusCode();
         } catch (\Throwable $e) {
             $code = 0;
         }
@@ -68,10 +69,10 @@ final class Transport
         if (\in_array($code, [401, 403, 426], \true)) {
             // Still not remembered as "no v2" (see above), only as "do not ask again yet".
             \set_transient(self::REFUSED_TRANSIENT, 1, self::REFUSED_TTL);
-            return Line::SCHEMA_V1;
+            return self::REFUSED;
         }
-        if ($code === 0 || $code >= 500) {
-            return Line::SCHEMA_V1;
+        if ($code === 0 || $code === 429 || $code >= 500) {
+            return self::UNREACHABLE;
         }
         $v2 = $code !== 404;
         \set_transient(self::PROBE_TRANSIENT, $v2 ? 'v2' : 'v1', $v2 ? \HOUR_IN_SECONDS : 10 * \MINUTE_IN_SECONDS);
@@ -91,93 +92,57 @@ final class Transport
     {
         return \get_transient(self::PROBE_TRANSIENT) === 'v1';
     }
-    /**
-     * @return array{transport:string, status:int, body:array} how the file went and what the cloud said
-     * @throws \RuntimeException when every transport failed
-     */
-    public function send(\ReviewX\Sync\Bulk\Manifest $manifest, int $totalObjects) : array
+    /** @return string|null the cloud's status of a run, NO_RUN, or null without an answer */
+    public static function runStatus(string $postType, string $runId) : ?string
     {
-        if ($manifest->schema < Line::SCHEMA_V2) {
-            return $this->pullV1($manifest, $totalObjects);
-        }
         try {
-            $push = $this->push($manifest);
+            $response = (new SyncApi())->status($postType, $runId);
         } catch (\Throwable $e) {
-            $this->notes[] = 'push failed: ' . $e->getMessage();
-            $push = null;
-        }
-        if ($push !== null) {
-            return $push;
-        }
-        return $this->pullV2($manifest);
-    }
-    /** @return array|null null → push unavailable, fall back to pull */
-    private function push(\ReviewX\Sync\Bulk\Manifest $manifest) : ?array
-    {
-        $api = new SyncApi();
-        $count = \max(1, (int) \ceil($manifest->bytes / self::CHUNK_BYTES));
-        $fp = \fopen($manifest->path, 'rb');
-        if ($fp === \false) {
             return null;
         }
-        $tmpDir = \get_temp_dir();
-        try {
-            for ($i = 0; $i < $count; $i++) {
-                $chunk = $tmpDir . 'rvx-' . $manifest->runId . '-' . $i . '.jsonl';
-                $out = \fopen($chunk, 'wb');
-                if ($out === \false) {
-                    return null;
-                }
-                $copied = \stream_copy_to_stream($fp, $out, self::CHUNK_BYTES);
-                \fclose($out);
-                if ($copied === \false) {
-                    @\unlink($chunk);
-                    return null;
-                }
-                $response = $api->upload($chunk, $manifest->fields() + ['chunk_index' => $i, 'chunk_count' => $count]);
-                @\unlink($chunk);
-                $code = (int) $response->getStatusCode();
-                $body = self::body($response);
-                if ($code === 422 && ($body['data']['reason'] ?? '') === 'checksum_mismatch') {
-                    return ['transport' => 'push', 'status' => $code, 'body' => $body];
-                }
-                if ($code === 409) {
-                    return ['transport' => 'push', 'status' => $code, 'body' => $body];
-                }
-                if ($code < 200 || $code >= 300) {
-                    // 404 (no v2), 413 (too big), 5xx, network — try pull.
-                    $this->notes[] = \sprintf('push skipped: chunk %d/%d answered %d %s', $i + 1, $count, $code, \mb_substr((string) ($body['message'] ?? ''), 0, 120));
-                    return null;
-                }
+        if ((int) $response->getStatusCode() !== 200) {
+            return null;
+        }
+        $data = self::body($response)['data'] ?? [];
+        return \is_array($data) && ($data['run_id'] ?? '') === $runId ? (string) ($data['status'] ?? '') : self::NO_RUN;
+    }
+    /** @return array{status:int, body:array} status 0 when the request could not be made */
+    public function pushChunk(\ReviewX\Sync\Bulk\Manifest $manifest, int $index, int $count, int $bytes) : array
+    {
+        $chunk = \get_temp_dir() . 'rvx-' . $manifest->runId . '-' . $index . '.jsonl';
+        $in = \fopen($manifest->path, 'rb');
+        $out = $in === \false ? \false : \fopen($chunk, 'wb');
+        $copied = \false;
+        if ($in !== \false && $out !== \false) {
+            $copied = \stream_copy_to_stream($in, $out, $bytes, $index * $bytes);
+        }
+        foreach ([$in, $out] as $handle) {
+            if (\is_resource($handle)) {
+                \fclose($handle);
             }
+        }
+        try {
+            if ($copied !== \min($bytes, $manifest->bytes - $index * $bytes)) {
+                // No room for a temporary file: not a cloud error, so the caller goes on to pull.
+                return ['status' => 400, 'body' => ['message' => 'no temporary file on this site']];
+            }
+            $response = (new SyncApi())->upload($chunk, $manifest->fields() + ['chunk_index' => $index, 'chunk_count' => $count]);
+            return ['status' => (int) $response->getStatusCode(), 'body' => self::body($response)];
         } finally {
-            \fclose($fp);
+            if (\is_file($chunk)) {
+                \wp_delete_file($chunk);
+            }
         }
-        return ['transport' => 'push', 'status' => 200, 'body' => $body ?? []];
     }
-    private function pullV2(\ReviewX\Sync\Bulk\Manifest $manifest) : array
+    /** @return array{transport:string, status:int, body:array} */
+    public function pull(\ReviewX\Sync\Bulk\Manifest $manifest) : array
     {
-        $response = (new SyncApi())->finished($manifest->fields(), self::resourceUrl($manifest->postType));
-        $code = (int) $response->getStatusCode();
-        if (BaseApi::isV2Missing($response)) {
-            // The probe said v2 but the cloud disagrees now (rollback?). Refresh and fail loudly:
-            // the file is in v2 shape, a v1 pull would ingest wrong dates.
-            self::forgetProbe();
-            throw new \RuntimeException('ReviewX Cloud no longer serves sync v2; the export will be retried with v1.');
+        if ($manifest->schema >= Line::SCHEMA_V2) {
+            $response = (new SyncApi())->finished($manifest->fields(), self::resourceUrl($manifest->postType));
+            return ['transport' => 'pull', 'status' => (int) $response->getStatusCode(), 'body' => self::body($response)];
         }
-        if ($code < 200 || $code >= 300) {
-            throw new \RuntimeException('Cloud refused the sync notification (' . \esc_html((string) $code) . ')');
-        }
-        return ['transport' => 'pull', 'status' => $code, 'body' => self::body($response)];
-    }
-    private function pullV1(\ReviewX\Sync\Bulk\Manifest $manifest, int $totalObjects) : array
-    {
-        $response = (new WebhookRequestApi())->finishedWebhook(['total_objects' => $totalObjects, 'status' => 'finished', 'from' => $manifest->from, 'post_type' => $manifest->postType, 'resource_url' => self::resourceUrl($manifest->postType)]);
-        $code = (int) $response->getStatusCode();
-        if ($code < 200 || $code >= 300) {
-            throw new \RuntimeException('Cloud refused the sync notification (' . \esc_html((string) $code) . ')');
-        }
-        return ['transport' => 'v1', 'status' => $code, 'body' => self::body($response)];
+        $response = (new WebhookRequestApi())->finishedWebhook(['total_objects' => $manifest->lines, 'status' => 'finished', 'from' => $manifest->from, 'post_type' => $manifest->postType, 'resource_url' => self::resourceUrl($manifest->postType)]);
+        return ['transport' => 'v1', 'status' => (int) $response->getStatusCode(), 'body' => self::body($response)];
     }
     public static function resourceUrl(string $postType) : string
     {

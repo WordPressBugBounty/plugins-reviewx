@@ -327,6 +327,7 @@ Route::group(['prefix' => '/api/v1', 'middleware' => AuthSaasMiddleware::class],
     Route::post('/site/all/settings', [SettingController::class, 'allSettingsSave']);
     Route::post('data/sync/complete', [DataSyncController::class, 'dataSynComplete']);
     Route::post('data/sync/report', [DataSyncController::class, 'dataSyncReport']);
+    Route::post('data/sync/nudge', [DataSyncController::class, 'syncNudge']);
     Route::post('reviews/single/action/product/meta', [StoreFrontReviewController::class, 'singleActionProductMata']);
     Route::post('/setting/meta', [StoreFrontReviewController::class, 'settingMeta']);
     // Pushed by the cloud only; it never carries an admin cookie, so it needs the site token.

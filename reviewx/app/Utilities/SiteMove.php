@@ -260,8 +260,10 @@ final class SiteMove
     private static function clearLocalState() : void
     {
         Dispatcher::clearQueue();
+        \ReviewX\Sync\Bulk\Runner::abandon();
         \delete_option(self::REPORTED_OPTION);
         \delete_option('rvx_site_key_missing');
+        \delete_option(\ReviewX\Utilities\ConnectionState::TOKEN_REFUSED_SINCE);
         self::rememberNetwork(null);
         (new CacheServices())->removeCache();
         \ReviewX\Utilities\Plan::forgetAll();

@@ -69,19 +69,18 @@ class CategorySyncService extends \ReviewX\Services\Service
         if (!empty($objectIds)) {
             $query->whereIn('object_id', $objectIds);
         }
-        // Unique order (the table's composite key) so paging cannot skip a relation.
-        $query->orderBy(['object_id', 'term_taxonomy_id'])->chunk(100, function ($allTermTaxonomyRelations) {
-            foreach ($allTermTaxonomyRelations as $termTaxonomyRelation) {
-                $objectId = (int) $termTaxonomyRelation->object_id;
-                $ttId = (int) $termTaxonomyRelation->term_taxonomy_id;
-                if (!isset($this->postTermRelation[$objectId])) {
-                    $this->postTermRelation[$objectId] = [];
-                }
-                if (!\in_array($ttId, $this->postTermRelation[$objectId], \true)) {
-                    $this->postTermRelation[$objectId][] = $ttId;
-                }
+        $relations = $query->orderBy(['object_id', 'term_taxonomy_id'])->get();
+        Helper::failOnDbError();
+        foreach ($relations as $termTaxonomyRelation) {
+            $objectId = (int) $termTaxonomyRelation->object_id;
+            $ttId = (int) $termTaxonomyRelation->term_taxonomy_id;
+            if (!isset($this->postTermRelation[$objectId])) {
+                $this->postTermRelation[$objectId] = [];
             }
-        });
+            if (!\in_array($ttId, $this->postTermRelation[$objectId], \true)) {
+                $this->postTermRelation[$objectId][] = $ttId;
+            }
+        }
         $this->setPostTermRelation($this->postTermRelation);
     }
     public function syncTermTaxonomy() : void
